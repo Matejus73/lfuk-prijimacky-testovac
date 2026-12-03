@@ -38,8 +38,8 @@ export interface DebugSettingsState {
 
 export const MIN_SHELL_PADDING = 12;
 export const MAX_SHELL_PADDING = 96;
-export const DEFAULT_SHELL_PADDING = 48;
-export const DEFAULT_ACCENT_COLOR = '#b8ee26';
+export const DEFAULT_SHELL_PADDING = 60;
+export const DEFAULT_ACCENT_COLOR = '#2362c7';
 
 export interface AccentColorPreset {
   id: string;
@@ -48,6 +48,7 @@ export interface AccentColorPreset {
 }
 
 export const ACCENT_COLOR_PRESETS: AccentColorPreset[] = [
+  { id: 'cobalt', label: 'Sito Cobalt', value: '#2362c7' },
   { id: 'volt', label: 'Acid Volt', value: '#b8ee26' },
   { id: 'coral', label: 'Signal Coral', value: '#ff5e2b' },
   { id: 'pink', label: 'Hyper Pink', value: '#ff3d8a' },
@@ -185,63 +186,63 @@ export const clampShellPadding = (value: number): number =>
 
 export const MIN_LOGO_HOVER_HOLE = 0;
 export const MAX_LOGO_HOVER_HOLE = 1;
-export const DEFAULT_LOGO_HOVER_HOLE = 0.62;
+export const DEFAULT_LOGO_HOVER_HOLE = 0.63;
 
 export const clampLogoHoverHole = (value: number): number =>
   Math.round(Math.min(MAX_LOGO_HOVER_HOLE, Math.max(MIN_LOGO_HOVER_HOLE, value)) * 100) / 100;
 
 export const MIN_LOGO_HOVER_RADIUS = 0.2;
 export const MAX_LOGO_HOVER_RADIUS = 1.0;
-export const DEFAULT_LOGO_HOVER_RADIUS = 0.46;
+export const DEFAULT_LOGO_HOVER_RADIUS = 0.94;
 
 export const clampLogoHoverRadius = (value: number): number =>
   Math.round(Math.min(MAX_LOGO_HOVER_RADIUS, Math.max(MIN_LOGO_HOVER_RADIUS, value)) * 100) / 100;
 
 export const MIN_LOGO_LOAD_SPEED = 0.25;
 export const MAX_LOGO_LOAD_SPEED = 3.0;
-export const DEFAULT_LOGO_LOAD_SPEED = 1.0;
+export const DEFAULT_LOGO_LOAD_SPEED = 0.95;
 
 export const clampLogoLoadSpeed = (value: number): number =>
   Math.round(Math.min(MAX_LOGO_LOAD_SPEED, Math.max(MIN_LOGO_LOAD_SPEED, value)) * 100) / 100;
 
 export const MIN_LOGO_GAP = -0.04;
 export const MAX_LOGO_GAP = 0.1;
-export const DEFAULT_LOGO_GAP = 0;
+export const DEFAULT_LOGO_GAP = -0.01;
 
 export const clampLogoGap = (value: number): number =>
   Math.round(Math.min(MAX_LOGO_GAP, Math.max(MIN_LOGO_GAP, value)) * 1000) / 1000;
 
 export const MIN_LOGO_GRID_SIZE = 32;
 export const MAX_LOGO_GRID_SIZE = 140;
-export const DEFAULT_LOGO_GRID_SIZE = 80;
+export const DEFAULT_LOGO_GRID_SIZE = 98;
 
 export const clampLogoGridSize = (value: number): number =>
   Math.min(MAX_LOGO_GRID_SIZE, Math.max(MIN_LOGO_GRID_SIZE, Math.round(value)));
 
 export const MIN_LOGO_SMOOTHNESS = 0;
 export const MAX_LOGO_SMOOTHNESS = 1;
-export const DEFAULT_LOGO_SMOOTHNESS = 0.22;
+export const DEFAULT_LOGO_SMOOTHNESS = 1;
 
 export const clampLogoSmoothness = (value: number): number =>
   Math.round(Math.min(MAX_LOGO_SMOOTHNESS, Math.max(MIN_LOGO_SMOOTHNESS, value)) * 100) / 100;
 
 export const MIN_LOGO_SDF_RANDOMNESS = 0;
 export const MAX_LOGO_SDF_RANDOMNESS = 1;
-export const DEFAULT_LOGO_SDF_RANDOMNESS = 0.35;
+export const DEFAULT_LOGO_SDF_RANDOMNESS = 0.46;
 
 export const clampLogoSdfRandomness = (value: number): number =>
   Math.round(Math.min(MAX_LOGO_SDF_RANDOMNESS, Math.max(MIN_LOGO_SDF_RANDOMNESS, value)) * 100) / 100;
 
 export const MIN_LOGO_RUGGEDNESS = 0;
 export const MAX_LOGO_RUGGEDNESS = 1;
-export const DEFAULT_LOGO_RUGGEDNESS = 0.55;
+export const DEFAULT_LOGO_RUGGEDNESS = 0.5;
 
 export const clampLogoRuggedness = (value: number): number =>
   Math.round(Math.min(MAX_LOGO_RUGGEDNESS, Math.max(MIN_LOGO_RUGGEDNESS, value)) * 100) / 100;
 
 export const MIN_LOGO_ROUGHNESS = 0.35;
 export const MAX_LOGO_ROUGHNESS = 3.0;
-export const DEFAULT_LOGO_ROUGHNESS = 1.0;
+export const DEFAULT_LOGO_ROUGHNESS = 1.6;
 
 export const clampLogoRoughness = (value: number): number =>
   Math.round(Math.min(MAX_LOGO_ROUGHNESS, Math.max(MIN_LOGO_ROUGHNESS, value)) * 100) / 100;
@@ -254,9 +255,9 @@ export interface FakeStatsBackup {
 export const createDefaultDebugSettings = (): DebugSettingsState => ({
   theme: 'dark',
   accentColor: DEFAULT_ACCENT_COLOR,
-  rimlight: true,
-  fakeStats: false,
-  releaseVersion: false,
+  rimlight: false,
+  fakeStats: true,
+  releaseVersion: true,
   shellPadding: DEFAULT_SHELL_PADDING,
   logoHoverHole: DEFAULT_LOGO_HOVER_HOLE,
   logoHoverRadius: DEFAULT_LOGO_HOVER_RADIUS,

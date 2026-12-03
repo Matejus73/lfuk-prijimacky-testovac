@@ -238,8 +238,28 @@ export default function App() {
     loadStoredQuestions(datasets),
   );
   const [initialPracticePosition] = useState(() => loadStoredPracticePosition(questions));
+  const [initialDebugSettings] = useState(() => loadStoredDebugSettings());
+  const [initialProgressState] = useState(() => {
+    const storedStats = stripUnassignedFlags(loadStoredStats());
+    const storedHistory = loadStoredTestHistory();
+    if (initialDebugSettings.fakeStats && !loadStoredFakeStatsBackup()) {
+      const fakeStats = buildFakeStats(questions, 1337);
+      const fakeHistory = buildFakeTestHistory(questions, fakeStats, 1337 + 17);
+      return {
+        stats: fakeStats,
+        testHistory: fakeHistory,
+        seedBackup: { stats: storedStats, testHistory: storedHistory },
+      };
+    }
+    return { stats: storedStats, testHistory: storedHistory, seedBackup: null };
+  });
+  useEffect(() => {
+    if (initialProgressState.seedBackup && !loadStoredFakeStatsBackup()) {
+      saveStoredFakeStatsBackup(initialProgressState.seedBackup);
+    }
+  }, [initialProgressState]);
   const [currentSubject, setCurrentSubject] = useState<Subject>(initialPracticePosition.subject);
-  const [stats, setStats] = useState<AllStats>(() => stripUnassignedFlags(loadStoredStats()));
+  const [stats, setStats] = useState<AllStats>(() => initialProgressState.stats);
   const [allOptionOrders, setAllOptionOrders] = useState<Record<string, string[]>>({});
   const [revisionPinnedKey, setRevisionPinnedKey] = useState<string | null>(null);
   const [revisionIncludeUnknown, setRevisionIncludeUnknown] = useState(true);
@@ -314,41 +334,41 @@ export default function App() {
       Chemistry: questions.Chemistry.length,
     }),
   );
-  const [testHistory, setTestHistory] = useState<TestResultRecord[]>(() =>
-    loadStoredTestHistory(),
+  const [testHistory, setTestHistory] = useState<TestResultRecord[]>(
+    () => initialProgressState.testHistory,
   );
   const [fakeStatsEnabled, setFakeStatsEnabled] = useState<boolean>(
-    () => loadStoredDebugSettings().fakeStats,
+    () => initialDebugSettings.fakeStats,
   );
   const [releaseVersionEnabled, setReleaseVersionEnabled] = useState<boolean>(
-    () => loadStoredDebugSettings().releaseVersion,
+    () => initialDebugSettings.releaseVersion,
   );
   const [logoHoverHole, setLogoHoverHole] = useState<number>(
-    () => loadStoredDebugSettings().logoHoverHole,
+    () => initialDebugSettings.logoHoverHole,
   );
   const [logoHoverRadius, setLogoHoverRadius] = useState<number>(
-    () => loadStoredDebugSettings().logoHoverRadius,
+    () => initialDebugSettings.logoHoverRadius,
   );
   const [logoLoadSpeed, setLogoLoadSpeed] = useState<number>(
-    () => loadStoredDebugSettings().logoLoadSpeed,
+    () => initialDebugSettings.logoLoadSpeed,
   );
   const [logoGap, setLogoGap] = useState<number>(
-    () => loadStoredDebugSettings().logoGap,
+    () => initialDebugSettings.logoGap,
   );
   const [logoGridSize, setLogoGridSize] = useState<number>(
-    () => loadStoredDebugSettings().logoGridSize,
+    () => initialDebugSettings.logoGridSize,
   );
   const [logoSmoothness, setLogoSmoothness] = useState<number>(
-    () => loadStoredDebugSettings().logoSmoothness,
+    () => initialDebugSettings.logoSmoothness,
   );
   const [logoSdfRandomness, setLogoSdfRandomness] = useState<number>(
-    () => loadStoredDebugSettings().logoSdfRandomness,
+    () => initialDebugSettings.logoSdfRandomness,
   );
   const [logoRuggedness, setLogoRuggedness] = useState<number>(
-    () => loadStoredDebugSettings().logoRuggedness,
+    () => initialDebugSettings.logoRuggedness,
   );
   const [logoRoughness, setLogoRoughness] = useState<number>(
-    () => loadStoredDebugSettings().logoRoughness,
+    () => initialDebugSettings.logoRoughness,
   );
   const fakeStatsSeedRef = useRef(1337);
   const [activeTestSession, setActiveTestSession] = useState<TestSession | null>(() =>

@@ -50,9 +50,9 @@ describe('debugSettings', () => {
     assert.deepEqual(createDefaultDebugSettings(), {
       theme: 'dark',
       accentColor: DEFAULT_ACCENT_COLOR,
-      rimlight: true,
-      fakeStats: false,
-      releaseVersion: false,
+      rimlight: false,
+      fakeStats: true,
+      releaseVersion: true,
       shellPadding: DEFAULT_SHELL_PADDING,
       logoHoverHole: DEFAULT_LOGO_HOVER_HOLE,
       logoHoverRadius: DEFAULT_LOGO_HOVER_RADIUS,
@@ -65,31 +65,31 @@ describe('debugSettings', () => {
       logoRoughness: DEFAULT_LOGO_ROUGHNESS,
       isOpen: false,
     });
-    assert.equal(DEFAULT_LOGO_HOVER_HOLE, 0.62);
+    assert.equal(DEFAULT_LOGO_HOVER_HOLE, 0.63);
     assert.equal(clampLogoHoverHole(-0.2), 0);
     assert.equal(clampLogoHoverHole(1.4), 1);
-    assert.equal(DEFAULT_LOGO_HOVER_RADIUS, 0.46);
+    assert.equal(DEFAULT_LOGO_HOVER_RADIUS, 0.94);
     assert.equal(clampLogoHoverRadius(0.05), 0.2);
     assert.equal(clampLogoHoverRadius(1.5), 1.0);
-    assert.equal(DEFAULT_LOGO_LOAD_SPEED, 1.0);
+    assert.equal(DEFAULT_LOGO_LOAD_SPEED, 0.95);
     assert.equal(clampLogoLoadSpeed(0.1), 0.25);
     assert.equal(clampLogoLoadSpeed(5.0), 3.0);
-    assert.equal(DEFAULT_LOGO_GAP, 0);
+    assert.equal(DEFAULT_LOGO_GAP, -0.01);
     assert.equal(clampLogoGap(-0.1), -0.04);
     assert.equal(clampLogoGap(0.25), 0.1);
-    assert.equal(DEFAULT_LOGO_GRID_SIZE, 80);
+    assert.equal(DEFAULT_LOGO_GRID_SIZE, 98);
     assert.equal(clampLogoGridSize(10), 32);
     assert.equal(clampLogoGridSize(220), 140);
-    assert.equal(DEFAULT_LOGO_SMOOTHNESS, 0.22);
+    assert.equal(DEFAULT_LOGO_SMOOTHNESS, 1);
     assert.equal(clampLogoSmoothness(-0.5), 0);
     assert.equal(clampLogoSmoothness(1.8), 1);
-    assert.equal(DEFAULT_LOGO_SDF_RANDOMNESS, 0.35);
+    assert.equal(DEFAULT_LOGO_SDF_RANDOMNESS, 0.46);
     assert.equal(clampLogoSdfRandomness(-0.1), 0);
     assert.equal(clampLogoSdfRandomness(2.0), 1);
-    assert.equal(DEFAULT_LOGO_RUGGEDNESS, 0.55);
+    assert.equal(DEFAULT_LOGO_RUGGEDNESS, 0.5);
     assert.equal(clampLogoRuggedness(-0.5), 0);
     assert.equal(clampLogoRuggedness(2.5), 1);
-    assert.equal(DEFAULT_LOGO_ROUGHNESS, 1.0);
+    assert.equal(DEFAULT_LOGO_ROUGHNESS, 1.6);
     assert.equal(clampLogoRoughness(0.1), 0.35);
     assert.equal(clampLogoRoughness(5.0), 3.0);
     assert.equal(normalizeAccentColor('#F0A'), '#ff00aa');

@@ -158,8 +158,8 @@ export const HomeView = memo(function HomeView({
             </div>
 
             <div className="home-compare-price-block">
-              <span className="home-compare-price home-compare-price-sito">0 €</span>
-              <span className="home-compare-price-note">navždy zadarmo · bez karty</span>
+              <span className="home-compare-price home-compare-price-sito">4.99 €</span>
+              <span className="home-compare-price-note">jednorazovo · neobmedzený prístup</span>
             </div>
 
             <ul className="home-compare-list">

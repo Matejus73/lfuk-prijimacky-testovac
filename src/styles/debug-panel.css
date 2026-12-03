@@ -1,0 +1,350 @@
+@layer components {
+  .settings-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-debug);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-4);
+    background-color: var(--modal-backdrop);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity var(--duration-fast) var(--ease-fluid),
+      visibility 0ms linear var(--duration-fast);
+  }
+
+  .settings-modal-backdrop-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      opacity var(--duration-fast) var(--ease-fluid),
+      visibility 0ms;
+  }
+
+  .settings-modal-window {
+    display: flex;
+    flex-direction: column;
+    width: min(24rem, 100%);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    border: var(--border-thin) solid color-mix(in srgb, var(--border) 72%, var(--surface));
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-popover);
+    transform: translate3d(0, 8px, 0) scale(0.98);
+    transition: transform var(--duration-fast) var(--ease-fluid);
+  }
+
+  .settings-modal-window-open {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  .debug-fx-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-2-5) var(--space-3-5);
+    border-bottom: var(--border-thin) solid var(--divider-border-subtle);
+  }
+
+  .debug-fx-title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    color: var(--text);
+    font-size: var(--text-md);
+    font-weight: 600;
+    letter-spacing: var(--tracking-ui);
+  }
+
+  .debug-fx-icon-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-fluid),
+      color var(--duration-fast) var(--ease-fluid);
+  }
+
+  .debug-fx-icon-action:hover {
+    background-color: var(--highlight-subtle);
+    color: var(--text);
+  }
+
+  .debug-fx-icon-action:focus-visible {
+    outline: var(--outline-primary) solid var(--highlight);
+    outline-offset: var(--focus-offset-tight);
+  }
+
+  .debug-fx-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3-5);
+    padding: var(--space-3-5);
+  }
+
+  .settings-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .settings-section-heading {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .settings-section-divider {
+    height: var(--border-thin);
+    background-color: var(--divider-border-subtle);
+  }
+
+  .debug-menu-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .debug-menu-row-stack {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+  }
+
+  .debug-menu-row-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .debug-menu-meta {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .debug-menu-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    color: var(--text);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: var(--tracking-ui);
+  }
+
+  .debug-menu-hint {
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    line-height: 1.25;
+  }
+
+  .debug-slider-value {
+    flex-shrink: 0;
+    color: var(--text);
+    font-family: var(--app-number-font-family);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .debug-slider {
+    width: 100%;
+    height: 1rem;
+    margin: 0;
+    accent-color: var(--highlight);
+    cursor: pointer;
+  }
+
+  .debug-slider:focus-visible {
+    outline: var(--outline-primary) solid var(--highlight);
+    outline-offset: var(--focus-offset-tight);
+  }
+
+  .debug-menu-actions {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--space-1-5);
+  }
+
+  .debug-theme-segmented {
+    display: inline-grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex-shrink: 0;
+    padding: 2px;
+    border: var(--border-thin) solid var(--border);
+    border-radius: var(--radius-pill);
+    background-color: var(--control-bg);
+  }
+
+  .debug-theme-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    height: 1.5rem;
+    padding: 0 0.5rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-fluid),
+      color var(--duration-fast) var(--ease-fluid);
+  }
+
+  .debug-theme-btn:hover {
+    color: var(--text);
+  }
+
+  .debug-theme-btn-active {
+    background-color: var(--highlight-soft);
+    color: var(--text);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--highlight) 58%, transparent);
+  }
+
+  .debug-theme-btn:focus-visible {
+    outline: var(--outline-primary) solid var(--highlight);
+    outline-offset: var(--focus-offset-tight);
+  }
+
+  .debug-switch {
+    position: relative;
+    display: inline-flex;
+    width: 2.375rem;
+    height: 1.375rem;
+    flex-shrink: 0;
+    align-items: center;
+    padding: 2px;
+    border: var(--border-thin) solid var(--border);
+    border-radius: var(--radius-pill);
+    background-color: var(--control-bg);
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fast) var(--ease-fluid),
+      border-color var(--duration-fast) var(--ease-fluid);
+  }
+
+  .debug-switch-on {
+    border-color: color-mix(in srgb, var(--highlight) 72%, var(--border));
+    background-color: var(--highlight-soft);
+  }
+
+  .debug-switch-thumb {
+    width: 0.9375rem;
+    height: 0.9375rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--text-muted);
+    transform: translate3d(0, 0, 0);
+    transition:
+      transform var(--duration-fast) var(--ease-fluid),
+      background-color var(--duration-fast) var(--ease-fluid);
+  }
+
+  .debug-switch-on .debug-switch-thumb {
+    background-color: var(--highlight);
+    transform: translate3d(1rem, 0, 0);
+  }
+
+  .debug-switch:focus-visible {
+    outline: var(--outline-primary) solid var(--highlight);
+    outline-offset: var(--focus-offset-base);
+  }
+
+  .debug-accent-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .debug-accent-swatches {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .debug-accent-swatch {
+    width: 1.375rem;
+    height: 1.375rem;
+    padding: 0;
+    border: 2px solid color-mix(in srgb, var(--text) 20%, transparent);
+    border-radius: var(--radius-pill);
+    background-color: var(--swatch-color);
+    cursor: pointer;
+    transition:
+      transform var(--duration-fast) var(--ease-fluid),
+      border-color var(--duration-fast) var(--ease-fluid),
+      box-shadow var(--duration-fast) var(--ease-fluid);
+  }
+
+  .debug-accent-swatch:hover {
+    transform: scale(1.1);
+    border-color: var(--text);
+  }
+
+  .debug-accent-swatch-active {
+    border-color: var(--text);
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--highlight);
+  }
+
+  .debug-accent-swatch:focus-visible,
+  .debug-accent-picker:focus-visible {
+    outline: var(--outline-primary) solid var(--highlight);
+    outline-offset: var(--focus-offset-tight);
+  }
+
+  .debug-accent-picker-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    flex-shrink: 0;
+  }
+
+  .debug-accent-picker {
+    width: 1.75rem;
+    height: 1.5rem;
+    padding: 0;
+    border: var(--border-thin) solid var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .debug-accent-picker::-webkit-color-swatch-wrapper {
+    padding: 2px;
+  }
+
+  .debug-accent-picker::-webkit-color-swatch {
+    border: 0;
+    border-radius: 2px;
+  }
+}

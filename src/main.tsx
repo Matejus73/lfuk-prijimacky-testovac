@@ -6,17 +6,14 @@ import '@fontsource-variable/ibm-plex-sans';
 import '@fontsource-variable/source-sans-3';
 import './index.css';
 import App from './App.tsx';
-import { DebugStatsBarSettings } from './components/debug/DebugStatsBarSettings.tsx';
-import {
-  applyDebugStatsBarSettings,
-  loadStoredDebugStatsBarSettings,
-} from './utils/debugStatsBarSettings.ts';
+import { AppTooltipLayer } from './components/common/AppTooltipLayer.tsx';
+import { applyDebugSettings, loadStoredDebugSettings } from './utils/debugSettings.ts';
 
-applyDebugStatsBarSettings(loadStoredDebugStatsBarSettings());
+applyDebugSettings(loadStoredDebugSettings());
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
-    <DebugStatsBarSettings />
+    <AppTooltipLayer />
   </StrictMode>,
 );

@@ -1,130 +1,532 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { QuestionHistory } from './components/history/QuestionHistory.tsx';
-import { QuestionCard } from './components/question/QuestionCard.tsx';
-import { QuestionControls } from './components/question/QuestionControls.tsx';
+import { DebugMenu } from './components/debug/DebugMenu.tsx';
+import { ModeToggle } from './components/common/ModeToggle.tsx';
+import { SitoLogoMorph } from './components/common/SitoLogoMorph.tsx';
+import {
+  HomeIcon,
+  LearnIcon,
+  SchoolIcon,
+  SettingsIcon,
+} from './components/common/Icons.tsx';
+import { HomeView } from './components/home/HomeView.tsx';
+import { SchoolsView } from './components/schools/SchoolsView.tsx';
+import {
+  KeepAliveLayer,
+  WorkspaceShell,
+  type WorkspaceSection,
+  type WorkspaceShellHosts,
+} from './components/layout/WorkspaceShell.tsx';
+import { QuestionCard, type QuestionCardEmptyState } from './components/question/QuestionCard.tsx';
 import { SubjectSelector } from './components/question/SubjectSelector.tsx';
+import { AccuracyProgressBar } from './components/stats/AccuracyProgressBar.tsx';
+import { StatsDetails } from './components/stats/StatsDetails.tsx';
+import { TestActiveView } from './components/test/TestActiveView.tsx';
+import { TestReviewView } from './components/test/TestReviewView.tsx';
+import { TestSetupView } from './components/test/TestSetupView.tsx';
 import bioData from './data/OtazkyBio.json';
 import chemData from './data/OtazkyChem.json';
+import { SCHOOLS, getSchoolById } from './data/schools.ts';
+import { FLAG_SORT_ORDER } from './constants/flags.ts';
 import type {
   AllStats,
+  AppMode,
+  AppPage,
   CopyStatus,
   EditableQuestion,
   ForcedKnowledgeState,
   HistorySort,
   Option,
+  PracticeFlagFilter,
   Question,
-  QuestionMode,
+  QuestionFlag,
+  QuestionFlagColor,
+  SchoolId,
   Subject,
+  TestConfig,
+  TestPhase,
+  TestResultRecord,
+  TestSession,
 } from './types.ts';
 import {
   areAnswersEqual,
   formatQuestionForClipboard,
-  getInitialRandomOptionLabels,
   getQuestionEditDiff,
   getQuestionStats,
-  getRandomOptionLabels,
   getReshuffledOptionLabels,
 } from './utils/questionUtils.ts';
+import { updateEdgeLightChannel } from './utils/edgeLight.ts';
 import {
+  buildBaseHistoryEntries,
+  filterAndSortHistoryEntries,
+  getPracticeRandomCandidates,
+  pickAdjacentPracticeEntry,
+  pickRandomPracticeCandidate,
+} from './utils/historyUtils.ts';
+import {
+  buildRevisionPool,
+  clearRetryFromQueue,
+  filterRevisionPoolByRange,
+  makeRevisionKey,
+  parseRevisionKey,
+  pickNextRevisionKey,
+  scheduleIncorrectRetry,
+  toggleRevisionFlagColorFilter,
+  type RevisionEntry,
+  type RevisionRequeueItem,
+} from './utils/revisionUtils.ts';
+import {
+  EMPTY_PRACTICE_FLAG_FILTER,
+  getCombinedFlagSummary,
+  getCombinedKnowledgeSummary,
+  getFlagSummary,
   getKnowledgeSummary,
+  isPracticeFlagFilterActive,
+  matchesRevisionFilter,
   needsRevision,
   recordQuestionAttempt,
+  resolvePracticeFlagFilterForScope,
+  resolvePracticeFlagFilterForSubject,
   setQuestionForcedState,
+  setQuestionFlag,
+  togglePracticeAnyFlaggedFilter,
+  togglePracticeFlagColorFilter,
+  type RevisionFilterOptions,
 } from './utils/scoringUtils.ts';
 import {
-  loadStoredFourAnswers,
+  loadStoredActiveTest,
+  loadStoredPracticeAllSubjects,
+  loadStoredPracticePosition,
   loadStoredQuestions,
+  loadStoredRevisionAdaptive,
+  loadStoredRevisionAllSubjects,
+  loadStoredSelectedSchoolId,
   loadStoredStats,
-  saveStoredFourAnswers,
+  loadStoredStatsCollapsed,
+  loadStoredTestConfig,
+  loadStoredTestHistory,
+  saveStoredActiveTest,
+  saveStoredPracticeAllSubjects,
+  saveStoredPracticePosition,
   saveStoredQuestions,
+  saveStoredRevisionAdaptive,
+  saveStoredRevisionAllSubjects,
+  saveStoredSelectedSchoolId,
   saveStoredStats,
+  saveStoredStatsCollapsed,
+  saveStoredTestConfig,
+  saveStoredTestHistory,
 } from './utils/storageUtils.ts';
+import {
+  applyTestResultToStats,
+  createTestSession,
+  getTestHistorySummary,
+  gradeTestSession,
+} from './utils/testUtils.ts';
+import { schedulePersist } from './utils/deferredPersistence.ts';
+import {
+  buildFakeStats,
+  buildFakeTestHistory,
+  clearStoredFakeStatsBackup,
+  loadStoredDebugSettings,
+  loadStoredFakeStatsBackup,
+  saveStoredFakeStatsBackup,
+} from './utils/debugSettings.ts';
+import { SitoEffectContext, type SitoEffectSettings } from './utils/sitoEffectContext.ts';
+import type { MotionDirection } from './utils/useAnimationHelpers.ts';
 
 const datasets: Record<Subject, Question[]> = {
   Biology: bioData as Question[],
   Chemistry: chemData as Question[],
 };
 
-const SECTION_CYCLE: Array<ForcedKnowledgeState | undefined> = [
-  undefined,
-  'knows',
-  'almost',
-  'doesnt-know',
-];
+const datasetById: Record<Subject, Map<string, Question>> = {
+  Biology: new Map(datasets.Biology.map((question) => [question.id, question] as const)),
+  Chemistry: new Map(datasets.Chemistry.map((question) => [question.id, question] as const)),
+};
+
+const EMPTY_ALL_STATS: AllStats = {
+  Biology: {},
+  Chemistry: {},
+};
+
+const MAX_REVISION_TRAIL = 200;
+
+const stripUnassignedFlags = (allStats: AllStats): AllStats => {
+  let changed = false;
+  const nextStats: AllStats = {
+    Biology: { ...allStats.Biology },
+    Chemistry: { ...allStats.Chemistry },
+  };
+  for (const subject of ['Biology', 'Chemistry'] as const) {
+    for (const [questionId, entry] of Object.entries(allStats[subject])) {
+      if (entry.flag === 'gray') {
+        changed = true;
+        const updated = setQuestionFlag(entry, undefined);
+        if (updated) {
+          nextStats[subject][questionId] = updated;
+        } else {
+          delete nextStats[subject][questionId];
+        }
+      }
+    }
+  }
+  return changed ? nextStats : allStats;
+};
+
+const resolveRevisionFilterForScope = (
+  unknownCount: number,
+  usedColors: QuestionFlagColor[],
+  includeUnknownPref: boolean,
+  flagColorsPref: QuestionFlagColor[],
+): RevisionFilterOptions => {
+  const filteredColors = flagColorsPref.filter((color) => usedColors.includes(color));
+  const hasUnknown = includeUnknownPref && unknownCount > 0;
+  if (hasUnknown || filteredColors.length > 0) {
+    return {
+      includeUnknown: hasUnknown,
+      flagColors: filteredColors,
+    };
+  }
+  if (unknownCount > 0) {
+    return { includeUnknown: true, flagColors: [] };
+  }
+  if (usedColors.length > 0) {
+    return { includeUnknown: false, flagColors: [usedColors[0]] };
+  }
+  return { includeUnknown: true, flagColors: [] };
+};
+
+const summarizeRevisionScope = (
+  questions: Record<Subject, Question[]>,
+  stats: AllStats,
+  subject: Subject,
+  includeAll: boolean,
+): { unknownCount: number; usedColors: QuestionFlagColor[] } => {
+  let unknownCount = 0;
+  const usedColorSet = new Set<QuestionFlagColor>();
+  const subjects: readonly Subject[] = includeAll ? ['Biology', 'Chemistry'] : [subject];
+  for (const subj of subjects) {
+    const subjectStats = stats[subj];
+    for (const question of questions[subj]) {
+      const entry = subjectStats[question.id];
+      if (needsRevision(entry)) {
+        unknownCount += 1;
+      }
+      const flag = entry?.flag;
+      if (flag && flag !== 'gray') {
+        usedColorSet.add(flag);
+      }
+    }
+  }
+  const usedColors = Array.from(usedColorSet).sort(
+    (a, b) => FLAG_SORT_ORDER[a] - FLAG_SORT_ORDER[b],
+  );
+  return { unknownCount, usedColors };
+};
 
 export default function App() {
-  const [currentSubject, setCurrentSubject] = useState<Subject>('Biology');
   const [questions, setQuestions] = useState<Record<Subject, Question[]>>(() =>
     loadStoredQuestions(datasets),
   );
-  const [stats, setStats] = useState<AllStats>(() => loadStoredStats());
-  const [fourAnswersOnly, setFourAnswersOnly] = useState<boolean>(() => loadStoredFourAnswers());
-  const [randomOptionLabels, setRandomOptionLabels] = useState<Record<string, string[]>>(() =>
-    getInitialRandomOptionLabels(questions),
-  );
+  const [initialPracticePosition] = useState(() => loadStoredPracticePosition(questions));
+  const [currentSubject, setCurrentSubject] = useState<Subject>(initialPracticePosition.subject);
+  const [stats, setStats] = useState<AllStats>(() => stripUnassignedFlags(loadStoredStats()));
   const [allOptionOrders, setAllOptionOrders] = useState<Record<string, string[]>>({});
-  const [questionMode, setQuestionMode] = useState<QuestionMode>('all');
-  const [revisionPinnedQuestionId, setRevisionPinnedQuestionId] = useState<string | null>(null);
+  const [revisionPinnedKey, setRevisionPinnedKey] = useState<string | null>(null);
+  const [revisionIncludeUnknown, setRevisionIncludeUnknown] = useState(true);
+  const [revisionFlagColors, setRevisionFlagColors] = useState<QuestionFlagColor[]>([]);
+  const [practiceFlagFilter, setPracticeFlagFilter] = useState<PracticeFlagFilter>(
+    EMPTY_PRACTICE_FLAG_FILTER,
+  );
+  const [practiceAllSubjects, setPracticeAllSubjects] = useState<boolean>(() =>
+    loadStoredPracticeAllSubjects(),
+  );
+  const [revisionAllSubjects, setRevisionAllSubjects] = useState<boolean>(() =>
+    loadStoredRevisionAllSubjects(),
+  );
+  const [adaptiveRevision, setAdaptiveRevision] = useState<boolean>(() =>
+    loadStoredRevisionAdaptive(),
+  );
+  const [revisionTrail, setRevisionTrail] = useState<string[]>([]);
+  const [revisionCursor, setRevisionCursor] = useState<number>(0);
+  const [revisionStep, setRevisionStep] = useState<number>(0);
+  const [revisionQueue, setRevisionQueue] = useState<RevisionRequeueItem[]>([]);
+  const [revisionLastSeenByKey, setRevisionLastSeenByKey] = useState<Record<string, number>>({});
+  const [revisedInCurrentGo, setRevisedInCurrentGo] = useState<number>(0);
+
   const [randomNext, setRandomNext] = useState(false);
-  const [randomRange, setRandomRange] = useState({ start: 1, end: datasets.Biology.length });
+  const [practiceRandomBackStack, setPracticeRandomBackStack] = useState<
+    Array<{ subject: Subject; index: number }>
+  >([]);
+  const [randomRange, setRandomRange] = useState(() => ({
+    start: 1,
+    end: questions[initialPracticePosition.subject].length,
+  }));
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [activePage, setActivePage] = useState<AppPage>('home');
+  const [cornerLogoHovered, setCornerLogoHovered] = useState(false);
+  const [selectedSchoolId, setSelectedSchoolId] = useState<SchoolId>(() =>
+    loadStoredSelectedSchoolId(),
+  );
+  const activeSchool = useMemo(() => getSchoolById(selectedSchoolId), [selectedSchoolId]);
 
-  // Active question set and revision filter (Doesn't know + Almost knows)
+  // Test mode state
+  const questionCounts = useMemo<Record<Subject, number>>(
+    () => ({
+      Biology: questions.Biology.length,
+      Chemistry: questions.Chemistry.length,
+    }),
+    [questions.Biology.length, questions.Chemistry.length],
+  );
+  const questionById = useMemo(
+    () => ({
+      Biology: new Map(questions.Biology.map((question) => [question.id, question] as const)),
+      Chemistry: new Map(questions.Chemistry.map((question) => [question.id, question] as const)),
+    }),
+    [questions.Biology, questions.Chemistry],
+  );
+  const [appMode, setAppMode] = useState<AppMode>('practice');
+  const [lastNonTestMode, setLastNonTestMode] = useState<'practice' | 'revision'>('practice');
+  const [hasVisitedTest, setHasVisitedTest] = useState(false);
+  const [testPhase, setTestPhase] = useState<TestPhase>('setup');
+  const [isStatsCollapsed, setIsStatsCollapsed] = useState<boolean>(() =>
+    loadStoredStatsCollapsed(),
+  );
+  const handleToggleStatsCollapsed = useCallback(() => {
+    setIsStatsCollapsed((prev) => {
+      const next = !prev;
+      schedulePersist('stats-collapsed', () => saveStoredStatsCollapsed(next));
+      return next;
+    });
+  }, []);
+  const [testConfig, setTestConfig] = useState<TestConfig>(() =>
+    loadStoredTestConfig({
+      Biology: questions.Biology.length,
+      Chemistry: questions.Chemistry.length,
+    }),
+  );
+  const [testHistory, setTestHistory] = useState<TestResultRecord[]>(() =>
+    loadStoredTestHistory(),
+  );
+  const [fakeStatsEnabled, setFakeStatsEnabled] = useState<boolean>(
+    () => loadStoredDebugSettings().fakeStats,
+  );
+  const [releaseVersionEnabled, setReleaseVersionEnabled] = useState<boolean>(
+    () => loadStoredDebugSettings().releaseVersion,
+  );
+  const [logoHoverHole, setLogoHoverHole] = useState<number>(
+    () => loadStoredDebugSettings().logoHoverHole,
+  );
+  const [logoHoverRadius, setLogoHoverRadius] = useState<number>(
+    () => loadStoredDebugSettings().logoHoverRadius,
+  );
+  const [logoLoadSpeed, setLogoLoadSpeed] = useState<number>(
+    () => loadStoredDebugSettings().logoLoadSpeed,
+  );
+  const [logoGap, setLogoGap] = useState<number>(
+    () => loadStoredDebugSettings().logoGap,
+  );
+  const [logoGridSize, setLogoGridSize] = useState<number>(
+    () => loadStoredDebugSettings().logoGridSize,
+  );
+  const [logoSmoothness, setLogoSmoothness] = useState<number>(
+    () => loadStoredDebugSettings().logoSmoothness,
+  );
+  const [logoSdfRandomness, setLogoSdfRandomness] = useState<number>(
+    () => loadStoredDebugSettings().logoSdfRandomness,
+  );
+  const [logoRuggedness, setLogoRuggedness] = useState<number>(
+    () => loadStoredDebugSettings().logoRuggedness,
+  );
+  const [logoRoughness, setLogoRoughness] = useState<number>(
+    () => loadStoredDebugSettings().logoRoughness,
+  );
+  const fakeStatsSeedRef = useRef(1337);
+  const [activeTestSession, setActiveTestSession] = useState<TestSession | null>(() =>
+    loadStoredActiveTest(),
+  );
+  const [reviewingResult, setReviewingResult] = useState<TestResultRecord | null>(null);
+
+  const testSummary = useMemo(
+    () => getTestHistorySummary(testHistory, questionCounts),
+    [questionCounts, testHistory],
+  );
+
+  const effectiveNonTestMode: 'practice' | 'revision' =
+    appMode === 'test' ? lastNonTestMode : appMode;
+  const isRevisionSelected = effectiveNonTestMode === 'revision';
+  const isRevisionAllSubjects = isRevisionSelected && revisionAllSubjects;
+  const isTestMode = appMode === 'test';
+  const isRunningTest = appMode === 'test' && testPhase === 'running' && Boolean(activeTestSession);
+  const isReviewingTest = appMode === 'test' && testPhase === 'review' && Boolean(reviewingResult);
+  const workspaceSection: WorkspaceSection =
+    appMode === 'practice'
+      ? 'practice'
+      : appMode === 'revision'
+        ? 'revision'
+        : isRunningTest
+          ? 'test-active'
+          : isReviewingTest
+            ? 'test-review'
+            : 'test-setup';
+  const hasHeaderControls = isRunningTest;
+  const isAllSubjectsActive = isRevisionSelected
+    ? revisionAllSubjects
+    : practiceAllSubjects;
+
+  // Active question set and revision filter (not-known answers and/or selected flag colours)
   const activeQuestions = questions[currentSubject];
-  const revisionQuestions = useMemo(
+  const usedFlagSummary = useMemo(
     () =>
-      activeQuestions.filter((question) =>
+      isAllSubjectsActive
+        ? getCombinedFlagSummary(questions, stats)
+        : getFlagSummary(activeQuestions, stats[currentSubject]),
+    [activeQuestions, currentSubject, isAllSubjectsActive, questions, stats],
+  );
+  const usedFlagColors = useMemo(
+    () => usedFlagSummary.map((item) => item.color),
+    [usedFlagSummary],
+  );
+  const unknownRevisionCount = useMemo(() => {
+    if (!isRevisionSelected) return 0;
+    if (!isRevisionAllSubjects) {
+      return activeQuestions.filter((question) =>
         needsRevision(getQuestionStats(stats, currentSubject, question.id)),
-      ),
-    [activeQuestions, currentSubject, stats],
-  );
+      ).length;
+    }
+    let count = 0;
+    for (const subject of ['Biology', 'Chemistry'] as const) {
+      for (const question of questions[subject]) {
+        if (needsRevision(getQuestionStats(stats, subject, question.id))) {
+          count += 1;
+        }
+      }
+    }
+    return count;
+  }, [activeQuestions, currentSubject, isRevisionAllSubjects, isRevisionSelected, questions, stats]);
 
-  const revisionQuestionsWithPin = useMemo(
+  const otherSubject: Subject = currentSubject === 'Biology' ? 'Chemistry' : 'Biology';
+  const otherSubjectRevisionCount = useMemo(() => {
+    if (!isRevisionSelected || isRevisionAllSubjects) return 0;
+    const otherQuestions = questions[otherSubject];
+    const otherStats = stats[otherSubject];
+    return otherQuestions.filter((question) => {
+      const entry = otherStats[question.id];
+      if (needsRevision(entry)) return true;
+      const flag = entry?.flag;
+      return Boolean(flag && flag !== 'gray');
+    }).length;
+  }, [isRevisionAllSubjects, isRevisionSelected, otherSubject, questions, stats]);
+
+  const effectiveRevisionFilter = useMemo<RevisionFilterOptions>(
     () =>
-      revisionPinnedQuestionId
-        ? activeQuestions.filter(
-            (question) =>
-              question.id === revisionPinnedQuestionId ||
-              needsRevision(getQuestionStats(stats, currentSubject, question.id)),
+      resolveRevisionFilterForScope(
+        unknownRevisionCount,
+        usedFlagColors,
+        revisionIncludeUnknown,
+        revisionFlagColors,
+      ),
+    [revisionFlagColors, revisionIncludeUnknown, unknownRevisionCount, usedFlagColors],
+  );
+
+  const revisionPool = useMemo<RevisionEntry[]>(
+    () =>
+      isRevisionSelected
+        ? buildRevisionPool(
+            questions,
+            stats,
+            currentSubject,
+            isRevisionAllSubjects,
+            effectiveRevisionFilter,
+            null,
           )
-        : revisionQuestions,
-    [activeQuestions, currentSubject, revisionPinnedQuestionId, revisionQuestions, stats],
+        : [],
+    [
+      currentSubject,
+      effectiveRevisionFilter,
+      isRevisionAllSubjects,
+      isRevisionSelected,
+      questions,
+      stats,
+    ],
   );
 
-  const effectiveQuestionMode: QuestionMode =
-    questionMode === 'revision' && revisionQuestionsWithPin.length === 0 ? 'all' : questionMode;
-  const isRevisionMode = effectiveQuestionMode === 'revision';
-  const questionsInMode = isRevisionMode ? revisionQuestionsWithPin : activeQuestions;
-
-  const randomRangeMax = Math.max(questionsInMode.length, 1);
-  const randomRangeStart = isRevisionMode
-    ? 1
-    : Math.min(Math.max(randomRange.start, 1), randomRangeMax);
-  const randomRangeEnd = isRevisionMode
-    ? randomRangeMax
-    : Math.min(
-        Math.max(randomRange.end, randomRangeStart),
-        Math.max(questionsInMode.length, randomRangeStart),
-      );
-
-  // Question navigation and answer states
-  const [currentIndex, setCurrentIndex] = useState<number>(0);
-  const safeCurrentIndex = Math.min(
-    currentIndex,
-    Math.max(questionsInMode.length - 1, 0),
+  const revisionPoolWithPin = useMemo<RevisionEntry[]>(
+    () =>
+      isRevisionSelected && revisionPinnedKey
+        ? buildRevisionPool(
+            questions,
+            stats,
+            currentSubject,
+            isRevisionAllSubjects,
+            effectiveRevisionFilter,
+            revisionPinnedKey,
+          )
+        : revisionPool,
+    [
+      currentSubject,
+      effectiveRevisionFilter,
+      isRevisionAllSubjects,
+      isRevisionSelected,
+      questions,
+      revisionPinnedKey,
+      revisionPool,
+      stats,
+    ],
   );
 
-  const [selectedLabels, setSelectedLabels] = useState<string[]>(() => {
-    if (fourAnswersOnly) return [];
-    const initialStats = getQuestionStats(stats, 'Biology', questions.Biology[0].id);
-    return initialStats?.lastResult === 'correct' || initialStats?.lastResult === 'incorrect'
-      ? initialStats.lastAnswer
-      : [];
-  });
-  const [isEvaluated, setIsEvaluated] = useState<boolean>(() => {
-    if (fourAnswersOnly) return false;
-    const initialResult = getQuestionStats(stats, 'Biology', questions.Biology[0].id)?.lastResult;
-    return initialResult === 'correct' || initialResult === 'incorrect';
-  });
+  const isRevisionEmpty = isRevisionSelected && revisionPoolWithPin.length === 0;
+
+  // Practice range & position
+  const randomRangeMax = isAllSubjectsActive
+    ? Math.max(questions.Biology.length, questions.Chemistry.length, 1)
+    : Math.max(activeQuestions.length, 1);
+  const randomRangeStart = Math.min(Math.max(randomRange.start, 1), randomRangeMax);
+  const randomRangeEnd = Math.min(
+    Math.max(randomRange.end, randomRangeStart),
+    Math.max(randomRangeMax, randomRangeStart),
+  );
+
+  const effectiveRevisionRandomPool = useMemo(
+    () =>
+      isRevisionSelected && !adaptiveRevision
+        ? filterRevisionPoolByRange(revisionPool, randomRangeStart, randomRangeEnd)
+        : revisionPool,
+    [adaptiveRevision, isRevisionSelected, randomRangeEnd, randomRangeStart, revisionPool],
+  );
+
+  const [practiceIndex, setPracticeIndex] = useState<number>(initialPracticePosition.index);
+  const safePracticeIndex = Math.min(
+    practiceIndex,
+    Math.max(activeQuestions.length - 1, 0),
+  );
+  const practiceQuestion = activeQuestions[safePracticeIndex] ?? activeQuestions[0];
+
+  const activeRevisionEntry = useMemo<RevisionEntry | null>(() => {
+    if (!isRevisionSelected || revisionPoolWithPin.length === 0) return null;
+    const requestedKey = revisionTrail[revisionCursor];
+    if (requestedKey) {
+      const found = revisionPoolWithPin.find((entry) => entry.key === requestedKey);
+      if (found) return found;
+    }
+    return revisionPoolWithPin[0] ?? null;
+  }, [isRevisionSelected, revisionCursor, revisionPoolWithPin, revisionTrail]);
+
+  const activeCardSubject: Subject =
+    isRevisionSelected && activeRevisionEntry ? activeRevisionEntry.subject : currentSubject;
+
+  const [selectedLabels, setSelectedLabels] = useState<string[]>([]);
+  const [isEvaluated, setIsEvaluated] = useState<boolean>(false);
+  const [questionNavDirection, setQuestionNavDirection] = useState<MotionDirection>('fade');
 
   const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle');
   const [copyPulseKey, setCopyPulseKey] = useState<number>(0);
@@ -140,20 +542,24 @@ export default function App() {
   const [editingForcedState, setEditingForcedState] = useState<ForcedKnowledgeState | undefined>(
     undefined,
   );
+  const [editingTargetKey, setEditingTargetKey] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const editExitTimerRef = useRef<number | null>(null);
   const [editError, setEditError] = useState('');
 
-  const currentQuestion = questionsInMode[safeCurrentIndex] ?? activeQuestions[0];
-  const currentQuestionStats = getQuestionStats(stats, currentSubject, currentQuestion.id);
-  const currentQuestionNumber = useMemo(() => {
-    const index = activeQuestions.findIndex((question) => question.id === currentQuestion.id);
-    return index >= 0 ? index + 1 : safeCurrentIndex + 1;
-  }, [activeQuestions, currentQuestion.id, safeCurrentIndex]);
+  const currentQuestion =
+    isRevisionSelected && activeRevisionEntry
+      ? activeRevisionEntry.question
+      : practiceQuestion;
+  const currentQuestionStats = getQuestionStats(stats, activeCardSubject, currentQuestion.id);
+  const currentQuestionNumber =
+    isRevisionSelected && activeRevisionEntry
+      ? activeRevisionEntry.index + 1
+      : safePracticeIndex + 1;
 
   const originalCurrentQuestion = useMemo(
-    () => datasets[currentSubject].find((question) => question.id === currentQuestion.id),
-    [currentQuestion.id, currentSubject],
+    () => datasetById[activeCardSubject].get(currentQuestion.id),
+    [activeCardSubject, currentQuestion.id],
   );
 
   const currentQuestionEditDiff = useMemo(
@@ -165,7 +571,94 @@ export default function App() {
     [currentQuestion, editingQuestion, isEditing, originalCurrentQuestion],
   );
 
-  const currentQuestionKey = `${currentSubject}:${currentQuestion.id}`;
+  const currentQuestionKey = makeRevisionKey(activeCardSubject, currentQuestion.id);
+
+  const practiceBaseEntries = useMemo(
+    () =>
+      effectiveNonTestMode === 'practice'
+        ? buildBaseHistoryEntries(questions, currentSubject, practiceAllSubjects)
+        : [],
+    [currentSubject, effectiveNonTestMode, practiceAllSubjects, questions],
+  );
+  const effectivePracticeFlagFilter = useMemo(
+    () =>
+      resolvePracticeFlagFilterForScope(
+        practiceFlagFilter,
+        stats,
+        currentSubject,
+        practiceAllSubjects,
+      ),
+    [currentSubject, practiceAllSubjects, practiceFlagFilter, stats],
+  );
+  const deferredPracticeHistorySearch = useDeferredValue(historySearch);
+  const deferredPracticeHistorySort = useDeferredValue(historySort);
+  const deferredPracticeFlagFilter = useDeferredValue(effectivePracticeFlagFilter);
+  const deferredStats = useDeferredValue(stats);
+  const practiceOrderNeedsStats =
+    isPracticeFlagFilterActive(deferredPracticeFlagFilter) ||
+    (deferredPracticeHistorySort !== 'ascending' &&
+      deferredPracticeHistorySort !== 'descending');
+  const practiceStatsForOrder = practiceOrderNeedsStats ? deferredStats : EMPTY_ALL_STATS;
+
+  const practiceOrderedEntries = useMemo(() => {
+    if (effectiveNonTestMode !== 'practice') return [];
+    return filterAndSortHistoryEntries({
+      baseEntries: practiceBaseEntries,
+      stats: practiceStatsForOrder,
+      searchQuery: deferredPracticeHistorySearch,
+      sort: deferredPracticeHistorySort,
+      isRevisionMode: false,
+      practiceFlagFilter: deferredPracticeFlagFilter,
+    });
+  }, [
+    deferredPracticeFlagFilter,
+    deferredPracticeHistorySearch,
+    deferredPracticeHistorySort,
+    effectiveNonTestMode,
+    practiceBaseEntries,
+    practiceStatsForOrder,
+  ]);
+  const practiceSearchIsStale =
+    deferredPracticeHistorySearch !== historySearch ||
+    deferredPracticeHistorySort !== historySort ||
+    deferredPracticeFlagFilter !== effectivePracticeFlagFilter;
+  const practiceRandomCandidates = useMemo(
+    () =>
+      effectiveNonTestMode === 'practice' && randomNext
+        ? getPracticeRandomCandidates({
+            questions,
+            currentSubject,
+            includeAllSubjects: practiceAllSubjects,
+            rangeStart: randomRangeStart,
+            rangeEnd: randomRangeEnd,
+            currentKey: currentQuestionKey,
+            stats,
+            flagFilter: effectivePracticeFlagFilter,
+          })
+        : [],
+    [
+      currentQuestionKey,
+      currentSubject,
+      effectiveNonTestMode,
+      effectivePracticeFlagFilter,
+      practiceAllSubjects,
+      questions,
+      randomNext,
+      randomRangeEnd,
+      randomRangeStart,
+      stats,
+    ],
+  );
+
+  if (isEditing && editingTargetKey !== currentQuestionKey) {
+    setEditingTargetKey(currentQuestionKey);
+    setEditingQuestion({
+      ...currentQuestion,
+      options: currentQuestion.options.map((option) => ({ ...option })),
+    });
+    setEditingForcedState(currentQuestionStats?.forcedState);
+    setEditError('');
+  }
 
   const orderedAllOptions = useMemo(() => {
     const customOrder = allOptionOrders[currentQuestionKey];
@@ -183,37 +676,55 @@ export default function App() {
     return [...ordered, ...remaining];
   }, [allOptionOrders, currentQuestion.options, currentQuestionKey]);
 
-  const displayedOptions = useMemo(() => {
-    if (!fourAnswersOnly) {
-      return orderedAllOptions;
-    }
-    const optionByLabel = new Map(
-      orderedAllOptions.map((option) => [option.label, option] as const),
-    );
-    const labels = randomOptionLabels[currentQuestionKey] ?? [];
-    const picked = labels
-      .map((label) => optionByLabel.get(label))
-      .filter((option): option is Option => Boolean(option));
-    return picked.length > 0 ? picked : orderedAllOptions.slice(0, 4);
-  }, [currentQuestionKey, fourAnswersOnly, orderedAllOptions, randomOptionLabels]);
+  const displayedOptions = orderedAllOptions;
+  const normalModeOptions = orderedAllOptions;
 
-  const normalModeOptions = useMemo(() => {
-    if (!fourAnswersOnly) {
-      return orderedAllOptions;
-    }
-    const visibleSet = new Set(displayedOptions.map((option) => option.label));
-    return [
-      ...displayedOptions,
-      ...orderedAllOptions.filter((option) => !visibleSet.has(option.label)),
-    ];
-  }, [displayedOptions, fourAnswersOnly, orderedAllOptions]);
-
-  // Keep desktop progress bar vertically centered with the top-right toggles
+  // Keep desktop progress bar vertically aligned with the active settings toggles (or active tabs row when no controls)
   useLayoutEffect(() => {
+    const getAncestorTranslateY = (el: HTMLElement, stopAt: HTMLElement | null): number => {
+      let translateY = 0;
+      let cur: HTMLElement | null = el;
+      while (cur && cur !== stopAt) {
+        const transform = window.getComputedStyle(cur).transform;
+        if (transform && transform !== 'none') {
+          const match2d = transform.match(/^matrix\(([^)]+)\)$/);
+          if (match2d) {
+            const parts = match2d[1].split(',');
+            translateY += Number.parseFloat(parts[5] ?? '0') || 0;
+          } else {
+            const match3d = transform.match(/^matrix3d\(([^)]+)\)$/);
+            if (match3d) {
+              const parts = match3d[1].split(',');
+              translateY += Number.parseFloat(parts[13] ?? '0') || 0;
+            }
+          }
+        }
+        cur = cur.parentElement;
+      }
+      return translateY;
+    };
+
+    const getElementVerticalBounds = (
+      elements: HTMLElement[],
+      stopAt: HTMLElement | null,
+    ): { top: number; bottom: number } | null => {
+      let minTop = Number.POSITIVE_INFINITY;
+      let maxBottom = Number.NEGATIVE_INFINITY;
+      for (const el of elements) {
+        const rect = el.getBoundingClientRect();
+        if (rect.height === 0) continue;
+        const ty = getAncestorTranslateY(el, stopAt);
+        minTop = Math.min(minTop, rect.top - ty);
+        maxBottom = Math.max(maxBottom, rect.bottom - ty);
+      }
+      return Number.isFinite(minTop) && Number.isFinite(maxBottom)
+        ? { top: minTop, bottom: maxBottom }
+        : null;
+    };
+
     const updateStatsBarAlignment = () => {
       const layoutEl = appLayoutRef.current;
-      const stageEl = questionStageRef.current;
-      if (!layoutEl || !stageEl) return;
+      if (!layoutEl) return;
 
       const statsHeaderEl = layoutEl.querySelector<HTMLElement>('.stats-header');
       const barEl =
@@ -228,54 +739,138 @@ export default function App() {
         return;
       }
 
-      const toggleEls = stageEl.querySelectorAll<HTMLElement>('.toggle-switch-btn');
-      if (toggleEls.length === 0) return;
+      const headerEl = layoutEl.querySelector<HTMLElement>('.question-header-bar');
+      const activeCtrlLayer = headerEl?.querySelector<HTMLElement>('.workspace-ctrl-layer-active');
+      const activeTabsLayer = headerEl?.querySelector<HTMLElement>('.workspace-tabs-layer-active');
 
-      let minTop = Number.POSITIVE_INFINITY;
-      let maxBottom = Number.NEGATIVE_INFINITY;
-      for (const toggleEl of toggleEls) {
-        const rect = toggleEl.getBoundingClientRect();
-        if (rect.height === 0) continue;
-        minTop = Math.min(minTop, rect.top);
-        maxBottom = Math.max(maxBottom, rect.bottom);
+      const toggleButtons =
+        hasHeaderControls && activeCtrlLayer
+          ? Array.from(activeCtrlLayer.querySelectorAll<HTMLElement>('.toggle-switch-btn'))
+          : [];
+      const fallbackTargetEl =
+        (hasHeaderControls
+          ? activeCtrlLayer?.querySelector<HTMLElement>(
+              '.test-timer-pill, .test-header-exit-btn, .question-controls-row, .question-controls',
+            )
+          : null) ?? activeTabsLayer?.querySelector<HTMLElement>('.subject-tab-clip');
+
+      const targetBounds =
+        toggleButtons.length > 0
+          ? getElementVerticalBounds(toggleButtons, layoutEl)
+          : fallbackTargetEl
+            ? getElementVerticalBounds([fallbackTargetEl], layoutEl)
+            : null;
+
+      if (!targetBounds) {
+        if (barEl.style.getPropertyValue('--stats-bar-offset')) {
+          barEl.style.removeProperty('--stats-bar-offset');
+        }
+        return;
       }
-      if (!Number.isFinite(minTop) || !Number.isFinite(maxBottom)) return;
 
-      const togglesMidY = (minTop + maxBottom) / 2;
-      const statsTop = statsHeaderEl.getBoundingClientRect().top;
+      const targetMidY = (targetBounds.top + targetBounds.bottom) / 2;
+      const statsHeaderStyle = window.getComputedStyle(statsHeaderEl);
+      const statsTop =
+        statsHeaderEl.getBoundingClientRect().top -
+        getAncestorTranslateY(statsHeaderEl, layoutEl) +
+        (Number.parseFloat(statsHeaderStyle.paddingTop) || 0) +
+        (Number.parseFloat(statsHeaderStyle.borderTopWidth) || 0);
       const barHeight = barEl.getBoundingClientRect().height;
-      const offset = Math.max(0, Math.round((togglesMidY - barHeight / 2 - statsTop) * 2) / 2);
+      const offset = Math.max(0, Math.round((targetMidY - barHeight / 2 - statsTop) * 2) / 2);
       const nextValue = `${offset}px`;
       if (barEl.style.getPropertyValue('--stats-bar-offset') !== nextValue) {
         barEl.style.setProperty('--stats-bar-offset', nextValue);
       }
     };
 
+    let alignRafId: number | null = null;
+    const scheduleStatsBarAlignment = () => {
+      if (alignRafId !== null) return;
+      alignRafId = window.requestAnimationFrame(() => {
+        alignRafId = null;
+        updateStatsBarAlignment();
+      });
+    };
+
     updateStatsBarAlignment();
 
     const layoutEl = appLayoutRef.current;
-    const headerEl = questionStageRef.current?.querySelector<HTMLElement>('.question-header-bar');
-    const controlsEl = questionStageRef.current?.querySelector<HTMLElement>('.question-controls');
-    const observer = new ResizeObserver(updateStatsBarAlignment);
+    const headerEl = layoutEl?.querySelector<HTMLElement>('.question-header-bar');
+    const controlsSlotEl = headerEl?.querySelector<HTMLElement>('.header-controls-slot');
+    const tabsSlotEl = headerEl?.querySelector<HTMLElement>('.header-tabs-slot');
+    let lastLayoutWidth = layoutEl?.clientWidth ?? 0;
+    let lastHeaderHeight = headerEl?.clientHeight ?? 0;
+    let lastControlsHeight = controlsSlotEl?.clientHeight ?? 0;
+    let lastTabsHeight = tabsSlotEl?.clientHeight ?? 0;
+    const observer = new ResizeObserver((entries) => {
+      let shouldAlign = false;
+      for (const entry of entries) {
+        const box = entry.borderBoxSize?.[0];
+        if (entry.target === layoutEl) {
+          const nextWidth = box ? Math.round(box.inlineSize) : layoutEl.clientWidth;
+          if (Math.abs(nextWidth - lastLayoutWidth) > 0.5) {
+            lastLayoutWidth = nextWidth;
+            shouldAlign = true;
+          }
+        } else if (entry.target === headerEl) {
+          const nextHeight = box ? Math.round(box.blockSize) : headerEl.clientHeight;
+          if (Math.abs(nextHeight - lastHeaderHeight) > 0.5) {
+            lastHeaderHeight = nextHeight;
+            shouldAlign = true;
+          }
+        } else if (entry.target === controlsSlotEl) {
+          const nextHeight = box ? Math.round(box.blockSize) : controlsSlotEl.clientHeight;
+          if (Math.abs(nextHeight - lastControlsHeight) > 0.5) {
+            lastControlsHeight = nextHeight;
+            shouldAlign = true;
+          }
+        } else if (entry.target === tabsSlotEl) {
+          const nextHeight = box ? Math.round(box.blockSize) : tabsSlotEl.clientHeight;
+          if (Math.abs(nextHeight - lastTabsHeight) > 0.5) {
+            lastTabsHeight = nextHeight;
+            shouldAlign = true;
+          }
+        }
+      }
+      if (shouldAlign) {
+        scheduleStatsBarAlignment();
+      }
+    });
     if (layoutEl) observer.observe(layoutEl);
     if (headerEl) observer.observe(headerEl);
-    if (controlsEl) observer.observe(controlsEl);
-    window.addEventListener('resize', updateStatsBarAlignment);
+    if (controlsSlotEl) observer.observe(controlsSlotEl);
+    if (tabsSlotEl) observer.observe(tabsSlotEl);
+    headerEl?.addEventListener('transitionend', scheduleStatsBarAlignment);
+    window.addEventListener('resize', scheduleStatsBarAlignment);
+
+    let cancelled = false;
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        if (!cancelled) {
+          scheduleStatsBarAlignment();
+        }
+      });
+    }
 
     return () => {
+      cancelled = true;
+      if (alignRafId !== null) {
+        window.cancelAnimationFrame(alignRafId);
+      }
       observer.disconnect();
-      window.removeEventListener('resize', updateStatsBarAlignment);
+      headerEl?.removeEventListener('transitionend', scheduleStatsBarAlignment);
+      window.removeEventListener('resize', scheduleStatsBarAlignment);
     };
-  }, []);
+  }, [activePage, hasHeaderControls, hasVisitedTest, workspaceSection]);
 
-  // Persist state updates to localStorage (skipping redundant initial mount write)
+  // Persist state updates to localStorage off active animation frames
   const didMountStatsRef = useRef(false);
   useEffect(() => {
     if (!didMountStatsRef.current) {
       didMountStatsRef.current = true;
       return;
     }
-    saveStoredStats(stats);
+    schedulePersist('stats', () => saveStoredStats(stripUnassignedFlags(stats)), 180);
   }, [stats]);
 
   const didMountQuestionsRef = useRef(false);
@@ -284,17 +879,77 @@ export default function App() {
       didMountQuestionsRef.current = true;
       return;
     }
-    saveStoredQuestions(questions);
+    schedulePersist('questions', () => saveStoredQuestions(questions), 260);
   }, [questions]);
 
-  const didMountFourAnswersRef = useRef(false);
+  const didMountPracticeAllSubjectsRef = useRef(false);
   useEffect(() => {
-    if (!didMountFourAnswersRef.current) {
-      didMountFourAnswersRef.current = true;
+    if (!didMountPracticeAllSubjectsRef.current) {
+      didMountPracticeAllSubjectsRef.current = true;
       return;
     }
-    saveStoredFourAnswers(fourAnswersOnly);
-  }, [fourAnswersOnly]);
+    schedulePersist('practice-all-subjects', () =>
+      saveStoredPracticeAllSubjects(practiceAllSubjects),
+    );
+  }, [practiceAllSubjects]);
+
+  const didMountRevisionAllSubjectsRef = useRef(false);
+  useEffect(() => {
+    if (!didMountRevisionAllSubjectsRef.current) {
+      didMountRevisionAllSubjectsRef.current = true;
+      return;
+    }
+    schedulePersist('revision-all-subjects', () =>
+      saveStoredRevisionAllSubjects(revisionAllSubjects),
+    );
+  }, [revisionAllSubjects]);
+
+  const didMountRevisionAdaptiveRef = useRef(false);
+  useEffect(() => {
+    if (!didMountRevisionAdaptiveRef.current) {
+      didMountRevisionAdaptiveRef.current = true;
+      return;
+    }
+    schedulePersist('revision-adaptive', () => saveStoredRevisionAdaptive(adaptiveRevision));
+  }, [adaptiveRevision]);
+
+  const didMountPracticePositionRef = useRef(false);
+  useEffect(() => {
+    if (!didMountPracticePositionRef.current) {
+      didMountPracticePositionRef.current = true;
+      return;
+    }
+    schedulePersist('practice-position', () =>
+      saveStoredPracticePosition(currentSubject, practiceQuestion.id),
+    );
+  }, [currentSubject, practiceQuestion.id]);
+
+  const didMountTestConfigRef = useRef(false);
+  useEffect(() => {
+    if (!didMountTestConfigRef.current) {
+      didMountTestConfigRef.current = true;
+      return;
+    }
+    schedulePersist('test-config', () => saveStoredTestConfig(testConfig));
+  }, [testConfig]);
+
+  const didMountTestHistoryRef = useRef(false);
+  useEffect(() => {
+    if (!didMountTestHistoryRef.current) {
+      didMountTestHistoryRef.current = true;
+      return;
+    }
+    schedulePersist('test-history', () => saveStoredTestHistory(testHistory), 220);
+  }, [testHistory]);
+
+  const didMountActiveTestRef = useRef(false);
+  useEffect(() => {
+    if (!didMountActiveTestRef.current) {
+      didMountActiveTestRef.current = true;
+      return;
+    }
+    schedulePersist('active-test', () => saveStoredActiveTest(activeTestSession), 180);
+  }, [activeTestSession]);
 
   // Clean up pending timers on unmount
   useEffect(
@@ -321,23 +976,21 @@ export default function App() {
     setEditError('');
     editExitTimerRef.current = window.setTimeout(() => {
       editExitTimerRef.current = null;
+      setEditingTargetKey(null);
       setEditingQuestion(null);
       setEditingForcedState(undefined);
-    }, 220);
+    }, 290);
   }, []);
 
-  const restoreQuestion = useCallback(() => {
-    setRevisionPinnedQuestionId(null);
+  const clearGrayFlags = useCallback(() => {
+    setStats((previousStats) => stripUnassignedFlags(previousStats));
+  }, []);
+
+  const clearTransientQuestionState = useCallback(() => {
+    clearGrayFlags();
+    setRevisionPinnedKey(null);
     setSelectedLabels([]);
     setIsEvaluated(false);
-    if (editExitTimerRef.current !== null) {
-      window.clearTimeout(editExitTimerRef.current);
-      editExitTimerRef.current = null;
-    }
-    setIsEditing(false);
-    setEditError('');
-    setEditingQuestion(null);
-    setEditingForcedState(undefined);
     if (copyPulseTimerRef.current !== null) {
       window.clearTimeout(copyPulseTimerRef.current);
       copyPulseTimerRef.current = null;
@@ -348,22 +1001,23 @@ export default function App() {
       copyStatusTimerRef.current = null;
     }
     setCopyStatus('idle');
-  }, []);
+  }, [clearGrayFlags]);
 
-  const randomizeFourOptions = useCallback((subject: Subject, question: Question) => {
-    const questionKey = `${subject}:${question.id}`;
-    setRandomOptionLabels((prev) => ({
-      ...prev,
-      [questionKey]: getRandomOptionLabels(question, prev[questionKey]),
-    }));
-  }, []);
+  const restoreQuestion = useCallback(() => {
+    clearTransientQuestionState();
+    if (editExitTimerRef.current !== null) {
+      window.clearTimeout(editExitTimerRef.current);
+      editExitTimerRef.current = null;
+    }
+    setIsEditing(false);
+    setEditError('');
+    setEditingTargetKey(null);
+    setEditingQuestion(null);
+    setEditingForcedState(undefined);
+  }, [clearTransientQuestionState]);
 
   const randomizeQuestionOptions = useCallback((subject: Subject, question: Question) => {
-    const questionKey = `${subject}:${question.id}`;
-    setRandomOptionLabels((prev) => ({
-      ...prev,
-      [questionKey]: getRandomOptionLabels(question, prev[questionKey]),
-    }));
+    const questionKey = makeRevisionKey(subject, question.id);
     setAllOptionOrders((prev) => ({
       ...prev,
       [questionKey]: getReshuffledOptionLabels(
@@ -376,10 +1030,9 @@ export default function App() {
   const prepareQuestionOptions = useCallback(
     (subject: Subject, question: Question | undefined) => {
       if (!question) return;
-      randomizeFourOptions(subject, question);
       const targetStats = getQuestionStats(stats, subject, question.id);
       if (targetStats?.lastResult === 'correct' || targetStats?.lastResult === 'incorrect') {
-        const questionKey = `${subject}:${question.id}`;
+        const questionKey = makeRevisionKey(subject, question.id);
         setAllOptionOrders((prev) => ({
           ...prev,
           [questionKey]: getReshuffledOptionLabels(
@@ -389,55 +1042,492 @@ export default function App() {
         }));
       }
     },
-    [randomizeFourOptions, stats],
+    [stats],
   );
+
+  const getQuestionFromKey = useCallback(
+    (key: string): { subject: Subject; question: Question } | null => {
+      const parsed = parseRevisionKey(key);
+      if (!parsed) return null;
+      const question = questionById[parsed.subject].get(parsed.questionId);
+      return question ? { subject: parsed.subject, question } : null;
+    },
+    [questionById],
+  );
+
+  const initializeRevisionSession = useCallback(
+    (
+      subject: Subject,
+      includeAll: boolean,
+      filter: RevisionFilterOptions,
+      adaptive: boolean,
+      preferredKey?: string | null,
+    ) => {
+      const pool = buildRevisionPool(questions, stats, subject, includeAll, filter, null);
+      if (pool.length === 0) {
+        setRevisionTrail([]);
+        setRevisionCursor(0);
+        setRevisionStep(0);
+        setRevisionQueue([]);
+        setRevisionLastSeenByKey({});
+        return;
+      }
+
+      const preferredEntry =
+        preferredKey ? pool.find((entry) => entry.key === preferredKey) : undefined;
+      const chosenKey =
+        preferredEntry?.key ??
+        pickNextRevisionKey({
+          pool,
+          stats,
+          currentKey: null,
+          adaptive,
+          queue: [],
+          nextStep: 1,
+        });
+      const chosenEntry = chosenKey ? pool.find((entry) => entry.key === chosenKey) : pool[0];
+      if (!chosenEntry) return;
+
+      prepareQuestionOptions(chosenEntry.subject, chosenEntry.question);
+      setRevisionTrail([chosenEntry.key]);
+      setRevisionCursor(0);
+      setRevisionStep(1);
+      setRevisionQueue([]);
+      setRevisionLastSeenByKey({ [chosenEntry.key]: 1 });
+    },
+    [prepareQuestionOptions, questions, stats],
+  );
+
+  // Test mode handlers
+  const handleStartTest = useCallback(() => {
+    const session = createTestSession(testConfig, questions, stats);
+    if (session.items.length === 0) return;
+    setRevisedInCurrentGo(0);
+    setActiveTestSession(session);
+    setReviewingResult(null);
+    setTestPhase('running');
+  }, [questions, stats, testConfig]);
+
+  const handleResumeActiveTest = useCallback(() => {
+    if (!activeTestSession) return;
+    setTestPhase('running');
+  }, [activeTestSession]);
+
+  const handleDiscardActiveTest = useCallback(() => {
+    setActiveTestSession(null);
+    setTestPhase('setup');
+  }, []);
+
+  const handleSelectTestIndex = useCallback((index: number) => {
+    setActiveTestSession((prev) => {
+      if (!prev) return prev;
+      const safeIdx = Math.min(Math.max(index, 0), prev.items.length - 1);
+      const itemKey = prev.items[safeIdx]?.key;
+      const visitedKeys =
+        itemKey && !prev.visitedKeys.includes(itemKey)
+          ? [...prev.visitedKeys, itemKey]
+          : prev.visitedKeys;
+      return {
+        ...prev,
+        currentIndex: safeIdx,
+        visitedKeys,
+      };
+    });
+  }, []);
+
+  const handleToggleTestOption = useCallback((itemKey: string, label: string) => {
+    setRevisedInCurrentGo(0);
+    setActiveTestSession((prev) => {
+      if (!prev) return prev;
+      const current = prev.answers[itemKey] ?? [];
+      const nextSelection = current.includes(label)
+        ? current.filter((item) => item !== label)
+        : [...current, label];
+      const visitedKeys = prev.visitedKeys.includes(itemKey)
+        ? prev.visitedKeys
+        : [...prev.visitedKeys, itemKey];
+      const confirmedNoneKeys = prev.confirmedNoneKeys.includes(itemKey)
+        ? prev.confirmedNoneKeys.filter((key) => key !== itemKey)
+        : prev.confirmedNoneKeys;
+
+      return {
+        ...prev,
+        answers: {
+          ...prev.answers,
+          [itemKey]: nextSelection,
+        },
+        visitedKeys,
+        confirmedNoneKeys,
+      };
+    });
+  }, []);
+
+  const handleToggleTestConfirmNone = useCallback((itemKey: string) => {
+    setRevisedInCurrentGo(0);
+    setActiveTestSession((prev) => {
+      if (!prev) return prev;
+      if ((prev.answers[itemKey]?.length ?? 0) > 0) return prev;
+      const exists = prev.confirmedNoneKeys.includes(itemKey);
+      const confirmedNoneKeys = exists
+        ? prev.confirmedNoneKeys.filter((key) => key !== itemKey)
+        : [...prev.confirmedNoneKeys, itemKey];
+      const visitedKeys = prev.visitedKeys.includes(itemKey)
+        ? prev.visitedKeys
+        : [...prev.visitedKeys, itemKey];
+
+      return {
+        ...prev,
+        confirmedNoneKeys,
+        visitedKeys,
+      };
+    });
+  }, []);
+
+  const handleToggleTestFlag = useCallback((itemKey: string) => {
+    setActiveTestSession((prev) => {
+      if (!prev) return prev;
+      const exists = prev.flaggedKeys.includes(itemKey);
+      const flaggedKeys = exists
+        ? prev.flaggedKeys.filter((key) => key !== itemKey)
+        : [...prev.flaggedKeys, itemKey];
+      return {
+        ...prev,
+        flaggedKeys,
+      };
+    });
+  }, []);
+
+  const handleFinishTest = useCallback(
+    (elapsedSeconds: number, timedOut: boolean) => {
+      if (!activeTestSession) return;
+      const result = gradeTestSession(activeTestSession, questions, {
+        elapsedSeconds,
+        timedOut,
+      });
+
+      setRevisedInCurrentGo(0);
+      setStats((previousStats) => applyTestResultToStats(previousStats, result, questions));
+      setTestHistory((previousHistory) => [result, ...previousHistory]);
+      setActiveTestSession(null);
+      setReviewingResult(result);
+      setTestPhase('review');
+      restoreQuestion();
+    },
+    [activeTestSession, questions, restoreQuestion],
+  );
+
+  const handleOpenPastResult = useCallback((record: TestResultRecord) => {
+    setReviewingResult(record);
+    setTestPhase('review');
+  }, []);
+
+  const handleDeletePastResult = useCallback((id: string) => {
+    setTestHistory((prev) => prev.filter((item) => item.id !== id));
+    setReviewingResult((prev) => (prev?.id === id ? null : prev));
+  }, []);
+
+  const handleStartNewTestFromReview = useCallback(() => {
+    setReviewingResult(null);
+    setTestPhase('setup');
+  }, []);
 
   const handleSubjectChange = useCallback(
     (subject: Subject) => {
-      if (subject === currentSubject) return;
+      if (!isAllSubjectsActive && subject === currentSubject) return;
+      setQuestionNavDirection(subject === 'Chemistry' ? 'next' : 'prev');
+
       const targetActiveQuestions = questions[subject];
-      const targetRevisionQuestions =
-        questionMode === 'revision'
-          ? targetActiveQuestions.filter((question) =>
-              needsRevision(getQuestionStats(stats, subject, question.id)),
-            )
-          : targetActiveQuestions;
-      const targetList =
-        questionMode === 'revision' && targetRevisionQuestions.length > 0
-          ? targetRevisionQuestions
-          : targetActiveQuestions;
-      prepareQuestionOptions(subject, targetList[0]);
+
+      if (appMode === 'revision') {
+        const { unknownCount: targetUnknownCount, usedColors: targetUsedColors } =
+          summarizeRevisionScope(questions, stats, subject, false);
+        const targetRevisionFilter = resolveRevisionFilterForScope(
+          targetUnknownCount,
+          targetUsedColors,
+          revisionIncludeUnknown,
+          revisionFlagColors,
+        );
+        if (isRevisionAllSubjects) {
+          setRevisionAllSubjects(false);
+        }
+        const preferredKey =
+          activeRevisionEntry && activeRevisionEntry.subject === subject
+            ? activeRevisionEntry.key
+            : null;
+        initializeRevisionSession(
+          subject,
+          false,
+          targetRevisionFilter,
+          adaptiveRevision,
+          preferredKey,
+        );
+      } else {
+        if (practiceAllSubjects) {
+          setPracticeAllSubjects(false);
+        }
+        setPracticeRandomBackStack([]);
+        if (subject !== currentSubject) {
+          prepareQuestionOptions(subject, targetActiveQuestions[0]);
+          setPracticeIndex(0);
+        }
+      }
+
+      const isKeepingPracticeQuestion = appMode === 'practice' && subject === currentSubject;
       setCurrentSubject(subject);
-      setCurrentIndex(0);
-      restoreQuestion();
+      const resolvedFilter = resolvePracticeFlagFilterForSubject(
+        practiceFlagFilter,
+        stats[subject],
+      );
+      setPracticeFlagFilter(resolvedFilter);
+      if (isKeepingPracticeQuestion) {
+        clearGrayFlags();
+      } else {
+        clearTransientQuestionState();
+      }
     },
-    [currentSubject, prepareQuestionOptions, questionMode, questions, restoreQuestion, stats],
+    [
+      activeRevisionEntry,
+      adaptiveRevision,
+      appMode,
+      clearGrayFlags,
+      clearTransientQuestionState,
+      currentSubject,
+      practiceFlagFilter,
+      initializeRevisionSession,
+      isAllSubjectsActive,
+      isRevisionAllSubjects,
+      practiceAllSubjects,
+      prepareQuestionOptions,
+      questions,
+      revisionFlagColors,
+      revisionIncludeUnknown,
+      stats,
+    ],
   );
 
-  const handleQuestionModeChange = useCallback(
-    (mode: QuestionMode) => {
-      const targetList =
-        mode === 'revision' && revisionQuestions.length > 0
-          ? revisionQuestions
-          : activeQuestions;
-      prepareQuestionOptions(currentSubject, targetList[0]);
-      setQuestionMode(mode);
-      setCurrentIndex(0);
+  const handleModeChange = useCallback(
+    (nextMode: AppMode) => {
+      if (nextMode === appMode) return;
+      setQuestionNavDirection('fade');
       restoreQuestion();
+      setPracticeRandomBackStack([]);
+
+      if (nextMode === 'revision') {
+        const { unknownCount: scopeUnknownCount, usedColors: scopeUsedFlagColors } =
+          summarizeRevisionScope(questions, stats, currentSubject, revisionAllSubjects);
+
+        const filteredColors = revisionFlagColors.filter((color) =>
+          scopeUsedFlagColors.includes(color),
+        );
+        let nextIncludeUnknown = revisionIncludeUnknown;
+        let nextFlagColors = filteredColors;
+        if (
+          scopeUnknownCount === 0 &&
+          scopeUsedFlagColors.length > 0 &&
+          filteredColors.length === 0
+        ) {
+          nextIncludeUnknown = false;
+          nextFlagColors = [scopeUsedFlagColors[0]];
+          setRevisionIncludeUnknown(false);
+          setRevisionFlagColors(nextFlagColors);
+        }
+
+        const nextFilter = resolveRevisionFilterForScope(
+          scopeUnknownCount,
+          scopeUsedFlagColors,
+          nextIncludeUnknown,
+          nextFlagColors,
+        );
+        initializeRevisionSession(
+          currentSubject,
+          revisionAllSubjects,
+          nextFilter,
+          adaptiveRevision,
+        );
+        setLastNonTestMode('revision');
+        setAppMode('revision');
+        return;
+      }
+
+      if (nextMode === 'test') {
+        setHasVisitedTest(true);
+        setAppMode('test');
+        setTestPhase(activeTestSession ? 'running' : 'setup');
+        return;
+      }
+
+      if (!(appMode === 'test' && lastNonTestMode === 'practice')) {
+        prepareQuestionOptions(currentSubject, practiceQuestion);
+      }
+      setLastNonTestMode('practice');
+      setAppMode('practice');
     },
-    [activeQuestions, currentSubject, prepareQuestionOptions, restoreQuestion, revisionQuestions],
+    [
+      activeTestSession,
+      adaptiveRevision,
+      appMode,
+      currentSubject,
+      initializeRevisionSession,
+      lastNonTestMode,
+      practiceQuestion,
+      prepareQuestionOptions,
+      questions,
+      restoreQuestion,
+      revisionAllSubjects,
+      revisionFlagColors,
+      revisionIncludeUnknown,
+      stats,
+    ],
   );
 
-  const handleFourAnswersToggle = useCallback(() => {
-    const nextFourAnswersOnly = !fourAnswersOnly;
-    if (nextFourAnswersOnly) {
-      randomizeFourOptions(currentSubject, currentQuestion);
+  const handleToggleRevisionAllSubjects = useCallback(() => {
+    const nextAll = !revisionAllSubjects;
+    if (!nextAll && activeRevisionEntry) {
+      setCurrentSubject(activeRevisionEntry.subject);
     }
-    setFourAnswersOnly(nextFourAnswersOnly);
-    restoreQuestion();
-  }, [currentQuestion, currentSubject, fourAnswersOnly, randomizeFourOptions, restoreQuestion]);
+
+    const scopeSubject = !nextAll && activeRevisionEntry ? activeRevisionEntry.subject : currentSubject;
+    const { unknownCount: scopeUnknownCount, usedColors: scopeUsedColors } =
+      summarizeRevisionScope(questions, stats, scopeSubject, nextAll);
+
+    const nextFilter = resolveRevisionFilterForScope(
+      scopeUnknownCount,
+      scopeUsedColors,
+      revisionIncludeUnknown,
+      revisionFlagColors,
+    );
+
+    setRevisionAllSubjects(nextAll);
+    clearTransientQuestionState();
+    initializeRevisionSession(
+      scopeSubject,
+      nextAll,
+      nextFilter,
+      adaptiveRevision,
+      activeRevisionEntry?.key ?? null,
+    );
+  }, [
+    activeRevisionEntry,
+    adaptiveRevision,
+    clearTransientQuestionState,
+    currentSubject,
+    initializeRevisionSession,
+    questions,
+    revisionAllSubjects,
+    revisionFlagColors,
+    revisionIncludeUnknown,
+    stats,
+  ]);
+
+  const handleToggleAdaptiveRevision = useCallback(() => {
+    setAdaptiveRevision((prev) => {
+      const next = !prev;
+      if (!next) {
+        setRevisionQueue([]);
+      }
+      return next;
+    });
+  }, []);
+
+  const handleToggleRevisionUnknown = useCallback(() => {
+    if (unknownRevisionCount === 0) return;
+    if (effectiveRevisionFilter.includeUnknown && effectiveRevisionFilter.flagColors.length === 0) {
+      return;
+    }
+    const nextIncludeUnknown = !effectiveRevisionFilter.includeUnknown;
+    const nextFilter: RevisionFilterOptions = {
+      includeUnknown: nextIncludeUnknown,
+      flagColors: effectiveRevisionFilter.flagColors,
+    };
+    setRevisionIncludeUnknown(nextIncludeUnknown);
+    setRevisionFlagColors(effectiveRevisionFilter.flagColors);
+    clearTransientQuestionState();
+    initializeRevisionSession(
+      currentSubject,
+      isRevisionAllSubjects,
+      nextFilter,
+      adaptiveRevision,
+      activeRevisionEntry?.key ?? null,
+    );
+  }, [
+    activeRevisionEntry?.key,
+    adaptiveRevision,
+    clearTransientQuestionState,
+    currentSubject,
+    effectiveRevisionFilter.flagColors,
+    effectiveRevisionFilter.includeUnknown,
+    initializeRevisionSession,
+    isRevisionAllSubjects,
+    unknownRevisionCount,
+  ]);
+
+  const handleTogglePracticeAllSubjects = useCallback(() => {
+    const nextAll = !practiceAllSubjects;
+    setPracticeAllSubjects(nextAll);
+    setPracticeRandomBackStack([]);
+    clearGrayFlags();
+    const nextFilter = resolvePracticeFlagFilterForScope(
+      practiceFlagFilter,
+      stats,
+      currentSubject,
+      nextAll,
+    );
+    setPracticeFlagFilter(nextFilter);
+  }, [clearGrayFlags, currentSubject, practiceAllSubjects, practiceFlagFilter, stats]);
+
+  const handleToggleAllSubjects = useCallback(() => {
+    if (isRevisionSelected) {
+      handleToggleRevisionAllSubjects();
+    } else {
+      handleTogglePracticeAllSubjects();
+    }
+  }, [handleTogglePracticeAllSubjects, handleToggleRevisionAllSubjects, isRevisionSelected]);
+
+  const handleTogglePracticeAnyFlagged = useCallback(() => {
+    setPracticeFlagFilter((prev) => togglePracticeAnyFlaggedFilter(prev, usedFlagColors));
+    setPracticeRandomBackStack([]);
+  }, [usedFlagColors]);
+
+  const handleTogglePracticeFlagColor = useCallback((color: QuestionFlagColor) => {
+    setPracticeFlagFilter((prev) => togglePracticeFlagColorFilter(prev, color, usedFlagColors));
+    setPracticeRandomBackStack([]);
+  }, [usedFlagColors]);
+
+  const handleToggleRevisionFlagColor = useCallback(
+    (color: QuestionFlagColor) => {
+      const nextFilter = toggleRevisionFlagColorFilter(
+        effectiveRevisionFilter,
+        color,
+        unknownRevisionCount,
+      );
+      if (!nextFilter) {
+        return;
+      }
+      setRevisionIncludeUnknown(nextFilter.includeUnknown);
+      setRevisionFlagColors(nextFilter.flagColors);
+      clearTransientQuestionState();
+      initializeRevisionSession(
+        currentSubject,
+        isRevisionAllSubjects,
+        nextFilter,
+        adaptiveRevision,
+        activeRevisionEntry?.key ?? null,
+      );
+    },
+    [
+      activeRevisionEntry?.key,
+      adaptiveRevision,
+      clearTransientQuestionState,
+      currentSubject,
+      effectiveRevisionFilter,
+      initializeRevisionSession,
+      isRevisionAllSubjects,
+      unknownRevisionCount,
+    ],
+  );
 
   const handleRandomNextToggle = useCallback(() => {
+    setPracticeRandomBackStack([]);
     setRandomNext((prev) => !prev);
   }, []);
 
@@ -455,11 +1545,11 @@ export default function App() {
       if (!Number.isFinite(value)) return;
       const end = Math.min(
         Math.max(Math.round(value), randomRangeStart),
-        Math.max(questionsInMode.length, randomRangeStart),
+        Math.max(randomRangeMax, randomRangeStart),
       );
       setRandomRange((previous) => ({ start: Math.min(previous.start, end), end }));
     },
-    [questionsInMode.length, randomRangeStart],
+    [randomRangeMax, randomRangeStart],
   );
 
   const handleToggleOption = useCallback(
@@ -473,77 +1563,155 @@ export default function App() {
   );
 
   const handleNext = useCallback(() => {
-    if (questionsInMode.length <= 1) return;
+    setQuestionNavDirection('next');
+    if (isRevisionSelected) {
+      if (revisionCursor < revisionTrail.length - 1) {
+        const nextCursor = revisionCursor + 1;
+        const targetKey = revisionTrail[nextCursor];
+        const resolved = targetKey ? getQuestionFromKey(targetKey) : null;
+        if (resolved) {
+          prepareQuestionOptions(resolved.subject, resolved.question);
+          clearTransientQuestionState();
+          const targetStats = getQuestionStats(stats, resolved.subject, resolved.question.id);
+          if (!matchesRevisionFilter(targetStats, effectiveRevisionFilter)) {
+            setRevisionPinnedKey(targetKey);
+          }
+          setRevisionCursor(nextCursor);
+          return;
+        }
+      }
 
-    let nextIndex: number;
-    if (randomNext) {
-      const startIdx = randomRangeStart - 1;
-      const endIdx = randomRangeEnd - 1;
-      const totalInRange = endIdx - startIdx + 1;
-      const isCurrentInRange = safeCurrentIndex >= startIdx && safeCurrentIndex <= endIdx;
-      const availableCount = totalInRange - (isCurrentInRange ? 1 : 0);
-      if (availableCount <= 0) return;
+      const nextStep = revisionStep + 1;
+      const nextKey = pickNextRevisionKey({
+        pool: effectiveRevisionRandomPool,
+        stats,
+        currentKey: activeRevisionEntry?.key ?? null,
+        adaptive: adaptiveRevision,
+        queue: revisionQueue,
+        nextStep,
+        lastSeenStepByKey: revisionLastSeenByKey,
+      });
+      if (!nextKey) return;
 
-      const offset = Math.floor(Math.random() * availableCount);
-      const candidate = startIdx + offset;
-      nextIndex =
-        isCurrentInRange && candidate >= safeCurrentIndex ? candidate + 1 : candidate;
-    } else {
-      nextIndex = safeCurrentIndex + 1;
-    }
+      const resolved = getQuestionFromKey(nextKey);
+      if (!resolved) return;
 
-    if (nextIndex < 0 || nextIndex >= questionsInMode.length) return;
-    const targetQuestion = questionsInMode[nextIndex];
-    let resolvedIndex = nextIndex;
-    if (effectiveQuestionMode === 'revision' && revisionPinnedQuestionId) {
-      const unpinnedIdx = revisionQuestions.findIndex(
-        (question) => question.id === targetQuestion.id,
+      prepareQuestionOptions(resolved.subject, resolved.question);
+      clearTransientQuestionState();
+      const nextTrail = [...revisionTrail.slice(0, revisionCursor + 1), nextKey].slice(
+        -MAX_REVISION_TRAIL,
       );
-      resolvedIndex = unpinnedIdx >= 0 ? unpinnedIdx : 0;
+      setRevisionTrail(nextTrail);
+      setRevisionCursor(nextTrail.length - 1);
+      setRevisionStep(nextStep);
+      setRevisionQueue((prev) => clearRetryFromQueue(prev, nextKey));
+      setRevisionLastSeenByKey((prev) => ({ ...prev, [nextKey]: nextStep }));
+      return;
     }
 
-    prepareQuestionOptions(currentSubject, targetQuestion);
-    setCurrentIndex(resolvedIndex);
-    restoreQuestion();
+    if (randomNext) {
+      const picked = pickRandomPracticeCandidate(practiceRandomCandidates);
+      if (!picked) return;
+      setPracticeRandomBackStack((prev) => [
+        ...prev.slice(-(MAX_REVISION_TRAIL - 1)),
+        { subject: currentSubject, index: safePracticeIndex },
+      ]);
+      prepareQuestionOptions(picked.subject, picked.question);
+      setCurrentSubject(picked.subject);
+      setPracticeIndex(picked.index);
+      clearTransientQuestionState();
+      return;
+    }
+
+    const nextEntry = pickAdjacentPracticeEntry(
+      practiceOrderedEntries,
+      currentQuestionKey,
+      'next',
+    );
+    if (!nextEntry) return;
+    prepareQuestionOptions(nextEntry.subject, nextEntry.question);
+    setCurrentSubject(nextEntry.subject);
+    setPracticeIndex(nextEntry.index);
+    clearTransientQuestionState();
   }, [
+    activeRevisionEntry?.key,
+    adaptiveRevision,
+    clearTransientQuestionState,
+    currentQuestionKey,
     currentSubject,
-    effectiveQuestionMode,
+    effectiveRevisionFilter,
+    effectiveRevisionRandomPool,
+    getQuestionFromKey,
+    isRevisionSelected,
+    practiceOrderedEntries,
+    practiceRandomCandidates,
     prepareQuestionOptions,
-    questionsInMode,
     randomNext,
-    randomRangeEnd,
-    randomRangeStart,
-    restoreQuestion,
-    revisionPinnedQuestionId,
-    revisionQuestions,
-    safeCurrentIndex,
+    revisionCursor,
+    revisionLastSeenByKey,
+    revisionQueue,
+    revisionStep,
+    revisionTrail,
+    safePracticeIndex,
+    stats,
   ]);
 
   const handlePrev = useCallback(() => {
-    if (safeCurrentIndex > 0) {
-      const prevIndex = safeCurrentIndex - 1;
-      const targetQuestion = questionsInMode[prevIndex];
-      let resolvedIndex = prevIndex;
-      if (effectiveQuestionMode === 'revision' && revisionPinnedQuestionId) {
-        const unpinnedIdx = revisionQuestions.findIndex(
-          (question) => question.id === targetQuestion.id,
-        );
-        resolvedIndex = unpinnedIdx >= 0 ? unpinnedIdx : 0;
-      }
+    setQuestionNavDirection('prev');
+    if (isRevisionSelected) {
+      if (revisionCursor <= 0) return;
+      const prevCursor = revisionCursor - 1;
+      const targetKey = revisionTrail[prevCursor];
+      const resolved = targetKey ? getQuestionFromKey(targetKey) : null;
+      if (!resolved) return;
 
-      prepareQuestionOptions(currentSubject, targetQuestion);
-      setCurrentIndex(resolvedIndex);
-      restoreQuestion();
+      prepareQuestionOptions(resolved.subject, resolved.question);
+      clearTransientQuestionState();
+      const targetStats = getQuestionStats(stats, resolved.subject, resolved.question.id);
+      if (!matchesRevisionFilter(targetStats, effectiveRevisionFilter)) {
+        setRevisionPinnedKey(targetKey);
+      }
+      setRevisionCursor(prevCursor);
+      return;
     }
+
+    if (randomNext && practiceRandomBackStack.length > 0) {
+      const prevPos = practiceRandomBackStack[practiceRandomBackStack.length - 1];
+      const targetQuestion = questions[prevPos.subject][prevPos.index];
+      if (targetQuestion) {
+        setPracticeRandomBackStack((prev) => prev.slice(0, -1));
+        prepareQuestionOptions(prevPos.subject, targetQuestion);
+        setCurrentSubject(prevPos.subject);
+        setPracticeIndex(prevPos.index);
+        clearTransientQuestionState();
+        return;
+      }
+    }
+
+    const prevEntry = pickAdjacentPracticeEntry(
+      practiceOrderedEntries,
+      currentQuestionKey,
+      'prev',
+    );
+    if (!prevEntry) return;
+    prepareQuestionOptions(prevEntry.subject, prevEntry.question);
+    setCurrentSubject(prevEntry.subject);
+    setPracticeIndex(prevEntry.index);
+    clearTransientQuestionState();
   }, [
-    currentSubject,
-    effectiveQuestionMode,
+    clearTransientQuestionState,
+    currentQuestionKey,
+    effectiveRevisionFilter,
+    getQuestionFromKey,
+    isRevisionSelected,
+    practiceOrderedEntries,
+    practiceRandomBackStack,
     prepareQuestionOptions,
-    questionsInMode,
-    restoreQuestion,
-    revisionPinnedQuestionId,
-    revisionQuestions,
-    safeCurrentIndex,
+    questions,
+    randomNext,
+    revisionCursor,
+    revisionTrail,
+    stats,
   ]);
 
   const handleCheckAnswer = useCallback(() => {
@@ -556,52 +1724,79 @@ export default function App() {
 
     const previousQuestionStats = getQuestionStats(
       stats,
-      currentSubject,
+      activeCardSubject,
       currentQuestion.id,
     );
     const nextQuestionStats = recordQuestionAttempt(previousQuestionStats, {
       isCorrect,
       selectedLabels,
       weight: scoreWeight,
+      isRevision: isRevisionSelected,
     });
 
-    if (effectiveQuestionMode === 'revision' && !needsRevision(nextQuestionStats)) {
-      setRevisionPinnedQuestionId(currentQuestion.id);
+    if (isRevisionSelected) {
+      const key = makeRevisionKey(activeCardSubject, currentQuestion.id);
+      if (adaptiveRevision) {
+        if (!isCorrect) {
+          setRevisionQueue((prev) =>
+            scheduleIncorrectRetry(prev, key, revisionStep, Math.max(revisionPool.length, 1)),
+          );
+        } else {
+          setRevisionQueue((prev) => clearRetryFromQueue(prev, key));
+        }
+      }
+      if (!matchesRevisionFilter(nextQuestionStats, effectiveRevisionFilter)) {
+        setRevisionPinnedKey(key);
+      }
+      setRevisedInCurrentGo((prev) => prev + 1);
+    } else {
+      setRevisedInCurrentGo(0);
     }
 
     setStats((previousStats) => ({
       ...previousStats,
-      [currentSubject]: {
-        ...previousStats[currentSubject],
+      [activeCardSubject]: {
+        ...previousStats[activeCardSubject],
         [currentQuestion.id]: nextQuestionStats,
       },
     }));
     setIsEvaluated(true);
   }, [
+    activeCardSubject,
+    adaptiveRevision,
     currentQuestion.id,
     currentQuestion.options.length,
-    currentSubject,
     displayedOptions,
-    effectiveQuestionMode,
+    effectiveRevisionFilter,
+    isRevisionSelected,
+    revisionPool.length,
+    revisionStep,
     selectedLabels,
     stats,
   ]);
 
   const handleTryAgain = useCallback(() => {
-    randomizeQuestionOptions(currentSubject, currentQuestion);
+    randomizeQuestionOptions(activeCardSubject, currentQuestion);
     setSelectedLabels([]);
     setIsEvaluated(false);
-  }, [currentQuestion, currentSubject, randomizeQuestionOptions]);
+  }, [activeCardSubject, currentQuestion, randomizeQuestionOptions]);
 
-  const handleCopyCard = useCallback(async () => {
+  const triggerCopyPulse = useCallback(() => {
     const stageEl = questionStageRef.current;
     const cardEl = stageEl?.querySelector<HTMLElement>('.question-card');
-    const activeTabEl = stageEl?.querySelector<HTMLElement>('.subject-tab-active');
-    if (cardEl && activeTabEl) {
+    const activeTabEls = stageEl?.querySelectorAll<HTMLElement>(
+      '.workspace-tabs-layer-active .subject-tab-current, .workspace-tabs-layer-active .subject-tab-active',
+    );
+    if (cardEl && activeTabEls && activeTabEls.length > 0) {
       const cardRect = cardEl.getBoundingClientRect();
-      const tabRect = activeTabEl.getBoundingClientRect();
-      const originX = cardRect.left + cardRect.width / 2 - tabRect.left;
-      activeTabEl.style.setProperty('--copy-tab-origin-x', `${originX}px`);
+      const cardCenterX = cardRect.left + cardRect.width / 2;
+      const tabOrigins = Array.from(activeTabEls, (activeTabEl) => ({
+        el: activeTabEl,
+        originX: cardCenterX - activeTabEl.getBoundingClientRect().left,
+      }));
+      for (const { el, originX } of tabOrigins) {
+        el.style.setProperty('--copy-tab-origin-x', `${originX}px`);
+      }
     }
 
     const nextPulse = ++copyPulseIdRef.current;
@@ -613,12 +1808,16 @@ export default function App() {
       copyPulseTimerRef.current = null;
       setCopyPulseKey((current) => (current === nextPulse ? 0 : current));
     }, 1200);
+  }, []);
+
+  const handleCopyCard = useCallback(async () => {
+    triggerCopyPulse();
 
     const cardText = formatQuestionForClipboard(
-      currentSubject,
+      activeCardSubject,
       currentQuestion,
       selectedLabels,
-      getQuestionStats(stats, currentSubject, currentQuestion.id)?.lastResult,
+      getQuestionStats(stats, activeCardSubject, currentQuestion.id)?.lastResult,
     );
 
     try {
@@ -635,7 +1834,37 @@ export default function App() {
       copyStatusTimerRef.current = null;
       setCopyStatus('idle');
     }, 2000);
-  }, [currentQuestion, currentSubject, selectedLabels, stats]);
+  }, [activeCardSubject, currentQuestion, selectedLabels, stats, triggerCopyPulse]);
+
+  useEffect(() => {
+    const handlePreview = () => {
+      triggerCopyPulse();
+    };
+    window.addEventListener('testovac:preview-copy-flash', handlePreview);
+    return () => {
+      window.removeEventListener('testovac:preview-copy-flash', handlePreview);
+    };
+  }, [triggerCopyPulse]);
+
+  useLayoutEffect(() => {
+    if (copyPulseKey <= 0) return;
+    const layoutEl = appLayoutRef.current;
+    const stageEl = questionStageRef.current;
+    const cardEl = stageEl?.querySelector<HTMLElement>('.question-card');
+    const activeTabEls = stageEl
+      ? Array.from(
+          stageEl.querySelectorAll<HTMLElement>(
+            '.workspace-tabs-layer-active .subject-tab-current, .workspace-tabs-layer-active .subject-tab-active',
+          ),
+        )
+      : [];
+    if (!layoutEl || !cardEl) return;
+
+    updateEdgeLightChannel('copy', [cardEl], {
+      root: layoutEl,
+      namedSources: activeTabEls.length > 0 ? { 'active-tab': activeTabEls } : undefined,
+    });
+  }, [copyPulseKey]);
 
   const handleSaveCorrection = useCallback(() => {
     if (!editingQuestion) return;
@@ -673,11 +1902,7 @@ export default function App() {
         options: trimmedOptions,
       };
 
-      const questionKey = `${currentSubject}:${correctedQuestion.id}`;
-      setRandomOptionLabels((prev) => ({
-        ...prev,
-        [questionKey]: getRandomOptionLabels(correctedQuestion, prev[questionKey]),
-      }));
+      const questionKey = makeRevisionKey(activeCardSubject, correctedQuestion.id);
       setAllOptionOrders((prev) => {
         if (!(questionKey in prev)) return prev;
         const next = { ...prev };
@@ -687,14 +1912,17 @@ export default function App() {
 
       setQuestions((previousQuestions) => ({
         ...previousQuestions,
-        [currentSubject]: previousQuestions[currentSubject].map((question) =>
+        [activeCardSubject]: previousQuestions[activeCardSubject].map((question) =>
           question.id === correctedQuestion.id ? correctedQuestion : question,
         ),
       }));
 
-      const nextQuestionStats = setQuestionForcedState(undefined, editingForcedState);
+      const existingFlag = getQuestionStats(stats, activeCardSubject, correctedQuestion.id)?.flag;
+      const nextQuestionStats = existingFlag
+        ? setQuestionFlag(setQuestionForcedState(undefined, editingForcedState), existingFlag)
+        : setQuestionForcedState(undefined, editingForcedState);
       setStats((previousStats) => {
-        const nextSubjectStats = { ...previousStats[currentSubject] };
+        const nextSubjectStats = { ...previousStats[activeCardSubject] };
         if (nextQuestionStats) {
           nextSubjectStats[correctedQuestion.id] = nextQuestionStats;
         } else {
@@ -702,28 +1930,23 @@ export default function App() {
         }
         return {
           ...previousStats,
-          [currentSubject]: nextSubjectStats,
+          [activeCardSubject]: nextSubjectStats,
         };
       });
 
-      setRevisionPinnedQuestionId(null);
-      if (
-        questionMode === 'revision' &&
-        !needsRevision(nextQuestionStats) &&
-        revisionQuestions.length <= 1
-      ) {
-        setQuestionMode('all');
-        setCurrentIndex(0);
-      }
-
+      setRevisionPinnedKey(null);
       setSelectedLabels([]);
       setIsEvaluated(false);
     } else {
-      const previousQuestionStats = getQuestionStats(stats, currentSubject, currentQuestion.id);
+      const previousQuestionStats = getQuestionStats(
+        stats,
+        activeCardSubject,
+        currentQuestion.id,
+      );
       const nextQuestionStats = setQuestionForcedState(previousQuestionStats, editingForcedState);
 
       setStats((previousStats) => {
-        const nextSubjectStats = { ...previousStats[currentSubject] };
+        const nextSubjectStats = { ...previousStats[activeCardSubject] };
         if (nextQuestionStats) {
           nextSubjectStats[currentQuestion.id] = nextQuestionStats;
         } else {
@@ -731,36 +1954,38 @@ export default function App() {
         }
         return {
           ...previousStats,
-          [currentSubject]: nextSubjectStats,
+          [activeCardSubject]: nextSubjectStats,
         };
       });
 
-      if (effectiveQuestionMode === 'revision') {
-        if (!needsRevision(nextQuestionStats)) {
-          setRevisionPinnedQuestionId(currentQuestion.id);
-        } else if (revisionPinnedQuestionId === currentQuestion.id) {
-          setRevisionPinnedQuestionId(null);
+      if (isRevisionSelected) {
+        const key = makeRevisionKey(activeCardSubject, currentQuestion.id);
+        if (!matchesRevisionFilter(nextQuestionStats, effectiveRevisionFilter)) {
+          setRevisionPinnedKey(key);
+        } else if (revisionPinnedKey === key) {
+          setRevisionPinnedKey(null);
         }
       }
     }
 
     closeEditMode();
   }, [
+    activeCardSubject,
     closeEditMode,
     currentQuestion.id,
     currentQuestion.options,
     currentQuestion.question,
-    currentSubject,
     editingForcedState,
     editingQuestion,
-    effectiveQuestionMode,
-    questionMode,
-    revisionPinnedQuestionId,
-    revisionQuestions.length,
+    effectiveRevisionFilter,
+    isRevisionSelected,
+    revisionPinnedKey,
     stats,
   ]);
 
   const handleOpenCorrection = useCallback(() => {
+    if (releaseVersionEnabled) return;
+    clearGrayFlags();
     if (isEditing && editingQuestion) {
       const hasContentChanges =
         editingQuestion.question !== currentQuestion.question ||
@@ -784,6 +2009,7 @@ export default function App() {
       window.clearTimeout(editExitTimerRef.current);
       editExitTimerRef.current = null;
     }
+    setEditingTargetKey(currentQuestionKey);
     setEditingQuestion({
       ...currentQuestion,
       options: currentQuestion.options.map((option) => ({ ...option })),
@@ -792,20 +2018,21 @@ export default function App() {
     setEditError('');
     setIsEditing(true);
   }, [
+    clearGrayFlags,
     closeEditMode,
     currentQuestion,
+    currentQuestionKey,
     currentQuestionStats?.forcedState,
     editingForcedState,
     editingQuestion,
     handleSaveCorrection,
     isEditing,
+    releaseVersionEnabled,
   ]);
 
   const handleResetCorrection = useCallback(() => {
     if (!editingQuestion) return;
-    const defaultQuestion = datasets[currentSubject].find(
-      (question) => question.id === editingQuestion.id,
-    );
+    const defaultQuestion = datasetById[activeCardSubject].get(editingQuestion.id);
     if (!defaultQuestion) return;
 
     setEditingQuestion({
@@ -814,7 +2041,7 @@ export default function App() {
     });
     setEditingForcedState(undefined);
     setEditError('');
-  }, [currentSubject, editingQuestion]);
+  }, [activeCardSubject, editingQuestion]);
 
   const handleChangeQuestionText = useCallback((text: string) => {
     setEditingQuestion((prev) => (prev ? { ...prev, question: text } : prev));
@@ -840,137 +2067,696 @@ export default function App() {
     });
   }, []);
 
-  const handleCycleEditingForcedState = useCallback(() => {
-    setEditingForcedState((prev) => {
-      const currentIdx = SECTION_CYCLE.indexOf(prev);
-      return SECTION_CYCLE[(currentIdx + 1) % SECTION_CYCLE.length];
-    });
-  }, []);
+  const handleSetQuestionFlag = useCallback(
+    (flag: QuestionFlag | undefined) => {
+      const currentSubjectStats = stats[activeCardSubject];
+      const previousQuestionStats = currentSubjectStats[currentQuestion.id];
+      const nextQuestionStats = setQuestionFlag(previousQuestionStats, flag);
+      if (nextQuestionStats === previousQuestionStats) {
+        return;
+      }
+      const nextSubjectStats = { ...currentSubjectStats };
+      if (nextQuestionStats) {
+        nextSubjectStats[currentQuestion.id] = nextQuestionStats;
+      } else {
+        delete nextSubjectStats[currentQuestion.id];
+      }
+      const nextAllStats: AllStats = {
+        ...stats,
+        [activeCardSubject]: nextSubjectStats,
+      };
+      if (!isRevisionSelected && isPracticeFlagFilterActive(practiceFlagFilter)) {
+        setPracticeFlagFilter(
+          resolvePracticeFlagFilterForScope(
+            practiceFlagFilter,
+            nextAllStats,
+            currentSubject,
+            practiceAllSubjects,
+          ),
+        );
+      }
+      setStats((previousStats) => {
+        const prevSubj = previousStats[activeCardSubject];
+        const prevQ = prevSubj[currentQuestion.id];
+        const nextQ = setQuestionFlag(prevQ, flag);
+        if (nextQ === prevQ) {
+          return previousStats;
+        }
+        const updatedSubj = { ...prevSubj };
+        if (nextQ) {
+          updatedSubj[currentQuestion.id] = nextQ;
+        } else {
+          delete updatedSubj[currentQuestion.id];
+        }
+        return {
+          ...previousStats,
+          [activeCardSubject]: updatedSubj,
+        };
+      });
+    },
+    [
+      activeCardSubject,
+      currentQuestion.id,
+      currentSubject,
+      isRevisionSelected,
+      practiceAllSubjects,
+      practiceFlagFilter,
+      stats,
+    ],
+  );
 
   const handleSelectQuestionFromHistory = useCallback(
-    (index: number) => {
-      prepareQuestionOptions(currentSubject, activeQuestions[index]);
-      setQuestionMode('all');
-      setCurrentIndex(index);
-      restoreQuestion();
+    (subject: Subject, index: number) => {
+      const targetQuestion = questions[subject][index];
+      if (!targetQuestion) return;
+      setQuestionNavDirection('fade');
+      const targetKey = makeRevisionKey(subject, targetQuestion.id);
+      prepareQuestionOptions(subject, targetQuestion);
+
+      if (isRevisionSelected) {
+        const isInPool = revisionPool.some((entry) => entry.key === targetKey);
+        if (isInPool) {
+          const nextStep = revisionStep + 1;
+          const nextTrail = [...revisionTrail.slice(0, revisionCursor + 1), targetKey].slice(
+            -MAX_REVISION_TRAIL,
+          );
+          setRevisionTrail(nextTrail);
+          setRevisionCursor(nextTrail.length - 1);
+          setRevisionStep(nextStep);
+          setRevisionLastSeenByKey((prev) => ({ ...prev, [targetKey]: nextStep }));
+        } else {
+          setLastNonTestMode('practice');
+          setAppMode('practice');
+          setCurrentSubject(subject);
+          setPracticeIndex(index);
+        }
+      } else {
+        setPracticeRandomBackStack([]);
+        setCurrentSubject(subject);
+        setPracticeIndex(index);
+      }
+
+      clearTransientQuestionState();
       const prefersReducedMotion =
         typeof window.matchMedia === 'function' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
     },
-    [activeQuestions, currentSubject, prepareQuestionOptions, restoreQuestion],
+    [
+      clearTransientQuestionState,
+      isRevisionSelected,
+      prepareQuestionOptions,
+      questions,
+      revisionCursor,
+      revisionPool,
+      revisionStep,
+      revisionTrail,
+    ],
   );
 
-  const handleToggleExpandHistory = useCallback((id: string) => {
+  const handleToggleExpandHistory = useCallback((key: string) => {
     setExpandedHistoryIds((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
+      if (next.has(key)) {
+        next.delete(key);
       } else {
-        next.add(id);
+        next.add(key);
       }
       return next;
     });
   }, []);
 
   // Aggregated knowledge stats calculations
-  const knowledgeSummary = useMemo(
-    () => getKnowledgeSummary(activeQuestions, stats[currentSubject]),
-    [activeQuestions, currentSubject, stats],
+  const combinedKnowledgeSummary = useMemo(
+    () => getCombinedKnowledgeSummary(questions, stats),
+    [questions, stats],
   );
 
-  const totalInRange = randomRangeEnd - randomRangeStart + 1;
-  const isCurrentInRange =
-    safeCurrentIndex >= randomRangeStart - 1 && safeCurrentIndex <= randomRangeEnd - 1;
-  const availableRandomCount = totalInRange - (isCurrentInRange ? 1 : 0);
-  const isNextDisabled = randomNext
-    ? availableRandomCount <= 0
-    : safeCurrentIndex >= questionsInMode.length - 1;
+  const knowledgeSummary = useMemo(
+    () =>
+      isAllSubjectsActive
+        ? combinedKnowledgeSummary
+        : getKnowledgeSummary(questions[activeCardSubject], stats[activeCardSubject]),
+    [activeCardSubject, combinedKnowledgeSummary, isAllSubjectsActive, questions, stats],
+  );
+
+  const practiceNextEntry = useMemo(
+    () =>
+      !isRevisionSelected && !randomNext
+        ? pickAdjacentPracticeEntry(practiceOrderedEntries, currentQuestionKey, 'next')
+        : null,
+    [currentQuestionKey, isRevisionSelected, practiceOrderedEntries, randomNext],
+  );
+  const practicePrevEntry = useMemo(
+    () =>
+      !isRevisionSelected && (!randomNext || practiceRandomBackStack.length === 0)
+        ? pickAdjacentPracticeEntry(practiceOrderedEntries, currentQuestionKey, 'prev')
+        : null,
+    [
+      currentQuestionKey,
+      isRevisionSelected,
+      practiceOrderedEntries,
+      practiceRandomBackStack.length,
+      randomNext,
+    ],
+  );
+
+  const isPrevDisabled = isRevisionSelected
+    ? revisionCursor <= 0
+    : randomNext && practiceRandomBackStack.length > 0
+      ? false
+      : !practicePrevEntry;
+  const isNextDisabled = isRevisionSelected
+    ? revisionCursor >= revisionTrail.length - 1 &&
+      !effectiveRevisionRandomPool.some((entry) => entry.key !== activeRevisionEntry?.key)
+    : randomNext
+      ? practiceRandomCandidates.length === 0
+      : !practiceNextEntry;
+
+  const revisionEmptyState = useMemo<QuestionCardEmptyState | null>(() => {
+    if (!isRevisionEmpty) return null;
+    if (isRevisionAllSubjects) {
+      return {
+        title:
+          knowledgeSummary.answeredCount > 0
+            ? 'All caught up across all subjects'
+            : 'Nothing to revise yet',
+        description:
+          "Questions marked Doesn't know, Almost knows, or flagged with a colour will appear here.",
+        primaryActionLabel: 'Go to Practice',
+        onPrimaryAction: () => handleModeChange('practice'),
+      };
+    }
+
+    return {
+      title:
+        knowledgeSummary.answeredCount > 0
+          ? `All caught up in ${currentSubject}`
+          : `Nothing to revise in ${currentSubject} yet`,
+      description:
+        "Questions marked Doesn't know, Almost knows, or flagged with a colour will appear here.",
+      ...(otherSubjectRevisionCount > 0
+        ? {
+            secondaryActionLabel: `Switch to ${otherSubject} (${otherSubjectRevisionCount})`,
+            onSecondaryAction: () => handleSubjectChange(otherSubject),
+          }
+        : {}),
+      primaryActionLabel: 'Go to Practice',
+      onPrimaryAction: () => handleModeChange('practice'),
+    };
+  }, [
+    currentSubject,
+    handleModeChange,
+    handleSubjectChange,
+    isRevisionAllSubjects,
+    isRevisionEmpty,
+    knowledgeSummary.answeredCount,
+    otherSubject,
+    otherSubjectRevisionCount,
+  ]);
+
+  const copyEnvClass =
+    copyPulseKey > 0
+      ? copyPulseKey % 2 === 1
+        ? 'copy-env-flash-a'
+        : 'copy-env-flash-b'
+      : '';
+
+  const copyShutterClass =
+    copyPulseKey > 0
+      ? copyPulseKey % 2 === 1
+        ? 'copy-card-shutter-a'
+        : 'copy-card-shutter-b'
+      : '';
+
+  const practiceCardClassName = !isTestMode
+    ? `question-card-practice ${isEditing ? 'question-card-editing' : ''} ${copyShutterClass}`.trim()
+    : '';
+
+  const renderTestPortals = useCallback(
+    (hosts: WorkspaceShellHosts) =>
+      isRunningTest && activeTestSession ? (
+        <TestActiveView
+          hosts={hosts}
+          session={activeTestSession}
+          questions={questions}
+          questionById={questionById}
+          onSelectIndex={handleSelectTestIndex}
+          onToggleOption={handleToggleTestOption}
+          onToggleConfirmNone={handleToggleTestConfirmNone}
+          onToggleFlag={handleToggleTestFlag}
+          onFinishTest={handleFinishTest}
+        />
+      ) : isReviewingTest && reviewingResult ? (
+        <TestReviewView
+          hosts={hosts}
+          result={reviewingResult}
+          questions={questions}
+          questionById={questionById}
+          onStartNewTest={handleStartNewTestFromReview}
+        />
+      ) : (
+        <KeepAliveLayer isActive={workspaceSection === 'test-setup'}>
+          <TestSetupView
+            hosts={hosts}
+            isActive={workspaceSection === 'test-setup'}
+            config={testConfig}
+            questions={questions}
+            stats={stats}
+            questionCounts={questionCounts}
+            testHistory={testHistory}
+            testSummary={testSummary}
+            activeSession={activeTestSession}
+            onConfigChange={setTestConfig}
+            onStartTest={handleStartTest}
+            onResumeActiveTest={handleResumeActiveTest}
+            onDiscardActiveTest={handleDiscardActiveTest}
+            onOpenPastResult={handleOpenPastResult}
+            onDeletePastResult={handleDeletePastResult}
+          />
+        </KeepAliveLayer>
+      ),
+    [
+      activeTestSession,
+      handleDeletePastResult,
+      handleDiscardActiveTest,
+      handleFinishTest,
+      handleOpenPastResult,
+      handleResumeActiveTest,
+      handleSelectTestIndex,
+      handleStartNewTestFromReview,
+      handleStartTest,
+      handleToggleTestConfirmNone,
+      handleToggleTestFlag,
+      handleToggleTestOption,
+      isReviewingTest,
+      isRunningTest,
+      questionById,
+      questionCounts,
+      questions,
+      reviewingResult,
+      stats,
+      testConfig,
+      testHistory,
+      testSummary,
+      workspaceSection,
+    ],
+  );
+
+  const handleToggleFakeStats = useCallback(
+    (enabled: boolean) => {
+      if (enabled) {
+        if (!loadStoredFakeStatsBackup()) {
+          saveStoredFakeStatsBackup({
+            stats,
+            testHistory,
+          });
+        }
+        const seed = fakeStatsSeedRef.current;
+        const nextFakeStats = buildFakeStats(questions, seed);
+        const nextFakeHistory = buildFakeTestHistory(questions, nextFakeStats, seed + 17);
+        setStats(nextFakeStats);
+        setTestHistory(nextFakeHistory);
+        setFakeStatsEnabled(true);
+      } else {
+        const backup = loadStoredFakeStatsBackup();
+        const restoredStats = backup ? stripUnassignedFlags(backup.stats) : EMPTY_ALL_STATS;
+        const restoredHistory = backup ? backup.testHistory : [];
+        clearStoredFakeStatsBackup();
+        setStats(restoredStats);
+        setTestHistory(restoredHistory);
+        setReviewingResult((current) =>
+          current && !restoredHistory.some((item) => item.id === current.id) ? null : current,
+        );
+        setFakeStatsEnabled(false);
+      }
+      setRevisionPinnedKey(null);
+    },
+    [questions, stats, testHistory],
+  );
+
+  const handleReseedFakeStats = useCallback(() => {
+    if (!fakeStatsEnabled) return;
+    fakeStatsSeedRef.current += 97;
+    const seed = fakeStatsSeedRef.current;
+    const nextFakeStats = buildFakeStats(questions, seed);
+    const nextFakeHistory = buildFakeTestHistory(questions, nextFakeStats, seed + 17);
+    setStats(nextFakeStats);
+    setTestHistory(nextFakeHistory);
+    setRevisionPinnedKey(null);
+  }, [fakeStatsEnabled, questions]);
+
+  const handleToggleReleaseVersion = useCallback(
+    (enabled: boolean) => {
+      setReleaseVersionEnabled(enabled);
+      if (enabled) {
+        closeEditMode();
+      }
+    },
+    [closeEditMode],
+  );
+
+  const handleCloseSettings = useCallback(() => {
+    setIsSettingsOpen(false);
+  }, []);
+
+  const handleSelectSchool = useCallback((schoolId: SchoolId) => {
+    const resolved = getSchoolById(schoolId);
+    setSelectedSchoolId(resolved.id);
+    schedulePersist('selected-school', () => saveStoredSelectedSchoolId(resolved.id));
+  }, []);
+
+  const handleOpenPage = useCallback((page: AppPage) => {
+    setActivePage(page);
+  }, []);
+
+  const handleStartWorkspaceMode = useCallback(
+    (mode: AppMode) => {
+      handleModeChange(mode);
+      setActivePage('workspace');
+    },
+    [handleModeChange],
+  );
+
+  const settingsButton = () => (
+    <button
+      type="button"
+      onClick={() => setIsSettingsOpen((prev) => !prev)}
+      aria-expanded={isSettingsOpen}
+      aria-haspopup="dialog"
+      className={`topbar-icon-btn sidebar-nav-btn cursor-pointer ${
+        isSettingsOpen ? 'topbar-icon-btn-active' : ''
+      }`.trim()}
+      aria-label="Settings"
+    >
+      <SettingsIcon className="h-4 w-4" />
+      <span className="sidebar-nav-label">Settings</span>
+    </button>
+  );
+
+  const sitoEffectValue = useMemo<SitoEffectSettings>(
+    () => ({
+      hoverHole: logoHoverHole,
+      cursorRadius: logoHoverRadius,
+      loadSpeed: logoLoadSpeed,
+      gap: logoGap,
+      gridSize: logoGridSize,
+      smoothness: logoSmoothness,
+      sdfRandomness: logoSdfRandomness,
+      ruggedness: logoRuggedness,
+      roughness: logoRoughness,
+    }),
+    [
+      logoGap,
+      logoGridSize,
+      logoHoverHole,
+      logoHoverRadius,
+      logoLoadSpeed,
+      logoRoughness,
+      logoRuggedness,
+      logoSdfRandomness,
+      logoSmoothness,
+    ],
+  );
 
   return (
-    <div className="app-shell min-h-screen w-full bg-slate-100 lg:flex lg:h-screen lg:flex-col lg:overflow-hidden">
-      <div
-        ref={appLayoutRef}
-        className="app-layout grid w-full items-start lg:h-full lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.55fr)_minmax(18.5rem,0.78fr)]"
-      >
-        <div ref={questionStageRef} className="min-w-0 lg:flex lg:h-full lg:min-h-0 lg:flex-col">
-          <div className="question-header-bar">
-            <SubjectSelector
-              currentSubject={currentSubject}
-              onSelectSubject={handleSubjectChange}
-              questionNumber={currentQuestionNumber}
-              isEditing={isEditing}
-              isRevision={isRevisionMode}
-              isCopied={copyStatus === 'copied'}
-              copyPulseKey={copyPulseKey}
-              randomNext={randomNext}
-              randomRangeStart={randomRangeStart}
-              randomRangeEnd={randomRangeEnd}
-              randomRangeMax={randomRangeMax}
-              onRandomRangeStartChange={handleRandomRangeStartChange}
-              onRandomRangeEndChange={handleRandomRangeEndChange}
+    <SitoEffectContext.Provider value={sitoEffectValue}>
+      <div className="app-frame flex min-h-screen w-full bg-slate-100 lg:h-screen lg:overflow-hidden">
+      <aside className="app-sidebar" aria-label="Left sidebar">
+        <div className="sidebar-top">
+          <button
+            type="button"
+            onClick={() => handleOpenPage('home')}
+            onMouseEnter={() => setCornerLogoHovered(true)}
+            onMouseLeave={() => setCornerLogoHovered(false)}
+            className={`sidebar-logo-btn cursor-pointer ${
+              activePage === 'home' ? 'sidebar-logo-btn-active' : ''
+            }`.trim()}
+            aria-label="SITO Home"
+            data-tooltip="SITO · Home"
+            data-tooltip-placement="right"
+          >
+            <SitoLogoMorph
+              className="sidebar-corner-logo"
+              ariaLabel="SITO"
+              hoverMode="uniform"
+              playIntro={false}
+              hovered={cornerLogoHovered}
             />
-            <QuestionControls
-              questionMode={effectiveQuestionMode}
-              onModeChange={handleQuestionModeChange}
-              revisionCount={revisionQuestions.length}
-              randomNext={randomNext}
-              onToggleRandomNext={handleRandomNextToggle}
-              fourAnswersOnly={fourAnswersOnly}
-              onToggleFourAnswers={handleFourAnswersToggle}
-            />
-          </div>
-
-          <QuestionCard
-            currentSubject={currentSubject}
-            currentQuestion={currentQuestion}
-            questionStats={currentQuestionStats}
-            displayedOptions={displayedOptions}
-            orderedOptions={normalModeOptions}
-            selectedLabels={selectedLabels}
-            isEvaluated={isEvaluated}
-            onToggleOption={handleToggleOption}
-            copyStatus={copyStatus}
-            onCopy={handleCopyCard}
-            isEditing={isEditing}
-            onToggleEdit={handleOpenCorrection}
-            editingQuestion={editingQuestion}
-            editingForcedState={editingForcedState}
-            editDiff={currentQuestionEditDiff}
-            onChangeQuestionText={handleChangeQuestionText}
-            onToggleOptionCorrect={handleToggleOptionCorrect}
-            onChangeOptionText={handleChangeOptionText}
-            onCycleEditingForcedState={handleCycleEditingForcedState}
-            editError={editError}
-            onResetCorrection={handleResetCorrection}
-            onCancelCorrection={closeEditMode}
-            onSaveCorrection={handleSaveCorrection}
-            onPrev={handlePrev}
-            isPrevDisabled={safeCurrentIndex === 0}
-            onNext={handleNext}
-            isNextDisabled={isNextDisabled}
-            onCheckAnswer={handleCheckAnswer}
-            onTryAgain={handleTryAgain}
-            copyPulseKey={copyPulseKey}
-          />
+          </button>
         </div>
 
-        <QuestionHistory
-          activeQuestions={activeQuestions}
-          stats={stats}
-          currentSubject={currentSubject}
-          currentQuestionId={currentQuestion.id}
-          knowledgeSummary={knowledgeSummary}
-          historySearch={historySearch}
-          onHistorySearchChange={setHistorySearch}
-          historySort={historySort}
-          onHistorySortChange={setHistorySort}
-          expandedHistoryIds={expandedHistoryIds}
-          onToggleExpandHistory={handleToggleExpandHistory}
-          onSelectQuestionByIndex={handleSelectQuestionFromHistory}
-        />
-      </div>
+        <nav className="sidebar-nav" aria-label="Primary navigation">
+          <button
+            type="button"
+            onClick={() => handleOpenPage('home')}
+            aria-current={activePage === 'home' ? 'page' : undefined}
+            className={`topbar-icon-btn sidebar-nav-btn cursor-pointer ${
+              activePage === 'home' ? 'topbar-icon-btn-active' : ''
+            }`.trim()}
+            aria-label="Home"
+          >
+            <HomeIcon className="h-4 w-4" />
+            <span className="sidebar-nav-label">Home</span>
+          </button>
 
-    </div>
+          <button
+            type="button"
+            onClick={() => handleOpenPage('schools')}
+            aria-current={activePage === 'schools' ? 'page' : undefined}
+            className={`topbar-icon-btn sidebar-nav-btn cursor-pointer ${
+              activePage === 'schools' ? 'topbar-icon-btn-active' : ''
+            }`.trim()}
+            aria-label="Schools"
+          >
+            <SchoolIcon className="h-4 w-4" />
+            <span className="sidebar-nav-label">Schools</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleOpenPage('workspace')}
+            aria-current={activePage === 'workspace' ? 'page' : undefined}
+            className={`topbar-icon-btn sidebar-nav-btn cursor-pointer ${
+              activePage === 'workspace' ? 'topbar-icon-btn-active' : ''
+            }`.trim()}
+            aria-label="Learn"
+            data-tooltip={activeTestSession ? 'Active test in progress' : undefined}
+            data-tooltip-placement="right"
+          >
+            <LearnIcon className="h-4 w-4" />
+            <span className="sidebar-nav-label">Learn</span>
+            {activeTestSession && activePage !== 'workspace' && (
+              <span className="sidebar-nav-live-dot" aria-hidden="true" />
+            )}
+          </button>
+        </nav>
+
+        <div className="sidebar-footer">{settingsButton()}</div>
+      </aside>
+      <div className="app-main-col flex min-h-0 min-w-0 flex-1 flex-col">
+        {activePage === 'workspace' && (
+          <header className="app-topbar" aria-label="Top bar">
+            <div className="app-topbar-left" />
+            <div className="app-topbar-center app-topbar-center-visible">
+              <ModeToggle
+                mode={appMode}
+                onChange={handleModeChange}
+                hasActiveTest={Boolean(activeTestSession)}
+              />
+            </div>
+            <div className="app-topbar-actions" />
+          </header>
+        )}
+        <main
+          className={`app-shell min-w-0 flex-1 ${
+            activePage === 'workspace'
+              ? 'lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:overflow-hidden'
+              : 'app-shell-scrollable lg:min-h-0 lg:overflow-y-auto'
+          }`.trim()}
+        >
+          {activePage === 'home' ? (
+            <HomeView
+              activeSchool={activeSchool}
+              onStartMode={handleStartWorkspaceMode}
+              onOpenSchools={() => handleOpenPage('schools')}
+            />
+          ) : activePage === 'schools' ? (
+            <SchoolsView
+              schools={SCHOOLS}
+              selectedSchoolId={selectedSchoolId}
+              activeSchoolTotalQuestions={combinedKnowledgeSummary.total}
+              activeSchoolAnsweredQuestions={combinedKnowledgeSummary.answeredCount}
+              onSelectSchool={handleSelectSchool}
+              onLaunchMode={handleStartWorkspaceMode}
+            />
+          ) : (
+            <div
+              ref={appLayoutRef}
+              className={`app-layout grid w-full items-start lg:h-full lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.55fr)_minmax(18.5rem,0.78fr)] ${copyEnvClass}`.trim()}
+            >
+              <WorkspaceShell
+                sectionKey={workspaceSection}
+                hasHeaderControls={hasHeaderControls}
+                stageRef={questionStageRef}
+                cardClassName={practiceCardClassName}
+                isStatsCollapsed={isStatsCollapsed}
+                onToggleStatsCollapsed={handleToggleStatsCollapsed}
+                headerTabs={
+                  <SubjectSelector
+                    currentSubject={activeCardSubject}
+                    onSelectSubject={handleSubjectChange}
+                    questionNumber={isRevisionEmpty ? null : currentQuestionNumber}
+                    isAllSubjects={isAllSubjectsActive}
+                    questionFlag={isRevisionEmpty ? undefined : currentQuestionStats?.flag}
+                    copyPulseKey={copyPulseKey}
+                  />
+                }
+            headerControls={null}
+            cardContent={
+              <QuestionCard
+                contentOnly
+                currentSubject={activeCardSubject}
+                currentQuestion={currentQuestion}
+                questionStats={currentQuestionStats}
+                displayedOptions={displayedOptions}
+                orderedOptions={normalModeOptions}
+                selectedLabels={selectedLabels}
+                isEvaluated={isEvaluated}
+                onToggleOption={handleToggleOption}
+                questionFlag={currentQuestionStats?.flag}
+                onSetQuestionFlag={handleSetQuestionFlag}
+                copyStatus={copyStatus}
+                onCopy={handleCopyCard}
+                isEditing={isEditing}
+                onToggleEdit={handleOpenCorrection}
+                editingQuestion={editingQuestion}
+                editingForcedState={editingForcedState}
+                editDiff={currentQuestionEditDiff}
+                onChangeQuestionText={handleChangeQuestionText}
+                onToggleOptionCorrect={handleToggleOptionCorrect}
+                onChangeOptionText={handleChangeOptionText}
+                onSelectEditingForcedState={setEditingForcedState}
+                editError={editError}
+                onResetCorrection={handleResetCorrection}
+                onCancelCorrection={closeEditMode}
+                onSaveCorrection={handleSaveCorrection}
+                onPrev={handlePrev}
+                isPrevDisabled={isPrevDisabled}
+                onNext={handleNext}
+                isNextDisabled={isNextDisabled}
+                onCheckAnswer={handleCheckAnswer}
+                onTryAgain={handleTryAgain}
+                copyPulseKey={copyPulseKey}
+                emptyState={revisionEmptyState}
+                navigationDirection={questionNavDirection}
+                isRevisionMode={isRevisionSelected}
+                isReleaseVersion={releaseVersionEnabled}
+              />
+            }
+            statsTop={
+              <AccuracyProgressBar
+                knowsCount={knowledgeSummary.knowsCount}
+                almostCount={knowledgeSummary.almostCount}
+                doesntKnowCount={knowledgeSummary.doesntKnowCount}
+                answeredCount={knowledgeSummary.answeredCount}
+                revisedInGoCount={revisedInCurrentGo}
+                toReviseNowCount={revisionPool.length}
+                variant={isRevisionSelected ? 'revision' : 'practice'}
+              />
+            }
+            statsDetails={
+              <StatsDetails
+                unansweredCount={knowledgeSummary.unansweredCount}
+                totalQuestions={knowledgeSummary.total}
+                answeredCount={knowledgeSummary.answeredCount}
+                totalAttempts={knowledgeSummary.totalAttempts}
+                averageMasteryPercentage={knowledgeSummary.averageMasteryPercentage}
+                keepsForgettingCount={knowledgeSummary.keepsForgettingCount}
+                overallRevisedCount={knowledgeSummary.overallRevisedCount}
+                isRevisionMode={isRevisionSelected}
+                flagSummary={usedFlagSummary}
+              />
+            }
+            sideBody={
+              <QuestionHistory
+                hideStatsHeader
+                questions={questions}
+                stats={stats}
+                currentSubject={activeCardSubject}
+                includeAllSubjects={isAllSubjectsActive}
+                precomputedFlagSummary={usedFlagSummary}
+                precomputedEntries={
+                  effectiveNonTestMode === 'practice' ? practiceOrderedEntries : undefined
+                }
+                precomputedStaleFilter={
+                  effectiveNonTestMode === 'practice' ? practiceSearchIsStale : undefined
+                }
+                isRevisionMode={isRevisionSelected}
+                revisionFilter={effectiveRevisionFilter}
+                revisedInGoCount={revisedInCurrentGo}
+                toReviseNowCount={revisionPool.length}
+                currentQuestionId={isRevisionEmpty ? '' : currentQuestion.id}
+                knowledgeSummary={knowledgeSummary}
+                historySearch={historySearch}
+                onHistorySearchChange={setHistorySearch}
+                historySort={historySort}
+                onHistorySortChange={setHistorySort}
+                expandedHistoryIds={expandedHistoryIds}
+                onToggleExpandHistory={handleToggleExpandHistory}
+                onSelectQuestion={handleSelectQuestionFromHistory}
+                onToggleAllSubjects={handleToggleAllSubjects}
+                randomNext={randomNext}
+                onToggleRandomNext={handleRandomNextToggle}
+                randomRangeStart={randomRangeStart}
+                randomRangeEnd={randomRangeEnd}
+                randomRangeMax={randomRangeMax}
+                onRandomRangeStartChange={handleRandomRangeStartChange}
+                onRandomRangeEndChange={handleRandomRangeEndChange}
+                practiceFlagFilter={effectivePracticeFlagFilter}
+                onTogglePracticeAnyFlagged={handleTogglePracticeAnyFlagged}
+                onTogglePracticeFlagColor={handleTogglePracticeFlagColor}
+                adaptiveRevision={adaptiveRevision}
+                onToggleAdaptiveRevision={handleToggleAdaptiveRevision}
+                revisionUnknownCount={unknownRevisionCount}
+                onToggleRevisionUnknown={handleToggleRevisionUnknown}
+                onToggleRevisionFlagColor={handleToggleRevisionFlagColor}
+              />
+            }
+            renderPortals={hasVisitedTest ? renderTestPortals : undefined}
+          />
+            </div>
+          )}
+        </main>
+      </div>
+      <DebugMenu
+        isOpen={isSettingsOpen}
+        onClose={handleCloseSettings}
+        fakeStatsEnabled={fakeStatsEnabled}
+        onToggleFakeStats={handleToggleFakeStats}
+        onReseedFakeStats={handleReseedFakeStats}
+        releaseVersionEnabled={releaseVersionEnabled}
+        onToggleReleaseVersion={handleToggleReleaseVersion}
+        logoHoverHole={logoHoverHole}
+        onChangeLogoHoverHole={setLogoHoverHole}
+        logoHoverRadius={logoHoverRadius}
+        onChangeLogoHoverRadius={setLogoHoverRadius}
+        logoLoadSpeed={logoLoadSpeed}
+        onChangeLogoLoadSpeed={setLogoLoadSpeed}
+        logoGap={logoGap}
+        onChangeLogoGap={setLogoGap}
+        logoGridSize={logoGridSize}
+        onChangeLogoGridSize={setLogoGridSize}
+        logoSmoothness={logoSmoothness}
+        onChangeLogoSmoothness={setLogoSmoothness}
+        logoSdfRandomness={logoSdfRandomness}
+        onChangeLogoSdfRandomness={setLogoSdfRandomness}
+        logoRuggedness={logoRuggedness}
+        onChangeLogoRuggedness={setLogoRuggedness}
+        logoRoughness={logoRoughness}
+        onChangeLogoRoughness={setLogoRoughness}
+      />
+      </div>
+    </SitoEffectContext.Provider>
   );
 }

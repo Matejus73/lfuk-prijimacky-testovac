@@ -107,7 +107,7 @@ export const FieldResizeHandle = memo(function FieldResizeHandle({
       type="button"
       tabIndex={-1}
       aria-label={ariaLabel}
-      title="Drag to resize (double-click to reset)"
+      data-tooltip="Drag to resize · Double-click to reset"
       onClick={(event) => event.stopPropagation()}
       onDoubleClick={(event) => {
         event.preventDefault();

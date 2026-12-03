@@ -17,8 +17,7 @@
     background-color: var(--incorrect);
     color: var(--background);
     cursor: pointer;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.38),
-                inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    box-shadow: var(--edit-mark-shadow);
     transform: scale(0.6667);
     transform-origin: center;
     transition: transform var(--duration-morph) var(--ease-fluid),
@@ -55,11 +54,11 @@
   }
 
   .option-indicator-slot:hover .edit-answer-checkbox:not(:disabled) + .edit-answer-mark {
-    background-color: color-mix(in srgb, var(--incorrect) 82%, white);
+    background-color: color-mix(in srgb, var(--incorrect) 82%, var(--white));
   }
 
   .option-indicator-slot:hover .edit-answer-checkbox:not(:disabled):checked + .edit-answer-mark {
-    background-color: color-mix(in srgb, var(--correct) 82%, white);
+    background-color: color-mix(in srgb, var(--correct) 82%, var(--white));
   }
 
   .question-option-drawer-inner {
@@ -80,19 +79,22 @@
 
   /* Question title -> textarea box morph with integrated border label */
   .question-morph-section {
-    margin-bottom: var(--space-title-gap);
-    transition: margin-bottom var(--duration-morph) var(--ease-fluid);
+    padding-bottom: calc(var(--space-title-gap) * 0.55);
+    margin-bottom: calc(var(--space-title-gap) * 0.55);
+    transition: margin-bottom var(--duration-morph) var(--ease-fluid),
+                padding-bottom var(--duration-morph) var(--ease-fluid);
   }
 
   .question-card-editing .question-morph-section {
     flex: 0 0 auto;
+    padding-bottom: 0;
     margin-bottom: var(--space-edit-gap);
   }
 
   .question-title-morph,
   .option-text-morph {
     position: relative;
-    border: var(--outline-secondary) solid transparent;
+    border: var(--edit-border-width) solid transparent;
     border-radius: var(--radius-md);
     background: transparent;
     padding: 0;
@@ -125,7 +127,7 @@
     flex-direction: column;
     min-height: var(--edit-question-height, clamp(2.875rem, 5.5dvh, 4.25rem));
     margin-top: 0.4375rem;
-    padding: clamp(0.5625rem, 1.1dvh, 0.875rem) 0.75rem clamp(0.4375rem, 0.9dvh, 0.75rem);
+    padding: clamp(0.5625rem, 1.1dvh, 0.875rem) var(--space-3) clamp(0.4375rem, 0.9dvh, 0.75rem);
   }
 
   .option-text-morph-editing {
@@ -133,7 +135,7 @@
     flex-direction: column;
     justify-content: center;
     min-height: var(--edit-option-height, clamp(2.25rem, 4.1dvh, 3.125rem));
-    padding: clamp(0.375rem, 0.75dvh, 0.625rem) 0.75rem;
+    padding: clamp(0.375rem, 0.75dvh, 0.625rem) var(--space-3);
     cursor: text;
   }
 
@@ -146,16 +148,16 @@
   .question-border-label {
     position: absolute;
     top: 0;
-    left: 0.625rem;
+    left: var(--space-2-5);
     z-index: 5;
     display: inline-flex;
     align-items: center;
     gap: 0.3125rem;
-    padding: 0.0625rem 0.375rem;
+    padding: 0.0625rem var(--space-1-5);
     border-radius: var(--radius-sm);
     background-color: transparent;
     color: var(--text-muted);
-    font-size: 0.75rem;
+    font-size: var(--text-sm);
     font-weight: 600;
     line-height: 1;
     pointer-events: none;
@@ -181,9 +183,13 @@
     padding-right: 4.25rem;
     color: var(--text);
     font-family: var(--app-font-family);
-    font-size: 1.125rem;
+    font-size: var(--text-2xl);
     font-weight: 700;
     line-height: 1.75rem;
+  }
+
+  .question-card-practice .question-title-heading {
+    padding-right: 6.75rem;
   }
 
   .question-title-textarea,
@@ -194,7 +200,7 @@
     border: 0;
     background: transparent;
     color: var(--text);
-    font-size: 0.875rem;
+    font-size: var(--text-base);
     outline: none;
     field-sizing: content;
     resize: none;
@@ -228,7 +234,7 @@
     display: flex;
     width: 2.25rem;
     height: 1.875rem;
-    padding: 0 0.375rem 0.3125rem 0;
+    padding: 0 var(--space-1-5) 0.3125rem 0;
     border: 0;
     border-bottom-right-radius: inherit;
     background: transparent;
@@ -316,7 +322,7 @@
     width: 1.5rem;
     height: 1.5rem;
     margin-top: 0;
-    margin-left: -0.25rem;
+    margin-left: calc(-1 * var(--space-1));
     flex-shrink: 0;
     overflow: clip;
     border-radius: var(--radius-pill);
@@ -340,7 +346,7 @@
 
   .option-indicator-wrap:has(.edit-answer-checkbox:focus-visible) .option-indicator-morph {
     outline: var(--outline-primary) solid var(--edit);
-    outline-offset: 2px;
+    outline-offset: var(--focus-offset-base);
   }
 
   .option-indicator-track {
@@ -378,7 +384,7 @@
 
   .option-label-morph {
     margin-top: 0.0625rem;
-    margin-left: 0.5rem;
+    margin-left: var(--space-2);
     line-height: 1.375;
     transition: color var(--duration-base) var(--ease-fluid),
                 margin-top var(--duration-morph) var(--ease-fluid);
@@ -387,11 +393,11 @@
   .question-option-morph-editing .option-label-morph {
     width: 1.125rem;
     margin-top: 0;
-    margin-left: 0.5rem;
+    margin-left: var(--space-2);
     color: var(--text-muted);
-    font-size: 0.75rem;
+    font-size: var(--text-sm);
     font-weight: 600;
-    letter-spacing: 0.01em;
+    letter-spacing: var(--tracking-wide);
     line-height: 1;
   }
 
@@ -402,11 +408,11 @@
   .option-text-morph {
     min-width: 0;
     flex: 1 1 0%;
-    margin-left: 0.5rem;
+    margin-left: var(--space-2);
   }
 
   .question-option-morph-editing .option-text-morph {
-    margin-left: 0.375rem;
+    margin-left: var(--space-1-5);
   }
 
   /* 4-state section override pill drawer above the Question label */
@@ -430,111 +436,196 @@
 
   .edit-section-bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: flex-start;
-    padding: 0 0 var(--space-edit-gap) calc(0.625rem + 0.375rem + var(--outline-secondary));
+    gap: 0.4375rem var(--space-4);
+    padding: 0.3125rem 0 var(--space-edit-gap) calc(var(--space-2-5) + var(--space-1-5) + var(--edit-border-width));
   }
 
   .edit-section-label {
     color: var(--text-muted);
-    font-size: 0.75rem;
+    font-size: var(--text-sm);
     font-weight: 600;
     line-height: 1;
   }
 
-  .section-pill-btn {
+  .edit-flag-circles {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3125rem;
+  }
+
+  .edit-flag-circle {
     position: relative;
-    height: 1.5rem;
-    width: 2.75rem;
+    width: 1.25rem;
+    height: 1.25rem;
     flex-shrink: 0;
     padding: 0;
-    border: 0;
+    border: var(--border-medium) solid color-mix(in srgb, var(--white) 18%, transparent);
+    border-radius: var(--radius-pill);
+    background-color: var(--flag-circle-color);
+    cursor: pointer;
+    transition: transform var(--duration-fast) var(--ease-fluid),
+                box-shadow var(--duration-fast) var(--ease-fluid),
+                border-color var(--duration-fast) var(--ease-fluid);
+  }
+
+  .edit-flag-circle:hover:not(:disabled) {
+    transform: scale(1.12);
+    border-color: color-mix(in srgb, var(--white) 55%, transparent);
+  }
+
+  .edit-flag-circle-selected {
+    border-color: var(--white);
+    box-shadow:
+      0 0 0 2px var(--surface),
+      0 0 0 3.5px var(--flag-circle-color);
+    transform: scale(1.06);
+  }
+
+  .edit-flag-circle:focus-visible {
+    outline: var(--outline-primary) solid var(--edit);
+    outline-offset: var(--focus-offset-base);
+  }
+
+  .edit-flag-clear-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    padding: 0;
+    border: var(--border-medium) solid color-mix(in srgb, var(--text-muted) 45%, var(--border));
+    border-radius: var(--radius-pill);
+    background-color: var(--control-bg);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: transform var(--duration-fast) var(--ease-fluid),
+                background-color var(--duration-fast) var(--ease-fluid),
+                border-color var(--duration-fast) var(--ease-fluid),
+                color var(--duration-fast) var(--ease-fluid),
+                opacity var(--duration-fast) var(--ease-fluid);
+  }
+
+  .edit-flag-clear-circle:hover:not(:disabled) {
+    border-color: var(--flag-red);
+    background-color: color-mix(in srgb, var(--flag-red) 24%, var(--control-bg));
+    color: var(--text);
+    transform: scale(1.12);
+  }
+
+  .edit-flag-clear-circle:disabled {
+    opacity: 0.36;
+    cursor: not-allowed;
+  }
+
+  .edit-flag-clear-circle:focus-visible {
+    outline: var(--outline-primary) solid var(--edit);
+    outline-offset: var(--focus-offset-base);
+  }
+
+  .edit-section-buttons {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3125rem;
+  }
+
+  .edit-section-circle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    padding: 0;
+    border: var(--border-medium) solid color-mix(in srgb, var(--white) 18%, transparent);
+    border-radius: var(--radius-pill);
+    background-color: var(--section-btn-color);
+    color: var(--background);
+    cursor: pointer;
+    transition: transform var(--duration-fast) var(--ease-fluid),
+                box-shadow var(--duration-fast) var(--ease-fluid),
+                border-color var(--duration-fast) var(--ease-fluid);
+  }
+
+  .edit-section-circle-knows {
+    --section-btn-color: var(--correct);
+  }
+
+  .edit-section-circle-almost {
+    --section-btn-color: var(--almost);
+  }
+
+  .edit-section-circle-doesnt-know {
+    --section-btn-color: var(--incorrect);
+  }
+
+  .edit-section-circle:hover:not(:disabled) {
+    transform: scale(1.12);
+    border-color: color-mix(in srgb, var(--white) 55%, transparent);
+  }
+
+  .edit-section-circle-selected {
+    border-color: var(--white);
+    box-shadow:
+      0 0 0 2px var(--surface),
+      0 0 0 3.5px var(--section-btn-color);
+    transform: scale(1.06);
+  }
+
+  .edit-section-circle:focus-visible {
+    outline: var(--outline-primary) solid var(--edit);
+    outline-offset: var(--focus-offset-base);
+  }
+
+  .edit-section-auto-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.25rem;
+    flex-shrink: 0;
+    padding: 0 0.4375rem;
+    border: var(--border-medium) solid color-mix(in srgb, var(--text-muted) 45%, var(--border));
+    border-radius: var(--radius-pill);
+    background-color: var(--control-bg);
+    color: var(--text-muted);
+    font-size: var(--text-2xs);
+    font-weight: 700;
+    line-height: 1;
     cursor: pointer;
     user-select: none;
-    overflow: hidden;
-    border-radius: var(--radius-pill);
-    font-size: 10px;
-    font-weight: 700;
-    transition: background-color var(--duration-base) var(--ease-fluid),
-                color var(--duration-base) var(--ease-fluid),
-                box-shadow var(--duration-base) var(--ease-fluid);
+    transition: transform var(--duration-fast) var(--ease-fluid),
+                background-color var(--duration-fast) var(--ease-fluid),
+                border-color var(--duration-fast) var(--ease-fluid),
+                color var(--duration-fast) var(--ease-fluid),
+                box-shadow var(--duration-fast) var(--ease-fluid);
   }
 
-  .section-pill-btn:focus-visible {
-    outline: var(--outline-primary) solid var(--edit);
-    outline-offset: 2px;
-  }
+  .edit-section-auto-knows { --section-auto-color: var(--correct); }
+  .edit-section-auto-almost { --section-auto-color: var(--almost); }
+  .edit-section-auto-doesnt-know { --section-auto-color: var(--incorrect); }
+  .edit-section-auto-unanswered { --section-auto-color: var(--text-muted); }
 
-  .section-pill-btn-knows {
-    background-color: var(--correct);
-    color: var(--background);
-  }
-
-  .section-pill-btn-knows:hover {
-    background-color: color-mix(in srgb, var(--correct) 84%, var(--surface));
-  }
-
-  .section-pill-btn-almost {
-    background-color: var(--almost);
-    color: var(--background);
-  }
-
-  .section-pill-btn-almost:hover {
-    background-color: color-mix(in srgb, var(--almost) 84%, var(--surface));
-  }
-
-  .section-pill-btn-doesnt-know {
-    background-color: var(--incorrect);
-    color: var(--background);
-  }
-
-  .section-pill-btn-doesnt-know:hover {
-    background-color: color-mix(in srgb, var(--incorrect) 84%, var(--surface));
-  }
-
-  .section-pill-btn-unanswered {
-    background-color: var(--control-bg);
+  .edit-section-auto-btn:hover:not(:disabled) {
+    transform: scale(1.08);
+    border-color: color-mix(in srgb, var(--white) 55%, transparent);
     color: var(--text);
   }
 
-  .section-pill-btn-unanswered:hover {
-    background-color: color-mix(in srgb, var(--highlight) 26%, var(--control-bg));
+  .edit-section-auto-selected {
+    border-color: var(--white);
+    color: var(--text);
+    box-shadow:
+      0 0 0 2px var(--surface),
+      0 0 0 3.5px var(--section-auto-color);
+    transform: scale(1.04);
   }
 
-  .section-pill-track {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    width: 400%;
-    height: 100%;
-    pointer-events: none;
-    transition: transform var(--duration-slide) var(--ease-fluid);
-  }
-
-  .section-pill-track-auto {
-    transform: translate3d(0, 0, 0);
-  }
-
-  .section-pill-track-knows {
-    transform: translate3d(-25%, 0, 0);
-  }
-
-  .section-pill-track-almost {
-    transform: translate3d(-50%, 0, 0);
-  }
-
-  .section-pill-track-doesnt-know {
-    transform: translate3d(-75%, 0, 0);
-  }
-
-  .section-pill-item {
-    display: flex;
-    width: 25%;
-    height: 100%;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-    white-space: nowrap;
+  .edit-section-auto-btn:focus-visible {
+    outline: var(--outline-primary) solid var(--edit);
+    outline-offset: var(--focus-offset-base);
   }
 }

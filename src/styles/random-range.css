@@ -1,40 +1,177 @@
 @layer components {
-  /* Random range pills inside active selection tab — solid borderless pills */
-  .random-range {
+  /* Top-center cutout bay in the main card for Revision sources / Random range */
+  .card-top-cutout {
+    position: absolute;
+    top: calc(-1 * var(--surface-border-width));
+    left: 50%;
+    z-index: var(--z-cutout);
+    pointer-events: none;
+    transform: translate3d(-50%, 0, 0);
+    clip-path: inset(0 -14px -16px -14px);
+  }
+
+  :root[data-card-fx='off'] .card-top-cutout {
+    top: 0;
+  }
+
+  .card-top-cutout-shell {
     position: relative;
-    z-index: 3;
-    display: inline-grid;
-    grid-template-columns: 0fr;
-    align-items: center;
-    flex-shrink: 0;
-    margin-left: 0;
     opacity: 0;
     pointer-events: none;
-    transition: grid-template-columns var(--duration-morph) var(--ease-fluid),
-                margin-left var(--duration-morph) var(--ease-fluid),
+    transform: translate3d(0, -100%, 0);
+    transition: transform var(--duration-morph) var(--ease-fluid),
                 opacity var(--duration-base) var(--ease-fluid);
   }
 
-  .random-range-visible {
-    grid-template-columns: 1fr;
-    margin-left: 0.25rem;
+  .card-top-cutout-open .card-top-cutout-shell {
     opacity: 1;
     pointer-events: auto;
+    transform: translate3d(0, 0, 0);
   }
 
+  .card-top-cutout-well {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.875rem;
+    padding: 0.0625rem var(--space-2) 0.1875rem;
+    border-left: var(--surface-border-width) solid var(--surface-border-top);
+    border-right: var(--surface-border-width) solid var(--surface-border-top);
+    border-bottom: var(--surface-border-width) solid var(--surface-border-top);
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    background-color: var(--background);
+    box-shadow: 0 1px 0 var(--surface-specular);
+  }
+
+  .card-top-cutout-well::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    height: calc(var(--surface-border-width) + 2px);
+    background-color: var(--background);
+    pointer-events: none;
+  }
+
+  .card-top-cutout-well::after {
+    content: '';
+    position: absolute;
+    --cutout-flash-color: color-mix(in srgb, var(--copy-edge-color, var(--white)) clamp(0%, calc(34% * var(--copy-edge-intensity, 100) / 100), 100%), transparent);
+    top: 0;
+    left: calc(-1 * var(--surface-border-width));
+    right: calc(-1 * var(--surface-border-width));
+    bottom: calc(-1 * var(--surface-border-width));
+    z-index: 4;
+    border-left: var(--surface-border-width) solid var(--cutout-flash-color);
+    border-right: var(--surface-border-width) solid var(--cutout-flash-color);
+    border-bottom: var(--surface-border-width) solid var(--cutout-flash-color);
+    border-top: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  :root[data-card-fx='off'] .card-top-cutout-well {
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  :root[data-card-fx='off'] .card-top-cutout-well::after,
+  :root[data-copy-edge-fx='off'] .card-top-cutout-well::after,
+  :root[data-copy-edge-fx='off'] .card-cutout-fillet-flash {
+    display: none;
+  }
+
+  .card-cutout-fillet {
+    position: absolute;
+    top: 0;
+    z-index: 5;
+    width: 7px;
+    height: 7px;
+    pointer-events: none;
+  }
+
+  .card-cutout-fillet-left {
+    left: calc(-6px - var(--surface-border-width));
+  }
+
+  .card-cutout-fillet-right {
+    right: calc(-6px - var(--surface-border-width));
+    transform: scaleX(-1);
+  }
+
+  :root[data-card-fx='off'] .card-cutout-fillet-left {
+    left: -6px;
+  }
+
+  :root[data-card-fx='off'] .card-cutout-fillet-right {
+    right: -6px;
+  }
+
+  .card-cutout-fillet-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .card-cutout-fillet-fill {
+    fill: var(--background);
+  }
+
+  .card-cutout-fillet-border,
+  .card-cutout-fillet-specular {
+    stroke-width: var(--surface-border-width);
+  }
+
+  .card-cutout-fillet-flash {
+    stroke-width: var(--surface-border-width);
+    opacity: 0;
+    stroke-opacity: clamp(0, calc(0.34 * var(--copy-edge-intensity, 100) / 100), 1);
+  }
+
+  :root[data-card-fx='off'] .card-cutout-fillet-border,
+  :root[data-card-fx='off'] .card-cutout-fillet-specular,
+  :root[data-card-fx='off'] .card-cutout-fillet-flash {
+    opacity: 0;
+  }
+
+  .card-top-cutout-content {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    animation: cutout-content-enter var(--duration-base) var(--ease-fluid) backwards;
+  }
+
+  @keyframes cutout-content-enter {
+    from {
+      opacity: 0;
+      transform: translate3d(0, -3px, 0);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  /* Random range pills — solid borderless pills */
   .random-range-inner {
     display: flex;
-    min-width: 0;
-    overflow: hidden;
     align-items: center;
-    gap: 0.25rem;
-    padding: 2px 0;
-    margin: -2px 0;
+    justify-content: center;
+    gap: var(--space-1);
+    padding: 0 2px;
   }
 
   .random-range-separator {
     color: var(--text-muted);
-    font-size: 0.75rem;
+    font-size: var(--text-sm);
     font-weight: 500;
     line-height: 1;
     user-select: none;
@@ -108,7 +245,7 @@
     background: transparent;
     color: var(--text);
     font-family: var(--app-number-font-family);
-    font-size: 10px;
+    font-size: var(--text-2xs);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1;
@@ -129,5 +266,106 @@
   .random-range-input:focus {
     color: var(--background);
     box-shadow: none;
+  }
+
+  /* Revision source icon buttons (Not-known arrows + bookmark icons for flag colours) */
+  .revision-sources-inner {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    padding: 0 2px;
+    overflow: visible;
+  }
+
+  .revision-sources-inner-compact {
+    flex-wrap: wrap;
+    max-width: 14rem;
+    padding: 4px 5px;
+    justify-content: flex-end;
+  }
+
+  .revision-source-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    flex-shrink: 0;
+    padding: 0;
+    border: var(--border-thin) solid transparent;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    cursor: pointer;
+    opacity: 0.58;
+    transform: scale(0.94);
+    transition: transform var(--duration-fast) var(--ease-fluid),
+                opacity var(--duration-fast) var(--ease-fluid),
+                background-color var(--duration-fast) var(--ease-fluid),
+                border-color var(--duration-fast) var(--ease-fluid),
+                color var(--duration-fast) var(--ease-fluid);
+  }
+
+  .revision-source-unknown {
+    color: var(--text-muted);
+  }
+
+  .revision-source-unknown:hover:not(:disabled):not(.revision-source-btn-selected) {
+    opacity: 0.96;
+    transform: scale(1);
+    color: color-mix(in srgb, var(--flag-red) 80%, var(--text));
+    border-color: color-mix(in srgb, var(--flag-red) 34%, transparent);
+    background-color: color-mix(in srgb, var(--flag-red) 12%, transparent);
+  }
+
+  .revision-source-unknown.revision-source-btn-selected {
+    opacity: 1;
+    transform: scale(1);
+    color: color-mix(in srgb, var(--flag-red) 84%, var(--text));
+    border-color: color-mix(in srgb, var(--flag-red) 50%, transparent);
+    background-color: color-mix(in srgb, var(--flag-red) 18%, transparent);
+  }
+
+  .revision-source-flag {
+    color: var(--flag-circle-color);
+  }
+
+  .revision-source-flag:hover:not(:disabled):not(.revision-source-btn-selected) {
+    opacity: 0.96;
+    transform: scale(1);
+    border-color: color-mix(in srgb, var(--flag-circle-color) 34%, transparent);
+    background-color: color-mix(in srgb, var(--flag-circle-color) 12%, transparent);
+  }
+
+  .revision-source-flag.revision-source-btn-selected {
+    opacity: 1;
+    transform: scale(1);
+    border-color: color-mix(in srgb, var(--flag-circle-color) 50%, transparent);
+    background-color: color-mix(in srgb, var(--flag-circle-color) 18%, transparent);
+  }
+
+  .revision-source-btn:disabled {
+    opacity: 0.24;
+    cursor: not-allowed;
+    transform: scale(0.88);
+  }
+
+  .revision-source-btn:focus-visible {
+    outline: var(--outline-primary) solid var(--highlight);
+    outline-offset: var(--focus-offset-base);
+  }
+
+  .copy-env-flash-a .card-top-cutout-well::after,
+  .copy-env-flash-a .card-cutout-fillet-flash {
+    animation: edge-light-shutter-a var(--duration-flash) forwards;
+    will-change: opacity;
+  }
+
+  .copy-env-flash-b .card-top-cutout-well::after,
+  .copy-env-flash-b .card-cutout-fillet-flash {
+    animation: edge-light-shutter-b var(--duration-flash) forwards;
+    will-change: opacity;
   }
 }

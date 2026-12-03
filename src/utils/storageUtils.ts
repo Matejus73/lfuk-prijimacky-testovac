@@ -1,11 +1,40 @@
+import { isExtraFlagColor } from '../constants/flags.ts';
 import {
-  FOUR_ANSWERS_STORAGE_KEY,
+  ACTIVE_TEST_STORAGE_KEY,
+  FLAG_PALETTE_STORAGE_KEY,
+  PRACTICE_POSITION_STORAGE_KEY,
+  PRACTICE_ALL_SUBJECTS_STORAGE_KEY,
   QUESTIONS_STORAGE_KEY,
+  REVISION_ADAPTIVE_STORAGE_KEY,
+  REVISION_ALL_SUBJECTS_STORAGE_KEY,
+  SELECTED_SCHOOL_STORAGE_KEY,
   STATS_COLLAPSED_STORAGE_KEY,
   STATS_STORAGE_KEY,
+  TEST_CONFIG_STORAGE_KEY,
+  TEST_HISTORY_STORAGE_KEY,
+  CUSTOM_TEST_CONFIG_STORAGE_KEY,
 } from '../constants/storage.ts';
-import type { AllStats, Question, StatsByQuestion, Subject } from '../types.ts';
+import { DEFAULT_SCHOOL_ID, getSchoolById } from '../data/schools.ts';
+import type {
+  AllStats,
+  Question,
+  QuestionFlagColor,
+  SchoolId,
+  StatsByQuestion,
+  StoredPracticePosition,
+  Subject,
+  TestConfig,
+  TestResultRecord,
+  TestSession,
+} from '../types.ts';
 import { normalizeQuestionStats } from './scoringUtils.ts';
+import {
+  createDefaultCustomTestConfig,
+  createDefaultTestConfig,
+  normalizeTestConfig,
+} from './testUtils.ts';
+
+const MAX_STORED_TEST_HISTORY = 50;
 
 export const emptyStats = (): AllStats => ({
   Biology: {},
@@ -88,17 +117,123 @@ export const saveStoredQuestions = (questions: Record<Subject, Question[]>): voi
   }
 };
 
-export const loadStoredFourAnswers = (): boolean => {
+export const loadStoredPracticeAllSubjects = (): boolean => {
   try {
-    return localStorage.getItem(FOUR_ANSWERS_STORAGE_KEY) === 'true';
+    return localStorage.getItem(PRACTICE_ALL_SUBJECTS_STORAGE_KEY) === 'true';
   } catch {
     return false;
   }
 };
 
-export const saveStoredFourAnswers = (enabled: boolean): void => {
+export const saveStoredPracticeAllSubjects = (enabled: boolean): void => {
   try {
-    localStorage.setItem(FOUR_ANSWERS_STORAGE_KEY, String(enabled));
+    localStorage.setItem(PRACTICE_ALL_SUBJECTS_STORAGE_KEY, String(enabled));
+  } catch {
+    // Storage can be unavailable in restricted contexts.
+  }
+};
+
+export const loadStoredRevisionAllSubjects = (): boolean => {
+  try {
+    return localStorage.getItem(REVISION_ALL_SUBJECTS_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+};
+
+export const saveStoredRevisionAllSubjects = (enabled: boolean): void => {
+  try {
+    localStorage.setItem(REVISION_ALL_SUBJECTS_STORAGE_KEY, String(enabled));
+  } catch {
+    // Storage can be unavailable in restricted contexts.
+  }
+};
+
+export const loadStoredRevisionAdaptive = (): boolean => {
+  try {
+    return localStorage.getItem(REVISION_ADAPTIVE_STORAGE_KEY) !== 'false';
+  } catch {
+    return true;
+  }
+};
+
+export const saveStoredRevisionAdaptive = (enabled: boolean): void => {
+  try {
+    localStorage.setItem(REVISION_ADAPTIVE_STORAGE_KEY, String(enabled));
+  } catch {
+    // Storage can be unavailable in restricted contexts.
+  }
+};
+
+export const loadStoredFlagPalette = (): QuestionFlagColor[] => {
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(FLAG_PALETTE_STORAGE_KEY);
+  } catch {
+    return [];
+  }
+  if (!saved) return [];
+  try {
+    const parsed = JSON.parse(saved) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    const seen = new Set<QuestionFlagColor>();
+    for (const item of parsed) {
+      if (isExtraFlagColor(item)) {
+        seen.add(item);
+      }
+    }
+    return Array.from(seen);
+  } catch {
+    return [];
+  }
+};
+
+export const saveStoredFlagPalette = (colors: QuestionFlagColor[]): void => {
+  try {
+    localStorage.setItem(FLAG_PALETTE_STORAGE_KEY, JSON.stringify(colors));
+  } catch {
+    // Storage can be unavailable in restricted contexts.
+  }
+};
+
+export const loadStoredPracticePosition = (
+  questions: Record<Subject, Question[]>,
+): { subject: Subject; index: number } => {
+  const fallback = { subject: 'Biology' as Subject, index: 0 };
+  let saved: string | null = null;
+
+  try {
+    saved = localStorage.getItem(PRACTICE_POSITION_STORAGE_KEY);
+  } catch {
+    return fallback;
+  }
+
+  if (!saved) return fallback;
+
+  try {
+    const parsed = JSON.parse(saved) as Partial<StoredPracticePosition>;
+    const subject: Subject =
+      parsed.subject === 'Biology' || parsed.subject === 'Chemistry' ? parsed.subject : 'Biology';
+    const subjectQuestions = questions[subject];
+    if (!Array.isArray(subjectQuestions) || subjectQuestions.length === 0) {
+      return { subject, index: 0 };
+    }
+    if (typeof parsed.questionId === 'string') {
+      const idx = subjectQuestions.findIndex((question) => question.id === parsed.questionId);
+      if (idx >= 0) {
+        return { subject, index: idx };
+      }
+    }
+    return { subject, index: 0 };
+  } catch {
+    return fallback;
+  }
+};
+
+export const saveStoredPracticePosition = (subject: Subject, questionId: string): void => {
+  try {
+    const payload: StoredPracticePosition = { subject, questionId };
+    localStorage.setItem(PRACTICE_POSITION_STORAGE_KEY, JSON.stringify(payload));
   } catch {
     // Storage can be unavailable in restricted contexts.
   }
@@ -115,6 +250,178 @@ export const loadStoredStatsCollapsed = (): boolean => {
 export const saveStoredStatsCollapsed = (collapsed: boolean): void => {
   try {
     localStorage.setItem(STATS_COLLAPSED_STORAGE_KEY, String(collapsed));
+  } catch {
+    // Storage can be unavailable in restricted contexts.
+  }
+};
+
+export const loadStoredTestConfig = (
+  questionCounts: Record<Subject, number>,
+): TestConfig => {
+  const defaults = createDefaultTestConfig(questionCounts);
+  let saved: string | null = null;
+
+  try {
+    saved = localStorage.getItem(TEST_CONFIG_STORAGE_KEY);
+  } catch {
+    return defaults;
+  }
+
+  if (!saved) return defaults;
+
+  try {
+    const parsed = JSON.parse(saved) as Partial<TestConfig>;
+    if (!parsed || typeof parsed !== 'object') return defaults;
+    return normalizeTestConfig(parsed, questionCounts);
+  } catch {
+    return defaults;
+  }
+};
+
+export const saveStoredTestConfig = (config: TestConfig): void => {
+  try {
+    localStorage.setItem(TEST_CONFIG_STORAGE_KEY, JSON.stringify(config));
+  } catch {
+    // Storage can be unavailable in restricted contexts.
+  }
+};
+
+export const loadStoredCustomTestConfig = (
+  questionCounts: Record<Subject, number>,
+): TestConfig => {
+  const defaults = createDefaultCustomTestConfig(questionCounts);
+  let saved: string | null = null;
+
+  try {
+    saved = localStorage.getItem(CUSTOM_TEST_CONFIG_STORAGE_KEY);
+  } catch {
+    return defaults;
+  }
+
+  if (!saved) return defaults;
+
+  try {
+    const parsed = JSON.parse(saved) as Partial<TestConfig>;
+    if (!parsed || typeof parsed !== 'object') return defaults;
+    return normalizeTestConfig(parsed, questionCounts);
+  } catch {
+    return defaults;
+  }
+};
+
+export const saveStoredCustomTestConfig = (config: TestConfig): void => {
+  try {
+    localStorage.setItem(CUSTOM_TEST_CONFIG_STORAGE_KEY, JSON.stringify(config));
+  } catch {
+    // Storage can be unavailable in restricted contexts.
+  }
+};
+
+const isValidTestResultRecord = (raw: unknown): raw is TestResultRecord => {
+  if (!raw || typeof raw !== 'object') return false;
+  const record = raw as Partial<TestResultRecord>;
+  return (
+    typeof record.id === 'string' &&
+    typeof record.completedAt === 'string' &&
+    typeof record.totalPoints === 'number' &&
+    typeof record.maxPoints === 'number' &&
+    typeof record.percentage === 'number' &&
+    typeof record.totalQuestions === 'number' &&
+    Array.isArray(record.grades) &&
+    Boolean(record.bySubject)
+  );
+};
+
+export const loadStoredTestHistory = (): TestResultRecord[] => {
+  let saved: string | null = null;
+
+  try {
+    saved = localStorage.getItem(TEST_HISTORY_STORAGE_KEY);
+  } catch {
+    return [];
+  }
+
+  if (!saved) return [];
+
+  try {
+    const parsed = JSON.parse(saved) as unknown;
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(isValidTestResultRecord).slice(0, MAX_STORED_TEST_HISTORY);
+  } catch {
+    return [];
+  }
+};
+
+export const saveStoredTestHistory = (history: TestResultRecord[]): void => {
+  try {
+    localStorage.setItem(
+      TEST_HISTORY_STORAGE_KEY,
+      JSON.stringify(history.slice(0, MAX_STORED_TEST_HISTORY)),
+    );
+  } catch {
+    // Storage can be unavailable in restricted contexts.
+  }
+};
+
+const isValidTestSession = (raw: unknown): raw is TestSession => {
+  if (!raw || typeof raw !== 'object') return false;
+  const session = raw as Partial<TestSession>;
+  return (
+    typeof session.id === 'string' &&
+    typeof session.startedAt === 'number' &&
+    Array.isArray(session.items) &&
+    session.items.length > 0 &&
+    typeof session.currentIndex === 'number' &&
+    Boolean(session.answers && typeof session.answers === 'object') &&
+    Array.isArray(session.visitedKeys) &&
+    Array.isArray(session.flaggedKeys) &&
+    Array.isArray(session.confirmedNoneKeys)
+  );
+};
+
+export const loadStoredActiveTest = (): TestSession | null => {
+  let saved: string | null = null;
+
+  try {
+    saved = localStorage.getItem(ACTIVE_TEST_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+
+  if (!saved) return null;
+
+  try {
+    const parsed = JSON.parse(saved) as unknown;
+    return isValidTestSession(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+};
+
+export const saveStoredActiveTest = (session: TestSession | null): void => {
+  try {
+    if (!session) {
+      localStorage.removeItem(ACTIVE_TEST_STORAGE_KEY);
+    } else {
+      localStorage.setItem(ACTIVE_TEST_STORAGE_KEY, JSON.stringify(session));
+    }
+  } catch {
+    // Storage can be unavailable in restricted contexts.
+  }
+};
+
+export const loadStoredSelectedSchoolId = (): SchoolId => {
+  try {
+    const saved = localStorage.getItem(SELECTED_SCHOOL_STORAGE_KEY);
+    return getSchoolById(saved).id;
+  } catch {
+    return DEFAULT_SCHOOL_ID;
+  }
+};
+
+export const saveStoredSelectedSchoolId = (schoolId: SchoolId): void => {
+  try {
+    localStorage.setItem(SELECTED_SCHOOL_STORAGE_KEY, getSchoolById(schoolId).id);
   } catch {
     // Storage can be unavailable in restricted contexts.
   }

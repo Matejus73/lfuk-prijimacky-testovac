@@ -1,0 +1,240 @@
+@layer components {
+  /* Reusable dynamic edge-light overlay (surface spill + masked perimeter rim) */
+  .edge-light-layer {
+    display: none;
+    position: absolute;
+    inset: var(--el-inset, 0);
+    z-index: var(--el-z, 3);
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    --el-color: var(--copy-edge-color, var(--white));
+    --el-intensity: 1;
+    --el-falloff: 1;
+    --el-strength: calc(var(--el-intensity) * var(--el-falloff));
+    --el-origin-x: 50%;
+    --el-origin-y: 0%;
+    --el-spread-x: 95%;
+    --el-spread-y: 48%;
+    --el-rim-width: 1.25px;
+    --el-rim-top: var(--el-rim-width);
+    --el-rim-right: var(--el-rim-width);
+    --el-rim-bottom: var(--el-rim-width);
+    --el-rim-left: var(--el-rim-width);
+    --el-spill-alpha: 7.5;
+    --el-rim-alpha: 46;
+  }
+
+  .edge-light-layer::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      var(--el-spread-x) var(--el-spread-y) at var(--el-origin-x) var(--el-origin-y),
+      color-mix(
+        in srgb,
+        var(--el-color) clamp(0%, calc(var(--el-spill-alpha) * var(--el-strength) * 1%), 100%),
+        transparent
+      ) 0%,
+      color-mix(
+        in srgb,
+        var(--el-color) clamp(0%, calc(var(--el-spill-alpha) * var(--el-strength) * 0.3%), 100%),
+        transparent
+      ) 48%,
+      transparent 82%
+    );
+  }
+
+  .edge-light-layer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: var(--el-rim-top) var(--el-rim-right) var(--el-rim-bottom) var(--el-rim-left);
+    pointer-events: none;
+    background: radial-gradient(
+      calc(var(--el-spread-x) * 1.15) calc(var(--el-spread-y) * 1.15) at var(--el-origin-x) var(--el-origin-y),
+      color-mix(
+        in srgb,
+        var(--el-color) clamp(0%, calc(var(--el-rim-alpha) * var(--el-strength) * 1%), 100%),
+        transparent
+      ) 0%,
+      color-mix(
+        in srgb,
+        var(--el-color) clamp(0%, calc(var(--el-rim-alpha) * var(--el-strength) * 0.36%), 100%),
+        transparent
+      ) 44%,
+      color-mix(
+        in srgb,
+        var(--el-color) clamp(0%, calc(var(--el-rim-alpha) * var(--el-strength) * 0.1%), 100%),
+        transparent
+      ) 72%,
+      transparent 92%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
+  .edge-light-static {
+    display: block;
+    opacity: 1;
+    transition: opacity var(--duration-base) var(--ease-fluid);
+  }
+
+  .edge-light-disabled {
+    display: none !important;
+    opacity: 0 !important;
+    animation: none !important;
+  }
+
+  .edge-light-burst-a {
+    display: block;
+    animation: edge-light-burst-a var(--el-burst-duration, var(--duration-burst)) forwards;
+    will-change: opacity;
+  }
+
+  .edge-light-burst-b {
+    display: block;
+    animation: edge-light-burst-b var(--el-burst-duration, var(--duration-burst)) forwards;
+    will-change: opacity;
+  }
+
+  .edge-light-burst-a[data-edge-light-timing='shutter'] {
+    display: block;
+    animation: edge-light-shutter-a var(--el-burst-duration, var(--duration-flash)) forwards;
+    will-change: opacity;
+  }
+
+  .edge-light-burst-b[data-edge-light-timing='shutter'] {
+    display: block;
+    animation: edge-light-shutter-b var(--el-burst-duration, var(--duration-flash)) forwards;
+    will-change: opacity;
+  }
+
+  /* Copy / screenshot animation channel */
+  [data-edge-light-channel='copy'] {
+    --el-color: var(--copy-edge-color, var(--white));
+    --el-intensity: calc(var(--copy-edge-intensity, 100) / 100);
+  }
+
+  .copy-env-flash-a [data-edge-light-channel='copy'] {
+    display: block;
+    animation: edge-light-shutter-a var(--el-burst-duration, var(--duration-flash)) forwards;
+    will-change: opacity;
+  }
+
+  .copy-env-flash-b [data-edge-light-channel='copy'] {
+    display: block;
+    animation: edge-light-shutter-b var(--el-burst-duration, var(--duration-flash)) forwards;
+    will-change: opacity;
+  }
+
+  :root[data-copy-edge-fx='off'] .edge-light-layer[data-edge-light-channel='copy'],
+  :root[data-rimlight='off'] .edge-light-layer {
+    display: none !important;
+    opacity: 0 !important;
+    animation: none !important;
+  }
+
+  /* Per-element edge-light geometry adapters */
+  .edge-light-rim-no-bottom {
+    --el-rim-bottom: 0px;
+  }
+
+  .edge-light-rim-bottom-line {
+    --el-inset: 0 0 calc(-1 * var(--line-decorative)) 0;
+    --el-rim-top: 0px;
+    --el-rim-right: 0px;
+    --el-rim-bottom: var(--line-decorative);
+    --el-rim-left: 0px;
+    --el-spill-alpha: 0;
+  }
+
+  .edge-light-outset-1 {
+    --el-inset: -1px;
+    --el-rim-width: 1px;
+  }
+
+  .edge-light-history-item {
+    --el-inset: calc(-1 * var(--history-border-width));
+    --el-spill-alpha: 6;
+  }
+
+  :root[data-history-fx='off'] .edge-light-history-item {
+    --el-inset: 0;
+  }
+
+  @keyframes edge-light-burst-a {
+    0% {
+      opacity: 0;
+      animation-timing-function: var(--ease-flash-in);
+    }
+
+    18% {
+      opacity: 1;
+      animation-timing-function: var(--ease-flash-out);
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes edge-light-burst-b {
+    0% {
+      opacity: 0;
+      animation-timing-function: var(--ease-flash-in);
+    }
+
+    18% {
+      opacity: 1;
+      animation-timing-function: var(--ease-flash-out);
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes edge-light-shutter-a {
+    0%,
+    12% {
+      opacity: 0;
+      animation-timing-function: var(--ease-flash-in);
+    }
+
+    20% {
+      opacity: 1;
+      animation-timing-function: var(--ease-flash-out);
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes edge-light-shutter-b {
+    0%,
+    12% {
+      opacity: 0;
+      animation-timing-function: var(--ease-flash-in);
+    }
+
+    20% {
+      opacity: 1;
+      animation-timing-function: var(--ease-flash-out);
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+}

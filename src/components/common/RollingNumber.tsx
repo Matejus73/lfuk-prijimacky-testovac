@@ -1,10 +1,12 @@
-import { memo, useCallback, useState } from 'react';
+import { memo, useState } from 'react';
 
 interface RollingNumberProps {
   value: number;
+  prefix?: string;
   suffix?: string;
   align?: 'left' | 'center' | 'right';
   className?: string;
+  formatValue?: (value: number) => string;
 }
 
 interface RollState {
@@ -16,9 +18,11 @@ interface RollState {
 
 export const RollingNumber = memo(function RollingNumber({
   value,
+  prefix = '',
   suffix = '',
   align = 'left',
   className = '',
+  formatValue,
 }: RollingNumberProps) {
   const [rollState, setRollState] = useState<RollState>({
     current: value,
@@ -35,10 +39,6 @@ export const RollingNumber = memo(function RollingNumber({
       tick: rollState.tick + 1,
     });
   }
-
-  const handleOutgoingAnimationEnd = useCallback(() => {
-    setRollState((prev) => (prev.previous !== null ? { ...prev, previous: null } : prev));
-  }, []);
 
   const alignClass =
     align === 'right'
@@ -61,24 +61,32 @@ export const RollingNumber = memo(function RollingNumber({
       : 'rolling-number-exit-down'
     : '';
 
+  const formattedPrevious =
+    rollState.previous !== null
+      ? formatValue
+        ? formatValue(rollState.previous)
+        : rollState.previous
+      : null;
+  const formattedCurrent = formatValue ? formatValue(rollState.current) : rollState.current;
+
   return (
     <span className={`rolling-number ${className}`.trim()}>
+      {prefix && <span>{prefix}</span>}
       <span className="rolling-number-stage">
         {isAnimating && (
           <span
             key={`out-${rollState.tick}`}
-            onAnimationEnd={handleOutgoingAnimationEnd}
             className={`rolling-number-outgoing ${alignClass} ${exitClass}`}
             aria-hidden="true"
           >
-            {rollState.previous}
+            {formattedPrevious}
           </span>
         )}
         <span
           key={`in-${rollState.tick}`}
           className={`rolling-number-incoming ${enterClass}`.trim()}
         >
-          {rollState.current}
+          {formattedCurrent}
         </span>
       </span>
       {suffix && <span>{suffix}</span>}

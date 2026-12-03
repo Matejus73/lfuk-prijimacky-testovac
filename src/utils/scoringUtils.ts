@@ -1,10 +1,16 @@
+import { FLAG_SORT_ORDER, getFlagColorLabel, isValidQuestionFlag } from '../constants/flags.ts';
 import type {
+  AllStats,
   AnswerResult,
   ForcedKnowledgeState,
   KnowledgeState,
+  PracticeFlagFilter,
   Question,
+  QuestionFlag,
+  QuestionFlagColor,
   QuestionStats,
   StatsByQuestion,
+  Subject,
 } from '../types.ts';
 import { roundStat } from './questionUtils.ts';
 
@@ -25,7 +31,120 @@ export interface KnowledgeSummary {
   revisionCount: number;
   totalAttempts: number;
   averageMasteryPercentage: number;
+  keepsForgettingCount: number;
+  overallRevisedCount: number;
 }
+
+export interface FlagSummaryItem {
+  color: QuestionFlagColor;
+  label: string;
+  count: number;
+}
+
+export interface RevisionFilterOptions {
+  includeUnknown: boolean;
+  flagColors: QuestionFlagColor[];
+}
+
+export const EMPTY_PRACTICE_FLAG_FILTER: PracticeFlagFilter = {
+  anyFlagged: false,
+  flagColors: [],
+};
+
+export const isPracticeFlagFilterActive = (filter?: PracticeFlagFilter): boolean =>
+  Boolean(filter && (filter.anyFlagged || filter.flagColors.length > 0));
+
+export const matchesPracticeFlagFilter = (
+  questionStats: QuestionStats | undefined,
+  filter?: PracticeFlagFilter,
+): boolean => {
+  if (!isPracticeFlagFilterActive(filter)) {
+    return true;
+  }
+  const flag = questionStats?.flag;
+  if (!flag || flag === 'gray') {
+    return false;
+  }
+  if (filter?.anyFlagged) {
+    return true;
+  }
+  return Boolean(filter?.flagColors.includes(flag));
+};
+
+export const togglePracticeAnyFlaggedFilter = (
+  current: PracticeFlagFilter,
+  usedColors: QuestionFlagColor[] = [],
+): PracticeFlagFilter => {
+  const allSelected =
+    current.anyFlagged ||
+    (usedColors.length > 0 && usedColors.every((color) => current.flagColors.includes(color)));
+  return allSelected ? EMPTY_PRACTICE_FLAG_FILTER : { anyFlagged: true, flagColors: [] };
+};
+
+export const togglePracticeFlagColorFilter = (
+  current: PracticeFlagFilter,
+  color: QuestionFlagColor,
+  usedColors: QuestionFlagColor[] = [],
+): PracticeFlagFilter => {
+  const baseColors = current.anyFlagged ? usedColors : current.flagColors;
+  const exists = baseColors.includes(color);
+  const nextColors = exists
+    ? baseColors.filter((item) => item !== color)
+    : [...baseColors, color];
+  return {
+    anyFlagged: false,
+    flagColors: nextColors,
+  };
+};
+
+export const resolvePracticeFlagFilterForSubject = (
+  filter: PracticeFlagFilter,
+  statsByQuestion: StatsByQuestion | undefined,
+): PracticeFlagFilter => {
+  if (!isPracticeFlagFilterActive(filter)) {
+    return EMPTY_PRACTICE_FLAG_FILTER;
+  }
+  const usedColors = new Set<QuestionFlagColor>();
+  for (const entry of Object.values(statsByQuestion ?? {})) {
+    if (entry.flag && entry.flag !== 'gray') {
+      usedColors.add(entry.flag);
+    }
+  }
+  if (filter.anyFlagged) {
+    return usedColors.size > 0 ? { anyFlagged: true, flagColors: [] } : EMPTY_PRACTICE_FLAG_FILTER;
+  }
+  const nextColors = filter.flagColors.filter((color) => usedColors.has(color));
+  return nextColors.length > 0
+    ? { anyFlagged: false, flagColors: nextColors }
+    : EMPTY_PRACTICE_FLAG_FILTER;
+};
+
+export const resolvePracticeFlagFilterForScope = (
+  filter: PracticeFlagFilter,
+  stats: AllStats,
+  currentSubject: Subject,
+  includeAllSubjects: boolean,
+): PracticeFlagFilter => {
+  if (!isPracticeFlagFilterActive(filter)) {
+    return EMPTY_PRACTICE_FLAG_FILTER;
+  }
+  const subjectsToCheck: Subject[] = includeAllSubjects ? ['Biology', 'Chemistry'] : [currentSubject];
+  const usedColors = new Set<QuestionFlagColor>();
+  for (const subject of subjectsToCheck) {
+    for (const entry of Object.values(stats[subject] ?? {})) {
+      if (entry.flag && entry.flag !== 'gray') {
+        usedColors.add(entry.flag);
+      }
+    }
+  }
+  if (filter.anyFlagged) {
+    return usedColors.size > 0 ? { anyFlagged: true, flagColors: [] } : EMPTY_PRACTICE_FLAG_FILTER;
+  }
+  const nextColors = filter.flagColors.filter((color) => usedColors.has(color));
+  return nextColors.length > 0
+    ? { anyFlagged: false, flagColors: nextColors }
+    : EMPTY_PRACTICE_FLAG_FILTER;
+};
 
 export const clampMastery = (value: number): number => {
   if (!Number.isFinite(value)) return 0;
@@ -60,7 +179,7 @@ export const getKnowledgeLabel = (state: KnowledgeState): string => {
     case 'almost':
       return 'Almost knows';
     case 'doesnt-know':
-      return "Doesn't know";
+      return 'Doesn\'t know';
     case 'unanswered':
       return 'Never answered';
   }
@@ -76,6 +195,55 @@ export const needsRevision = (questionStats?: QuestionStats): boolean => {
   return state === 'doesnt-know' || state === 'almost';
 };
 
+export const isKeepsForgetting = (questionStats?: QuestionStats): boolean => {
+  if (!questionStats || questionStats.attempts <= 0) return false;
+  if (getKnowledgeState(questionStats) === 'knows') return false;
+  if ((questionStats.lapses ?? 0) >= 1) return true;
+  if (
+    questionStats.correct > 0 &&
+    questionStats.incorrect > 0 &&
+    questionStats.lastResult === 'incorrect'
+  ) {
+    return true;
+  }
+  return (
+    questionStats.attempts >= 2 &&
+    questionStats.incorrect >= 1 &&
+    clampMastery(questionStats.mastery) < ALMOST_THRESHOLD
+  );
+};
+
+export const getForgettingScore = (questionStats?: QuestionStats): number => {
+  if (!questionStats || questionStats.attempts <= 0) return 0;
+  const lapses = questionStats.lapses ?? 0;
+  const errorRatio = questionStats.incorrect / Math.max(questionStats.attempts, 1);
+  const negativeStreakPenalty = questionStats.streak < 0 ? Math.abs(questionStats.streak) * 0.4 : 0;
+  return (
+    lapses * 2 +
+    errorRatio * 2 +
+    (isKeepsForgetting(questionStats) ? 1.5 : 0) +
+    negativeStreakPenalty
+  );
+};
+
+export const matchesRevisionFilter = (
+  questionStats: QuestionStats | undefined,
+  options: RevisionFilterOptions,
+): boolean => {
+  if (options.includeUnknown && needsRevision(questionStats)) {
+    return true;
+  }
+  const flag = questionStats?.flag;
+  return Boolean(flag && flag !== 'gray' && options.flagColors.includes(flag));
+};
+
+export const getRevisionQuestions = (
+  questions: Question[],
+  statsByQuestion: StatsByQuestion | undefined,
+  options: RevisionFilterOptions,
+): Question[] =>
+  questions.filter((question) => matchesRevisionFilter(statsByQuestion?.[question.id], options));
+
 export const setQuestionForcedState = (
   previous: QuestionStats | undefined,
   forcedState: ForcedKnowledgeState | undefined,
@@ -88,12 +256,19 @@ export const setQuestionForcedState = (
       rest.correct === 0 &&
       rest.incorrect === 0 &&
       !rest.lastResult &&
-      rest.lastAnswer.length === 0
+      rest.lastAnswer.length === 0 &&
+      !rest.flag &&
+      !rest.lapses &&
+      !rest.revisedCount
     ) {
       return undefined;
     }
     return rest;
   }
+
+  const lapses = previous?.lapses && previous.lapses > 0 ? Math.round(previous.lapses) : 0;
+  const revisedCount =
+    previous?.revisedCount && previous.revisedCount > 0 ? Math.round(previous.revisedCount) : 0;
 
   return {
     correct: previous?.correct ?? 0,
@@ -104,6 +279,50 @@ export const setQuestionForcedState = (
     lastAnswer: previous?.lastAnswer ? [...previous.lastAnswer] : [],
     ...(previous?.lastResult ? { lastResult: previous.lastResult } : {}),
     forcedState,
+    ...(previous?.flag ? { flag: previous.flag } : {}),
+    ...(lapses > 0 ? { lapses } : {}),
+    ...(revisedCount > 0 ? { revisedCount } : {}),
+  };
+};
+
+export const setQuestionFlag = (
+  previous: QuestionStats | undefined,
+  flag: QuestionFlag | undefined,
+): QuestionStats | undefined => {
+  if (!flag) {
+    if (!previous) return undefined;
+    const { flag: _removed, ...rest } = previous;
+    if (
+      rest.attempts <= 0 &&
+      rest.correct === 0 &&
+      rest.incorrect === 0 &&
+      !rest.lastResult &&
+      rest.lastAnswer.length === 0 &&
+      !rest.forcedState &&
+      !rest.lapses &&
+      !rest.revisedCount
+    ) {
+      return undefined;
+    }
+    return rest;
+  }
+
+  const lapses = previous?.lapses && previous.lapses > 0 ? Math.round(previous.lapses) : 0;
+  const revisedCount =
+    previous?.revisedCount && previous.revisedCount > 0 ? Math.round(previous.revisedCount) : 0;
+
+  return {
+    correct: previous?.correct ?? 0,
+    incorrect: previous?.incorrect ?? 0,
+    attempts: previous?.attempts ?? 0,
+    streak: previous?.streak ?? 0,
+    mastery: previous?.mastery ?? 0,
+    lastAnswer: previous?.lastAnswer ? [...previous.lastAnswer] : [],
+    ...(previous?.lastResult ? { lastResult: previous.lastResult } : {}),
+    ...(previous?.forcedState ? { forcedState: previous.forcedState } : {}),
+    flag,
+    ...(lapses > 0 ? { lapses } : {}),
+    ...(revisedCount > 0 ? { revisedCount } : {}),
   };
 };
 
@@ -113,6 +332,7 @@ export const recordQuestionAttempt = (
     isCorrect: boolean;
     selectedLabels: string[];
     weight?: number;
+    isRevision?: boolean;
   },
 ): QuestionStats => {
   const weight = Math.min(Math.max(params.weight ?? 1, 0), 1);
@@ -138,6 +358,18 @@ export const recordQuestionAttempt = (
       ? prevStreak - 1
       : -1;
 
+  const prevRealState = getRealKnowledgeState(previous);
+  const didLapse =
+    !params.isCorrect &&
+    prevAttempts > 0 &&
+    (prevStreak > 0 || prevRealState === 'knows' || prevRealState === 'almost');
+  const prevLapses = previous?.lapses && previous.lapses > 0 ? Math.round(previous.lapses) : 0;
+  const nextLapses = prevLapses + (didLapse ? 1 : 0);
+
+  const prevRevised =
+    previous?.revisedCount && previous.revisedCount > 0 ? Math.round(previous.revisedCount) : 0;
+  const nextRevisedCount = prevRevised + (params.isRevision ? 1 : 0);
+
   return {
     correct: roundStat((previous?.correct ?? 0) + (params.isCorrect ? weight : 0)),
     incorrect: roundStat((previous?.incorrect ?? 0) + (params.isCorrect ? 0 : weight)),
@@ -147,6 +379,9 @@ export const recordQuestionAttempt = (
     lastAnswer: [...params.selectedLabels],
     lastResult: params.isCorrect ? 'correct' : 'incorrect',
     ...(previous?.forcedState ? { forcedState: previous.forcedState } : {}),
+    ...(previous?.flag ? { flag: previous.flag } : {}),
+    ...(nextLapses > 0 ? { lapses: nextLapses } : {}),
+    ...(nextRevisedCount > 0 ? { revisedCount: nextRevisedCount } : {}),
   };
 };
 
@@ -173,6 +408,17 @@ export const normalizeQuestionStats = (raw: unknown): QuestionStats | undefined 
     : [];
   const lastResult = isValidAnswerResult(record.lastResult) ? record.lastResult : undefined;
   const forcedState = isValidForcedState(record.forcedState) ? record.forcedState : undefined;
+  const flag = isValidQuestionFlag(record.flag) ? record.flag : undefined;
+  const lapses =
+    typeof record.lapses === 'number' && Number.isFinite(record.lapses) && record.lapses > 0
+      ? Math.round(record.lapses)
+      : 0;
+  const revisedCount =
+    typeof record.revisedCount === 'number' &&
+    Number.isFinite(record.revisedCount) &&
+    record.revisedCount > 0
+      ? Math.round(record.revisedCount)
+      : 0;
 
   if (
     typeof record.attempts === 'number' &&
@@ -196,6 +442,9 @@ export const normalizeQuestionStats = (raw: unknown): QuestionStats | undefined 
       lastAnswer,
       ...(lastResult ? { lastResult } : {}),
       ...(forcedState ? { forcedState } : {}),
+      ...(flag ? { flag } : {}),
+      ...(lapses > 0 ? { lapses } : {}),
+      ...(revisedCount > 0 ? { revisedCount } : {}),
     };
   }
 
@@ -213,6 +462,9 @@ export const normalizeQuestionStats = (raw: unknown): QuestionStats | undefined 
       lastAnswer,
       ...(lastResult ? { lastResult } : {}),
       ...(forcedState ? { forcedState } : {}),
+      ...(flag ? { flag } : {}),
+      ...(lapses > 0 ? { lapses } : {}),
+      ...(revisedCount > 0 ? { revisedCount } : {}),
     };
   }
 
@@ -231,6 +483,9 @@ export const normalizeQuestionStats = (raw: unknown): QuestionStats | undefined 
     lastAnswer,
     ...(lastResult ? { lastResult } : {}),
     ...(forcedState ? { forcedState } : {}),
+    ...(flag ? { flag } : {}),
+    ...(lapses > 0 ? { lapses } : {}),
+    ...(revisedCount > 0 ? { revisedCount } : {}),
   };
 };
 
@@ -238,6 +493,50 @@ const KNOWLEDGE_TIER_ORDER: Record<ForcedKnowledgeState, number> = {
   'doesnt-know': 0,
   almost: 1,
   knows: 2,
+};
+
+export const getFlagSummary = (
+  questions: Question[],
+  statsByQuestion: StatsByQuestion | undefined,
+): FlagSummaryItem[] => {
+  const counts = new Map<QuestionFlagColor, number>();
+  for (const question of questions) {
+    const flag = statsByQuestion?.[question.id]?.flag;
+    if (flag && flag !== 'gray') {
+      counts.set(flag, (counts.get(flag) ?? 0) + 1);
+    }
+  }
+
+  return Array.from(counts.entries())
+    .sort(([leftColor], [rightColor]) => FLAG_SORT_ORDER[leftColor] - FLAG_SORT_ORDER[rightColor])
+    .map(([color, count]) => ({
+      color,
+      label: getFlagColorLabel(color),
+      count,
+    }));
+};
+
+export const getCombinedFlagSummary = (
+  datasets: Record<Subject, Question[]>,
+  stats: AllStats,
+): FlagSummaryItem[] => {
+  const counts = new Map<QuestionFlagColor, number>();
+  for (const subject of ['Biology', 'Chemistry'] as const) {
+    for (const question of datasets[subject]) {
+      const flag = stats[subject]?.[question.id]?.flag;
+      if (flag && flag !== 'gray') {
+        counts.set(flag, (counts.get(flag) ?? 0) + 1);
+      }
+    }
+  }
+
+  return Array.from(counts.entries())
+    .sort(([leftColor], [rightColor]) => FLAG_SORT_ORDER[leftColor] - FLAG_SORT_ORDER[rightColor])
+    .map(([color, count]) => ({
+      color,
+      label: getFlagColorLabel(color),
+      count,
+    }));
 };
 
 export const compareByKnowledge = (
@@ -292,10 +591,14 @@ export const compareByKnowledge = (
   return leftIndex - rightIndex;
 };
 
-export const getKnowledgeSummary = (
+const summarizeSubjectKnowledge = (
   questions: Question[],
   statsByQuestion: StatsByQuestion | undefined,
-): KnowledgeSummary => {
+): {
+  summary: KnowledgeSummary;
+  realAnsweredCount: number;
+  masterySum: number;
+} => {
   let knowsCount = 0;
   let almostCount = 0;
   let doesntKnowCount = 0;
@@ -303,6 +606,8 @@ export const getKnowledgeSummary = (
   let totalAttempts = 0;
   let realAnsweredCount = 0;
   let masterySum = 0;
+  let keepsForgettingCount = 0;
+  let overallRevisedCount = 0;
 
   for (const question of questions) {
     const qStats = statsByQuestion?.[question.id];
@@ -325,6 +630,10 @@ export const getKnowledgeSummary = (
       realAnsweredCount += 1;
       masterySum += clampMastery(qStats?.mastery ?? 0);
     }
+    if (isKeepsForgetting(qStats)) {
+      keepsForgettingCount += 1;
+    }
+    overallRevisedCount += qStats?.revisedCount ?? 0;
     totalAttempts += qStats?.attempts ?? 0;
   }
 
@@ -334,15 +643,50 @@ export const getKnowledgeSummary = (
     realAnsweredCount > 0 ? Math.round((masterySum / realAnsweredCount) * 100) : 0;
 
   return {
-    total: questions.length,
-    knowsCount,
-    almostCount,
-    doesntKnowCount,
-    unansweredCount,
-    answeredCount,
-    revisionCount,
-    totalAttempts,
-    averageMasteryPercentage,
+    summary: {
+      total: questions.length,
+      knowsCount,
+      almostCount,
+      doesntKnowCount,
+      unansweredCount,
+      answeredCount,
+      revisionCount,
+      totalAttempts,
+      averageMasteryPercentage,
+      keepsForgettingCount,
+      overallRevisedCount,
+    },
+    realAnsweredCount,
+    masterySum,
   };
 };
 
+export const getKnowledgeSummary = (
+  questions: Question[],
+  statsByQuestion: StatsByQuestion | undefined,
+): KnowledgeSummary => summarizeSubjectKnowledge(questions, statsByQuestion).summary;
+
+export const getCombinedKnowledgeSummary = (
+  datasets: Record<Subject, Question[]>,
+  stats: AllStats,
+): KnowledgeSummary => {
+  const bio = summarizeSubjectKnowledge(datasets.Biology, stats.Biology);
+  const chem = summarizeSubjectKnowledge(datasets.Chemistry, stats.Chemistry);
+  const realAnsweredCount = bio.realAnsweredCount + chem.realAnsweredCount;
+  const masterySum = bio.masterySum + chem.masterySum;
+
+  return {
+    total: bio.summary.total + chem.summary.total,
+    knowsCount: bio.summary.knowsCount + chem.summary.knowsCount,
+    almostCount: bio.summary.almostCount + chem.summary.almostCount,
+    doesntKnowCount: bio.summary.doesntKnowCount + chem.summary.doesntKnowCount,
+    unansweredCount: bio.summary.unansweredCount + chem.summary.unansweredCount,
+    answeredCount: bio.summary.answeredCount + chem.summary.answeredCount,
+    revisionCount: bio.summary.revisionCount + chem.summary.revisionCount,
+    totalAttempts: bio.summary.totalAttempts + chem.summary.totalAttempts,
+    averageMasteryPercentage:
+      realAnsweredCount > 0 ? Math.round((masterySum / realAnsweredCount) * 100) : 0,
+    keepsForgettingCount: bio.summary.keepsForgettingCount + chem.summary.keepsForgettingCount,
+    overallRevisedCount: bio.summary.overallRevisedCount + chem.summary.overallRevisedCount,
+  };
+};

@@ -2,19 +2,44 @@ import {
   memo,
   useCallback,
   useDeferredValue,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type CSSProperties,
+  type RefCallback,
 } from 'react';
-import type { AllStats, HistorySort, Question, Subject } from '../../types.ts';
+import type {
+  AllStats,
+  HistorySort,
+  PracticeFlagFilter,
+  Question,
+  QuestionFlagColor,
+  Subject,
+} from '../../types.ts';
 import { getQuestionStats } from '../../utils/questionUtils.ts';
-import { compareByKnowledge, type KnowledgeSummary } from '../../utils/scoringUtils.ts';
+import {
+  buildBaseHistoryEntries,
+  filterAndSortHistoryEntries,
+  type HistoryEntry,
+} from '../../utils/historyUtils.ts';
+import {
+  EMPTY_PRACTICE_FLAG_FILTER,
+  getCombinedFlagSummary,
+  getFlagSummary,
+  isPracticeFlagFilterActive,
+  type FlagSummaryItem,
+  type KnowledgeSummary,
+  type RevisionFilterOptions,
+} from '../../utils/scoringUtils.ts';
 import {
   loadStoredStatsCollapsed,
   saveStoredStatsCollapsed,
 } from '../../utils/storageUtils.ts';
+import { schedulePersist } from '../../utils/deferredPersistence.ts';
+import { useMotionRef } from '../../utils/useAnimationHelpers.ts';
+import { EdgeLight } from '../common/EdgeLight.tsx';
 import { ChevronDownIcon } from '../common/Icons.tsx';
 import { AccuracyProgressBar } from '../stats/AccuracyProgressBar.tsx';
 import { StatsDetails } from '../stats/StatsDetails.tsx';
@@ -22,9 +47,19 @@ import { HistoryItem } from './HistoryItem.tsx';
 import { HistorySearchAndSort } from './HistorySearchAndSort.tsx';
 
 interface QuestionHistoryProps {
-  activeQuestions: Question[];
+  className?: string;
+  hideStatsHeader?: boolean;
+  questions: Record<Subject, Question[]>;
   stats: AllStats;
   currentSubject: Subject;
+  includeAllSubjects?: boolean;
+  precomputedFlagSummary?: FlagSummaryItem[];
+  precomputedEntries?: HistoryEntry[];
+  precomputedStaleFilter?: boolean;
+  isRevisionMode?: boolean;
+  revisionFilter?: RevisionFilterOptions;
+  revisedInGoCount?: number;
+  toReviseNowCount?: number;
   currentQuestionId: string;
   knowledgeSummary: KnowledgeSummary;
   historySearch: string;
@@ -32,13 +67,24 @@ interface QuestionHistoryProps {
   historySort: HistorySort;
   onHistorySortChange: (sort: HistorySort) => void;
   expandedHistoryIds: Set<string>;
-  onToggleExpandHistory: (id: string) => void;
-  onSelectQuestionByIndex: (index: number) => void;
-}
-
-interface HistoryEntry {
-  question: Question;
-  index: number;
+  onToggleExpandHistory: (key: string) => void;
+  onSelectQuestion: (subject: Subject, index: number) => void;
+  onToggleAllSubjects: () => void;
+  randomNext?: boolean;
+  onToggleRandomNext?: () => void;
+  randomRangeStart?: number;
+  randomRangeEnd?: number;
+  randomRangeMax?: number;
+  onRandomRangeStartChange?: (value: number) => void;
+  onRandomRangeEndChange?: (value: number) => void;
+  practiceFlagFilter?: PracticeFlagFilter;
+  onTogglePracticeAnyFlagged?: () => void;
+  onTogglePracticeFlagColor?: (color: QuestionFlagColor) => void;
+  adaptiveRevision?: boolean;
+  onToggleAdaptiveRevision?: () => void;
+  revisionUnknownCount?: number;
+  onToggleRevisionUnknown?: () => void;
+  onToggleRevisionFlagColor?: (color: QuestionFlagColor) => void;
 }
 
 interface HistoryListProps {
@@ -47,34 +93,30 @@ interface HistoryListProps {
   stats: AllStats;
   currentSubject: Subject;
   currentQuestionId: string;
+  includeAllSubjects: boolean;
   expandedHistoryIds: Set<string>;
-  onToggleExpandHistory: (id: string) => void;
-  onSelectQuestionByIndex: (index: number) => void;
-  measuredHeights: ReadonlyMap<string, number>;
-  onMeasureHeights: (updates: Array<[string, number]>) => void;
+  onToggleExpandHistory: (key: string) => void;
+  onSelectQuestion: (subject: Subject, index: number) => void;
   isStaleFilter: boolean;
-  enterClass: string;
+  isPracticeFlagFiltered: boolean;
+  listMotionRef: RefCallback<HTMLDivElement>;
+  scopeResetKey: string;
 }
 
-const SUBJECT_ORDER: Record<Subject, number> = {
+const EMPTY_ALL_STATS: AllStats = {
+  Biology: {},
+  Chemistry: {},
+};
+
+const SCOPE_ORDER: Record<Subject | 'all', number> = {
   Biology: 0,
   Chemistry: 1,
+  all: 2,
 };
 
 const DEFAULT_COLLAPSED_HEIGHT = 68;
 const DEFAULT_EXPANDED_HEIGHT = 328;
 const OVERSCAN_PX = 360;
-
-const searchTextCache = new WeakMap<Question, string>();
-
-const getQuestionSearchText = (question: Question): string => {
-  let cached = searchTextCache.get(question);
-  if (cached === undefined) {
-    cached = `${question.id} ${question.question}`.toLocaleLowerCase();
-    searchTextCache.set(question, cached);
-  }
-  return cached;
-};
 
 const findStartIndex = (offsets: Float64Array, count: number, minTop: number): number => {
   let low = 0;
@@ -116,22 +158,44 @@ const HistoryList = memo(
     stats,
     currentSubject,
     currentQuestionId,
+    includeAllSubjects,
     expandedHistoryIds,
     onToggleExpandHistory,
-    onSelectQuestionByIndex,
-    measuredHeights,
-    onMeasureHeights,
+    onSelectQuestion,
     isStaleFilter,
-    enterClass,
+    isPracticeFlagFiltered,
+    listMotionRef,
+    scopeResetKey,
   }: HistoryListProps) {
     const containerRef = useRef<HTMLDivElement>(null);
+    const prevScopeResetKeyRef = useRef(scopeResetKey);
     const [viewportHeight, setViewportHeight] = useState(640);
     const [scrollTop, setScrollTop] = useState(0);
     const [scrollbarWidth, setScrollbarWidth] = useState(0);
+    const [measuredHeights, setMeasuredHeights] = useState<Map<string, number>>(() => new Map());
     const rowObserverRef = useRef<ResizeObserver | null>(null);
-    const observedNodesRef = useRef<WeakSet<HTMLElement>>(new WeakSet());
+    const mountedRowsRef = useRef<Set<HTMLElement>>(new Set());
     const rafMeasureRef = useRef<number | null>(null);
+    const scrollRafRef = useRef<number | null>(null);
     const pendingUpdatesRef = useRef<Map<string, number>>(new Map());
+
+    const applyMeasuredHeights = useCallback((updates: Array<[string, number]>) => {
+      setMeasuredHeights((prev) => {
+        let next: Map<string, number> | null = null;
+        for (const [key, height] of updates) {
+          const existing = (next ?? prev).get(key);
+          const fallback = key.endsWith(':1') ? DEFAULT_EXPANDED_HEIGHT : DEFAULT_COLLAPSED_HEIGHT;
+          const effectiveCurrent = existing ?? fallback;
+          if (Math.abs(effectiveCurrent - height) > 1) {
+            if (!next) {
+              next = new Map(prev);
+            }
+            next.set(key, height);
+          }
+        }
+        return next ?? prev;
+      });
+    }, []);
 
     useLayoutEffect(() => {
       const container = containerRef.current;
@@ -157,7 +221,8 @@ const HistoryList = memo(
           const element = entry.target as HTMLElement;
           const measureKey = element.dataset.measureKey;
           if (!measureKey) continue;
-          if (element.querySelector('.history-details-drawer:not(.history-details-drawer-open)')) {
+          const cardEl = element.firstElementChild as HTMLElement | null;
+          if (cardEl?.dataset.drawerSettling) {
             continue;
           }
           const nextHeight =
@@ -172,16 +237,14 @@ const HistoryList = memo(
             const updates = Array.from(pendingUpdatesRef.current.entries());
             pendingUpdatesRef.current.clear();
             if (updates.length > 0) {
-              onMeasureHeights(updates);
+              applyMeasuredHeights(updates);
             }
           });
         }
       });
 
       rowObserverRef.current = rowObserver;
-      const existingRows = container.querySelectorAll<HTMLElement>('[data-measure-key]');
-      for (const row of existingRows) {
-        observedNodesRef.current.add(row);
+      for (const row of mountedRowsRef.current) {
         rowObserver.observe(row);
       }
 
@@ -194,35 +257,63 @@ const HistoryList = memo(
         rowObserver.disconnect();
         rowObserverRef.current = null;
       };
-    }, [onMeasureHeights]);
+    }, [applyMeasuredHeights]);
+
+    useLayoutEffect(() => {
+      if (prevScopeResetKeyRef.current !== scopeResetKey) {
+        prevScopeResetKeyRef.current = scopeResetKey;
+        const container = containerRef.current;
+        if (container) {
+          container.scrollTop = 0;
+        }
+        setScrollTop(0);
+      }
+    }, [scopeResetKey]);
+
+    useEffect(
+      () => () => {
+        if (scrollRafRef.current !== null) {
+          window.cancelAnimationFrame(scrollRafRef.current);
+        }
+      },
+      [],
+    );
 
     const registerRowNode = useCallback((node: HTMLDivElement | null) => {
-      if (!node || observedNodesRef.current.has(node)) return;
-      observedNodesRef.current.add(node);
+      if (!node) return;
+      mountedRowsRef.current.add(node);
       rowObserverRef.current?.observe(node);
+      return () => {
+        mountedRowsRef.current.delete(node);
+        rowObserverRef.current?.unobserve(node);
+      };
     }, []);
 
-    const handleScroll = useCallback((event: React.UIEvent<HTMLDivElement>) => {
-      const el = event.currentTarget;
-      const nextScrollbarWidth = Math.max(0, el.offsetWidth - el.clientWidth);
-      setScrollTop(el.scrollTop);
-      setScrollbarWidth((prev) =>
-        prev !== nextScrollbarWidth ? nextScrollbarWidth : prev,
-      );
+    const handleScroll = useCallback(() => {
+      if (scrollRafRef.current !== null) return;
+      scrollRafRef.current = window.requestAnimationFrame(() => {
+        scrollRafRef.current = null;
+        const el = containerRef.current;
+        if (!el) return;
+        const nextScrollTop = el.scrollTop;
+        setScrollTop((prev) => (prev !== nextScrollTop ? nextScrollTop : prev));
+      });
     }, []);
 
     const count = items.length;
-    const offsets = new Float64Array(count + 1);
-    for (let i = 0; i < count; i += 1) {
-      const { question } = items[i];
-      const isExpanded = expandedHistoryIds.has(question.id);
-      const measureKey = `${currentSubject}:${question.id}:${isExpanded ? 1 : 0}`;
-      const measured = measuredHeights.get(measureKey);
-      const fallback = isExpanded ? DEFAULT_EXPANDED_HEIGHT : DEFAULT_COLLAPSED_HEIGHT;
-      offsets[i + 1] = offsets[i] + (measured ?? fallback);
-    }
+    const { offsets, totalHeight } = useMemo(() => {
+      const nextOffsets = new Float64Array(count + 1);
+      for (let i = 0; i < count; i += 1) {
+        const entry = items[i];
+        const isExpanded = expandedHistoryIds.has(entry.key);
+        const measureKey = `${entry.key}:${isExpanded ? 1 : 0}`;
+        const measured = measuredHeights.get(measureKey);
+        const fallback = isExpanded ? DEFAULT_EXPANDED_HEIGHT : DEFAULT_COLLAPSED_HEIGHT;
+        nextOffsets[i + 1] = nextOffsets[i] + (measured ?? fallback);
+      }
+      return { offsets: nextOffsets, totalHeight: nextOffsets[count] };
+    }, [count, expandedHistoryIds, items, measuredHeights]);
 
-    const totalHeight = offsets[count];
     const maxScrollTop = Math.max(0, totalHeight - viewportHeight);
     const effectiveScrollTop = Math.min(scrollTop, maxScrollTop);
     const minTop = Math.max(0, effectiveScrollTop - OVERSCAN_PX);
@@ -255,34 +346,38 @@ const HistoryList = memo(
         <div
           ref={containerRef}
           onScroll={handleScroll}
-          className={`history-list min-h-0 flex-1 overflow-y-scroll transition-opacity duration-150 ${
-            isStaleFilter ? 'opacity-70' : 'opacity-100'
-          }`}
+          className={`history-list min-h-0 flex-1 overflow-y-scroll ${
+            isStaleFilter ? 'history-list-stale' : ''
+          }`.trim()}
         >
-          <div className={enterClass}>
+          <div ref={listMotionRef}>
             {topSpacerHeight > 0 && <div style={{ height: topSpacerHeight }} aria-hidden="true" />}
 
-            {visibleItems.map(({ question, index }, offsetIdx) => {
+            {visibleItems.map((entry, offsetIdx) => {
               const absoluteIdx = startIndex + offsetIdx;
-              const questionStats = getQuestionStats(stats, currentSubject, question.id);
-              const isCurrent = question.id === currentQuestionId;
-              const isExpanded = expandedHistoryIds.has(question.id);
-              const measureKey = `${currentSubject}:${question.id}:${isExpanded ? 1 : 0}`;
+              const questionStats = getQuestionStats(stats, entry.subject, entry.question.id);
+              const isCurrent =
+                entry.subject === currentSubject && entry.question.id === currentQuestionId;
+              const isExpanded = expandedHistoryIds.has(entry.key);
+              const measureKey = `${entry.key}:${isExpanded ? 1 : 0}`;
 
               return (
                 <div
-                  key={question.id}
+                  key={entry.key}
                   ref={registerRowNode}
                   data-measure-key={measureKey}
                   className={absoluteIdx < count - 1 ? 'pb-2.5' : undefined}
                 >
                   <HistoryItem
-                    question={question}
-                    index={index}
+                    itemKey={entry.key}
+                    subject={entry.subject}
+                    showSubjectBadge={includeAllSubjects}
+                    question={entry.question}
+                    index={entry.index}
                     questionStats={questionStats}
                     isCurrent={isCurrent}
                     isExpanded={isExpanded}
-                    onSelect={onSelectQuestionByIndex}
+                    onSelect={onSelectQuestion}
                     onToggleExpand={onToggleExpandHistory}
                   />
                 </div>
@@ -295,7 +390,11 @@ const HistoryList = memo(
 
             {count === 0 && (
               <p className="rounded-lg border border-dashed border-gray-300 px-3 py-6 text-center text-sm text-gray-500">
-                No questions match “{searchQuery}”.
+                {searchQuery.trim()
+                  ? `No questions match “${searchQuery}”.`
+                  : isPracticeFlagFiltered
+                    ? 'No questions match the active flag filter.'
+                    : 'No questions to revise. Search to look up any question.'}
               </p>
             )}
           </div>
@@ -308,12 +407,10 @@ const HistoryList = memo(
           aria-hidden="true"
         />
 
-        {cornerMaskClass && (
-          <div
-            className={`scroll-window-corners scroll-window-corners-history ${cornerMaskClass}`}
-            aria-hidden="true"
-          />
-        )}
+        <div
+          className={`scroll-window-corners scroll-window-corners-history ${cornerMaskClass}`.trim()}
+          aria-hidden="true"
+        />
       </div>
     );
   },
@@ -323,16 +420,28 @@ const HistoryList = memo(
     prev.stats === next.stats &&
     prev.currentSubject === next.currentSubject &&
     prev.currentQuestionId === next.currentQuestionId &&
+    prev.includeAllSubjects === next.includeAllSubjects &&
     prev.expandedHistoryIds === next.expandedHistoryIds &&
-    prev.measuredHeights === next.measuredHeights &&
     prev.isStaleFilter === next.isStaleFilter &&
-    prev.enterClass === next.enterClass,
+    prev.isPracticeFlagFiltered === next.isPracticeFlagFiltered &&
+    prev.listMotionRef === next.listMotionRef &&
+    prev.scopeResetKey === next.scopeResetKey,
 );
 
 export const QuestionHistory = memo(function QuestionHistory({
-  activeQuestions,
+  className = '',
+  hideStatsHeader = false,
+  questions,
   stats,
   currentSubject,
+  includeAllSubjects = false,
+  precomputedFlagSummary,
+  precomputedEntries,
+  precomputedStaleFilter,
+  isRevisionMode = false,
+  revisionFilter,
+  revisedInGoCount = 0,
+  toReviseNowCount = 0,
   currentQuestionId,
   knowledgeSummary,
   historySearch,
@@ -341,107 +450,171 @@ export const QuestionHistory = memo(function QuestionHistory({
   onHistorySortChange,
   expandedHistoryIds,
   onToggleExpandHistory,
-  onSelectQuestionByIndex,
+  onSelectQuestion,
+  onToggleAllSubjects,
+  randomNext = false,
+  onToggleRandomNext,
+  randomRangeStart = 1,
+  randomRangeEnd = 1,
+  randomRangeMax = 1,
+  onRandomRangeStartChange,
+  onRandomRangeEndChange,
+  practiceFlagFilter = EMPTY_PRACTICE_FLAG_FILTER,
+  onTogglePracticeAnyFlagged,
+  onTogglePracticeFlagColor,
+  adaptiveRevision = true,
+  onToggleAdaptiveRevision,
+  revisionUnknownCount = 0,
+  onToggleRevisionUnknown,
+  onToggleRevisionFlagColor,
 }: QuestionHistoryProps) {
   const [isStatsCollapsed, setIsStatsCollapsed] = useState<boolean>(() =>
-    loadStoredStatsCollapsed(),
+    hideStatsHeader ? false : loadStoredStatsCollapsed(),
   );
 
   const handleToggleStatsCollapsed = useCallback(() => {
     setIsStatsCollapsed((prev) => {
       const next = !prev;
-      saveStoredStatsCollapsed(next);
+      schedulePersist('stats-collapsed', () => saveStoredStatsCollapsed(next));
       return next;
     });
   }, []);
 
-  const [subjectTransition, setSubjectTransition] = useState<{
-    subject: Subject;
-    direction: 'next' | 'prev';
-    tick: number;
-  }>({
-    subject: currentSubject,
-    direction: 'next',
-    tick: 0,
-  });
-
-  if (currentSubject !== subjectTransition.subject) {
-    setSubjectTransition({
-      subject: currentSubject,
-      direction:
-        SUBJECT_ORDER[currentSubject] >= SUBJECT_ORDER[subjectTransition.subject]
-          ? 'next'
-          : 'prev',
-      tick: subjectTransition.tick + 1,
-    });
-  }
-
-  const [measuredHeights, setMeasuredHeights] = useState<Map<string, number>>(() => new Map());
-
-  const handleMeasureHeights = useCallback((updates: Array<[string, number]>) => {
-    setMeasuredHeights((prev) => {
-      let next: Map<string, number> | null = null;
-      for (const [key, height] of updates) {
-        const existing = (next ?? prev).get(key);
-        if (existing === undefined || Math.abs(existing - height) > 0.5) {
-          if (!next) {
-            next = new Map(prev);
-          }
-          next.set(key, height);
-        }
-      }
-      return next ?? prev;
-    });
-  }, []);
+  const historyScopeKey: Subject | 'all' = includeAllSubjects ? 'all' : currentSubject;
+  const flagSummary = useMemo(
+    () =>
+      precomputedFlagSummary ??
+      (includeAllSubjects
+        ? getCombinedFlagSummary(questions, stats)
+        : getFlagSummary(questions[currentSubject], stats[currentSubject])),
+    [currentSubject, includeAllSubjects, precomputedFlagSummary, questions, stats],
+  );
 
   const deferredSearch = useDeferredValue(historySearch);
   const deferredSort = useDeferredValue(historySort);
-  const isStaleFilter = deferredSearch !== historySearch || deferredSort !== historySort;
+  const deferredPracticeFlagFilter = useDeferredValue(practiceFlagFilter);
+  const deferredStats = useDeferredValue(stats);
+  const isStaleFilter =
+    precomputedStaleFilter ??
+    (deferredSearch !== historySearch ||
+      deferredSort !== historySort ||
+      deferredPracticeFlagFilter !== practiceFlagFilter);
 
   const baseEntries = useMemo<HistoryEntry[]>(
     () =>
-      activeQuestions.map((question, index) => ({
-        question,
-        index,
-      })),
-    [activeQuestions],
+      precomputedEntries
+        ? []
+        : buildBaseHistoryEntries(questions, currentSubject, includeAllSubjects),
+    [currentSubject, includeAllSubjects, precomputedEntries, questions],
+  );
+  const isPracticeFlagFiltered =
+    !isRevisionMode && isPracticeFlagFilterActive(deferredPracticeFlagFilter);
+  const sortNeedsStats =
+    isRevisionMode ||
+    isPracticeFlagFiltered ||
+    (deferredSort !== 'ascending' && deferredSort !== 'descending');
+  const statsForFilterAndSort = sortNeedsStats ? deferredStats : EMPTY_ALL_STATS;
+
+  const filteredHistoryQuestions = useMemo(
+    () => {
+      if (precomputedEntries) {
+        return precomputedEntries;
+      }
+      return filterAndSortHistoryEntries({
+        baseEntries,
+        stats: statsForFilterAndSort,
+        searchQuery: deferredSearch,
+        sort: deferredSort,
+        isRevisionMode,
+        revisionFilter,
+        practiceFlagFilter: deferredPracticeFlagFilter,
+      });
+    },
+    [
+      baseEntries,
+      deferredPracticeFlagFilter,
+      deferredSearch,
+      deferredSort,
+      isRevisionMode,
+      precomputedEntries,
+      revisionFilter,
+      statsForFilterAndSort,
+    ],
   );
 
-  const filteredHistoryQuestions = useMemo(() => {
-    const normalizedSearch = deferredSearch.trim().toLocaleLowerCase();
-    const matched = normalizedSearch
-      ? baseEntries.filter((entry) =>
-          getQuestionSearchText(entry.question).includes(normalizedSearch),
-        )
-      : baseEntries;
+  const scopeResetKey = `${isRevisionMode ? 'rev' : 'prac'}:${historyScopeKey}`;
+  const filterMotionToken = isRevisionMode
+    ? `${revisionFilter?.includeUnknown ? 1 : 0}:${revisionFilter?.flagColors.join(',') ?? ''}`
+    : deferredPracticeFlagFilter.anyFlagged
+      ? 'any'
+      : deferredPracticeFlagFilter.flagColors.join(',');
+  const listMotionRef = useMotionRef<HTMLDivElement>(
+    `${scopeResetKey}:${deferredSort}:${filterMotionToken}`,
+    'fade',
+    {
+      orderKey: historyScopeKey,
+      orderValue: SCOPE_ORDER[historyScopeKey],
+    },
+  );
 
-    if (deferredSort === 'ascending') {
-      return matched;
-    }
-    if (deferredSort === 'descending') {
-      return [...matched].reverse();
-    }
+  const searchAndList = (
+    <>
+      <HistorySearchAndSort
+        searchQuery={historySearch}
+        onSearchChange={onHistorySearchChange}
+        sortOption={historySort}
+        onSortChange={onHistorySortChange}
+        usedFlags={flagSummary}
+        isRevisionMode={isRevisionMode}
+        isAllSubjects={includeAllSubjects}
+        onToggleAllSubjects={onToggleAllSubjects}
+        randomNext={randomNext}
+        onToggleRandomNext={onToggleRandomNext}
+        randomRangeStart={randomRangeStart}
+        randomRangeEnd={randomRangeEnd}
+        randomRangeMax={randomRangeMax}
+        onRandomRangeStartChange={onRandomRangeStartChange}
+        onRandomRangeEndChange={onRandomRangeEndChange}
+        practiceFlagFilter={practiceFlagFilter}
+        onTogglePracticeAnyFlagged={onTogglePracticeAnyFlagged}
+        onTogglePracticeFlagColor={onTogglePracticeFlagColor}
+        adaptiveRevision={adaptiveRevision}
+        onToggleAdaptiveRevision={onToggleAdaptiveRevision}
+        revisionUnknownCount={revisionUnknownCount}
+        revisionIncludeUnknown={revisionFilter?.includeUnknown ?? true}
+        revisionFlagColors={revisionFilter?.flagColors ?? []}
+        onToggleRevisionUnknown={onToggleRevisionUnknown}
+        onToggleRevisionFlagColor={onToggleRevisionFlagColor}
+      />
 
-    return [...matched].sort((left, right) =>
-      compareByKnowledge(
-        getQuestionStats(stats, currentSubject, left.question.id),
-        getQuestionStats(stats, currentSubject, right.question.id),
-        left.index,
-        right.index,
-        deferredSort,
-      ),
-    );
-  }, [baseEntries, currentSubject, deferredSearch, deferredSort, stats]);
+      <div className="relative flex min-h-0 max-h-[70vh] flex-col lg:flex-1 lg:max-h-none">
+        <HistoryList
+          items={filteredHistoryQuestions}
+          searchQuery={deferredSearch}
+          stats={stats}
+          currentSubject={currentSubject}
+          currentQuestionId={currentQuestionId}
+          includeAllSubjects={includeAllSubjects}
+          expandedHistoryIds={expandedHistoryIds}
+          onToggleExpandHistory={onToggleExpandHistory}
+          onSelectQuestion={onSelectQuestion}
+          isStaleFilter={isStaleFilter}
+          isPracticeFlagFiltered={isPracticeFlagFiltered}
+          listMotionRef={listMotionRef}
+          scopeResetKey={scopeResetKey}
+        />
+      </div>
+    </>
+  );
 
-  const enterClass =
-    subjectTransition.tick > 0
-      ? subjectTransition.direction === 'next'
-        ? 'history-list-enter-next'
-        : 'history-list-enter-prev'
-      : '';
+  if (hideStatsHeader) {
+    return searchAndList;
+  }
 
   return (
-    <div className="history-card min-h-0 min-w-0 lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:overflow-hidden">
+    <div
+      className={`history-card ${className} min-h-0 min-w-0 lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:overflow-hidden`.trim()}
+    >
       <div className="stats-header flex shrink-0 flex-col">
         <div className="stats-top-row">
           <AccuracyProgressBar
@@ -449,12 +622,15 @@ export const QuestionHistory = memo(function QuestionHistory({
             almostCount={knowledgeSummary.almostCount}
             doesntKnowCount={knowledgeSummary.doesntKnowCount}
             answeredCount={knowledgeSummary.answeredCount}
+            revisedInGoCount={revisedInGoCount}
+            toReviseNowCount={toReviseNowCount}
+            variant={isRevisionMode ? 'revision' : 'practice'}
           />
 
           <button
             type="button"
             onClick={handleToggleStatsCollapsed}
-            title={isStatsCollapsed ? 'Show detailed statistics' : 'Hide detailed statistics'}
+            data-tooltip={isStatsCollapsed ? 'Show stats' : 'Hide stats'}
             aria-label={
               isStatsCollapsed ? 'Expand detailed statistics' : 'Collapse detailed statistics'
             }
@@ -462,6 +638,7 @@ export const QuestionHistory = memo(function QuestionHistory({
             aria-controls="stats-details-drawer"
             className="stats-collapse-btn flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md"
           >
+            <EdgeLight channel="copy" burstTiming="shutter" rimWidth={1.15} />
             <span
               className={`stats-collapse-chevron ${
                 isStatsCollapsed ? '' : 'stats-collapse-chevron-expanded'
@@ -486,38 +663,18 @@ export const QuestionHistory = memo(function QuestionHistory({
               unansweredCount={knowledgeSummary.unansweredCount}
               totalQuestions={knowledgeSummary.total}
               answeredCount={knowledgeSummary.answeredCount}
-              revisionCount={knowledgeSummary.revisionCount}
               totalAttempts={knowledgeSummary.totalAttempts}
               averageMasteryPercentage={knowledgeSummary.averageMasteryPercentage}
+              keepsForgettingCount={knowledgeSummary.keepsForgettingCount}
+              overallRevisedCount={knowledgeSummary.overallRevisedCount}
+              isRevisionMode={isRevisionMode}
+              flagSummary={flagSummary}
             />
           </div>
         </div>
       </div>
 
-      <HistorySearchAndSort
-        searchQuery={historySearch}
-        onSearchChange={onHistorySearchChange}
-        sortOption={historySort}
-        onSortChange={onHistorySortChange}
-      />
-
-      <div className="relative flex min-h-0 max-h-[70vh] flex-col lg:flex-1 lg:max-h-none">
-        <HistoryList
-          key={currentSubject}
-          items={filteredHistoryQuestions}
-          searchQuery={deferredSearch}
-          stats={stats}
-          currentSubject={currentSubject}
-          currentQuestionId={currentQuestionId}
-          expandedHistoryIds={expandedHistoryIds}
-          onToggleExpandHistory={onToggleExpandHistory}
-          onSelectQuestionByIndex={onSelectQuestionByIndex}
-          measuredHeights={measuredHeights}
-          onMeasureHeights={handleMeasureHeights}
-          isStaleFilter={isStaleFilter}
-          enterClass={enterClass}
-        />
-      </div>
+      {searchAndList}
     </div>
   );
 });

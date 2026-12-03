@@ -20,10 +20,16 @@ export function SourceImageSlot({
   variant,
   placeholderLabel,
 }: SourceImageSlotProps) {
+  const [trackedSrc, setTrackedSrc] = useState(src);
   const [status, setStatus] = useState<SourceImageStatus>(() =>
     getCachedSourceImageStatus(src),
   );
   const imgRef = useRef<HTMLImageElement | null>(null);
+
+  if (src !== trackedSrc) {
+    setTrackedSrc(src);
+    setStatus(getCachedSourceImageStatus(src));
+  }
 
   useEffect(() => {
     if (status !== 'loading') return;
@@ -59,6 +65,9 @@ export function SourceImageSlot({
     setStatus('error');
   };
 
+  const isLoaded = status === 'loaded';
+  const isError = status === 'error';
+
   return (
     <figure className="min-w-0">
       <a
@@ -67,23 +76,26 @@ export function SourceImageSlot({
         rel="noreferrer"
         className={`edit-source-frame ${
           variant === 'key' ? 'edit-source-frame-key' : 'edit-source-frame-question'
-        } ${status === 'loaded' ? 'edit-source-frame-loaded' : ''}`}
+        } ${isLoaded ? 'edit-source-frame-loaded' : ''}`.trim()}
       >
-        {status !== 'loaded' && (
-          <span
-            className={`edit-source-placeholder ${
-              status === 'error' ? 'edit-source-placeholder-error' : ''
-            }`}
-            role={status === 'error' ? 'status' : undefined}
-          >
-            <ImagePlaceholderIcon className="h-5 w-5 shrink-0 opacity-70" />
-            <span className="text-xs font-medium">
-              {status === 'error' ? 'Image unavailable' : placeholderLabel}
-            </span>
+        <span
+          className={`edit-source-placeholder ${
+            isError
+              ? 'edit-source-placeholder-error'
+              : isLoaded
+                ? 'edit-source-placeholder-hidden'
+                : ''
+          }`.trim()}
+          role={isError ? 'status' : undefined}
+          aria-hidden={isLoaded || undefined}
+        >
+          <ImagePlaceholderIcon className="h-5 w-5 shrink-0 opacity-70" />
+          <span className="text-xs font-medium">
+            {isError ? 'Image unavailable' : placeholderLabel}
           </span>
-        )}
+        </span>
 
-        {status !== 'error' && (
+        {!isError && (
           <img
             ref={imgRef}
             src={src}
@@ -91,9 +103,7 @@ export function SourceImageSlot({
             decoding="async"
             onLoad={handleLoad}
             onError={handleError}
-            className={`edit-source-image ${
-              status === 'loaded' ? 'edit-source-image-loaded' : ''
-            }`}
+            className={`edit-source-image ${isLoaded ? 'edit-source-image-loaded' : ''}`.trim()}
           />
         )}
       </a>

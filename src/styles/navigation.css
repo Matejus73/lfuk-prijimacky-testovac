@@ -14,14 +14,15 @@
 
   /* Bottom navigation button morph — tab-balanced shape, spacing & weights */
   .question-navigation {
-    --nav-gap: 0.5rem;
+    --nav-gap: var(--space-2);
     --slot-icon-w: calc(2.5rem - 2 * var(--outline-button));
     --slot-left-edit-w: calc(7.25rem - 2 * var(--outline-button));
     --slot-primary-w: calc(8.25rem - 2 * var(--outline-button));
     --slot-secondary-w: calc(4.5rem - 2 * var(--outline-button));
     --slot-right-edit-w: calc(7.25rem - 2 * var(--outline-button));
     position: relative;
-    z-index: 10;
+    contain: layout style;
+    z-index: var(--z-elevated);
     border-top: var(--line-decorative) solid var(--border);
     background-color: transparent;
     padding-bottom: 0;
@@ -39,9 +40,9 @@
     border-style: solid;
     border-radius: var(--radius-lg);
     white-space: nowrap;
-    font-size: 0.875rem;
+    font-size: var(--text-base);
     font-weight: 500;
-    letter-spacing: -0.01em;
+    letter-spacing: var(--tracking-ui);
     line-height: 1.25;
     transition: width var(--duration-morph) var(--ease-fluid),
                 background-color var(--duration-slide) var(--ease-fluid),
@@ -53,7 +54,7 @@
 
   .nav-morph-btn:focus-visible {
     outline: var(--outline-primary) solid var(--highlight);
-    outline-offset: 1px;
+    outline-offset: var(--focus-offset-tight);
   }
 
   .nav-morph-btn:disabled {
@@ -81,7 +82,7 @@
 
   .nav-morph-btn-primary-surface:not(:disabled):hover {
     border-color: var(--highlight);
-    background-color: color-mix(in srgb, var(--highlight) 42%, var(--background));
+    background-color: color-mix(in srgb, var(--highlight) 32%, var(--surface));
     color: var(--text);
   }
 
@@ -119,7 +120,7 @@
 
   .nav-morph-btn-save:focus-visible {
     outline: var(--outline-primary) solid var(--edit);
-    outline-offset: 1px;
+    outline-offset: var(--focus-offset-tight);
   }
 
   .nav-morph-stage {
@@ -180,14 +181,14 @@
 
   @media (min-width: 640px) {
     .question-navigation {
-      --nav-gap: 0.625rem;
+      --nav-gap: var(--space-2-5);
       --slot-left-edit-w: calc(9rem - 2 * var(--outline-button));
       --slot-secondary-w: calc(6.25rem - 2 * var(--outline-button));
       --slot-right-edit-w: calc(8.75rem - 2 * var(--outline-button));
     }
 
     .nav-morph-btn {
-      font-size: 0.9375rem;
+      font-size: var(--text-lg);
     }
 
     .nav-morph-btn-left-edit {

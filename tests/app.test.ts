@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import {
-  FOUR_ANSWERS_STORAGE_KEY,
+  PRACTICE_POSITION_STORAGE_KEY,
   QUESTIONS_STORAGE_KEY,
+  FLAG_PALETTE_STORAGE_KEY,
+  SELECTED_SCHOOL_STORAGE_KEY,
   STATS_COLLAPSED_STORAGE_KEY,
   STATS_STORAGE_KEY,
 } from '../src/constants/storage.ts';
+import { DEFAULT_SCHOOL_ID, SCHOOLS, getSchoolById } from '../src/data/schools.ts';
 import bioData from '../src/data/OtazkyBio.json' with { type: 'json' };
 import chemData from '../src/data/OtazkyChem.json' with { type: 'json' };
 import type { AllStats, Question, QuestionStats, Subject } from '../src/types.ts';
@@ -21,24 +24,35 @@ import {
   shuffle,
 } from '../src/utils/questionUtils.ts';
 import {
+  EMPTY_PRACTICE_FLAG_FILTER,
   compareByKnowledge,
+  getFlagSummary,
   getKnowledgeState,
   getKnowledgeSummary,
   getMasteryPercentage,
   getRealKnowledgeState,
+  getRevisionQuestions,
+  matchesPracticeFlagFilter,
+  matchesRevisionFilter,
   needsRevision,
   normalizeQuestionStats,
   recordQuestionAttempt,
+  resolvePracticeFlagFilterForSubject,
+  setQuestionFlag,
   setQuestionForcedState,
 } from '../src/utils/scoringUtils.ts';
 import {
   emptyStats,
-  loadStoredFourAnswers,
+  loadStoredFlagPalette,
+  loadStoredPracticePosition,
   loadStoredQuestions,
+  loadStoredSelectedSchoolId,
   loadStoredStatsCollapsed,
   loadStoredStats,
-  saveStoredFourAnswers,
+  saveStoredFlagPalette,
+  saveStoredPracticePosition,
   saveStoredQuestions,
+  saveStoredSelectedSchoolId,
   saveStoredStatsCollapsed,
   saveStoredStats,
 } from '../src/utils/storageUtils.ts';
@@ -563,6 +577,140 @@ describe('scoringUtils', () => {
     );
   });
 
+  it('sets, preserves, clears, and sorts question flags', () => {
+    const grayFlagged = setQuestionFlag(undefined, 'gray');
+    assert.ok(grayFlagged);
+    assert.equal(grayFlagged.flag, 'gray');
+    assert.equal(getKnowledgeState(grayFlagged), 'unanswered');
+
+    const attempted = recordQuestionAttempt(grayFlagged, {
+      isCorrect: true,
+      selectedLabels: ['b'],
+      weight: 1,
+    });
+    assert.equal(attempted.flag, 'gray');
+
+    const forced = setQuestionForcedState(attempted, 'knows');
+    assert.equal(forced?.flag, 'gray');
+
+    const redFlagged = setQuestionFlag(forced, 'red');
+    assert.equal(redFlagged?.flag, 'red');
+    assert.equal(redFlagged?.forcedState, 'knows');
+
+    const clearedUnanswered = setQuestionFlag(grayFlagged, undefined);
+    assert.equal(clearedUnanswered, undefined);
+
+    const clearedAttempted = setQuestionFlag(redFlagged, undefined);
+    assert.ok(clearedAttempted);
+    assert.equal(clearedAttempted.flag, undefined);
+    assert.equal(clearedAttempted.forcedState, 'knows');
+    assert.equal(clearedAttempted.attempts, 1);
+
+    const deck: Question[] = [
+      { ...sampleQuestion, id: 'Q1' },
+      { ...sampleQuestion, id: 'Q2' },
+      { ...sampleQuestion, id: 'Q3' },
+      { ...sampleQuestion, id: 'Q4' },
+      { ...sampleQuestion, id: 'Q5' },
+    ];
+    assert.deepEqual(
+      getFlagSummary(deck, {
+        Q1: setQuestionFlag(undefined, 'cyan')!,
+        Q2: setQuestionFlag(undefined, 'gray')!,
+        Q3: setQuestionFlag(undefined, 'red')!,
+        Q4: setQuestionFlag(undefined, 'cyan')!,
+      }),
+      [
+        { color: 'red', label: 'Red', count: 1 },
+        { color: 'cyan', label: 'Cyan', count: 2 },
+      ],
+    );
+  });
+
+  it('filters revision questions by not-known state and selected flag colours', () => {
+    const deck: Question[] = [
+      { ...sampleQuestion, id: 'Q_UNKNOWN' },
+      { ...sampleQuestion, id: 'Q_ALMOST' },
+      { ...sampleQuestion, id: 'Q_RED_KNOWN' },
+      { ...sampleQuestion, id: 'Q_CYAN_UNSEEN' },
+      { ...sampleQuestion, id: 'Q_GRAY_ONLY' },
+      { ...sampleQuestion, id: 'Q_UNTOUCHED' },
+    ];
+    const qUnknown = recordQuestionAttempt(undefined, { isCorrect: false, selectedLabels: ['a'] });
+    const qAlmost = recordQuestionAttempt(undefined, { isCorrect: true, selectedLabels: ['b'] });
+    const qKnown = recordQuestionAttempt(
+      recordQuestionAttempt(undefined, { isCorrect: true, selectedLabels: ['b'] }),
+      { isCorrect: true, selectedLabels: ['b'] },
+    );
+    const statsByQ = {
+      Q_UNKNOWN: qUnknown,
+      Q_ALMOST: qAlmost,
+      Q_RED_KNOWN: setQuestionFlag(qKnown, 'red')!,
+      Q_CYAN_UNSEEN: setQuestionFlag(undefined, 'cyan')!,
+      Q_GRAY_ONLY: setQuestionFlag(undefined, 'gray')!,
+    };
+
+    assert.equal(matchesRevisionFilter(statsByQ.Q_GRAY_ONLY, { includeUnknown: true, flagColors: ['red'] }), false);
+    assert.deepEqual(
+      getRevisionQuestions(deck, statsByQ, { includeUnknown: true, flagColors: [] }).map((q) => q.id),
+      ['Q_UNKNOWN', 'Q_ALMOST'],
+    );
+    assert.deepEqual(
+      getRevisionQuestions(deck, statsByQ, { includeUnknown: false, flagColors: ['red'] }).map((q) => q.id),
+      ['Q_RED_KNOWN'],
+    );
+    assert.deepEqual(
+      getRevisionQuestions(deck, statsByQ, { includeUnknown: true, flagColors: ['cyan'] }).map((q) => q.id),
+      ['Q_UNKNOWN', 'Q_ALMOST', 'Q_CYAN_UNSEEN'],
+    );
+    assert.deepEqual(
+      getRevisionQuestions(deck, statsByQ, { includeUnknown: false, flagColors: ['red', 'cyan'] }).map((q) => q.id),
+      ['Q_RED_KNOWN', 'Q_CYAN_UNSEEN'],
+    );
+  });
+
+  it('matches and resolves practice flag filters safely across subject flags', () => {
+    const withCyanAndRed = {
+      Q1: setQuestionFlag(undefined, 'cyan')!,
+      Q2: setQuestionFlag(undefined, 'red')!,
+      Q3: setQuestionFlag(undefined, 'gray')!,
+    };
+    assert.equal(matchesPracticeFlagFilter(undefined, EMPTY_PRACTICE_FLAG_FILTER), true);
+    assert.equal(
+      matchesPracticeFlagFilter(withCyanAndRed.Q3, { anyFlagged: true, flagColors: [] }),
+      false,
+    );
+    assert.equal(
+      matchesPracticeFlagFilter(withCyanAndRed.Q1, { anyFlagged: true, flagColors: [] }),
+      true,
+    );
+    assert.equal(
+      matchesPracticeFlagFilter(withCyanAndRed.Q1, { anyFlagged: false, flagColors: ['red'] }),
+      false,
+    );
+    assert.equal(
+      matchesPracticeFlagFilter(withCyanAndRed.Q2, { anyFlagged: false, flagColors: ['red', 'cyan'] }),
+      true,
+    );
+
+    assert.deepEqual(
+      resolvePracticeFlagFilterForSubject({ anyFlagged: false, flagColors: ['cyan', 'green'] }, withCyanAndRed),
+      { anyFlagged: false, flagColors: ['cyan'] },
+    );
+    assert.deepEqual(
+      resolvePracticeFlagFilterForSubject({ anyFlagged: false, flagColors: ['green'] }, withCyanAndRed),
+      EMPTY_PRACTICE_FLAG_FILTER,
+    );
+
+    const onlyGray = {
+      Q1: setQuestionFlag(undefined, 'gray')!,
+    };
+    assert.deepEqual(
+      resolvePracticeFlagFilterForSubject({ anyFlagged: true, flagColors: [] }, onlyGray),
+      EMPTY_PRACTICE_FLAG_FILTER,
+    );
+  });
+
 });
 
 describe('storageUtils', () => {
@@ -591,6 +739,7 @@ describe('storageUtils', () => {
           lastAnswer: ['b'],
           lastResult: 'correct',
           forcedState: 'doesnt-know',
+          flag: 'cyan',
         },
         BIO_2: {
           correct: 0,
@@ -600,6 +749,7 @@ describe('storageUtils', () => {
           mastery: 0,
           lastAnswer: [],
           forcedState: 'knows',
+          flag: 'gray',
         },
       },
       Chemistry: {},
@@ -626,6 +776,7 @@ describe('storageUtils', () => {
             lastAnswer: ['a'],
             lastResult: 'incorrect',
             forcedState: 'invalid',
+            flag: 'invalid-color',
           },
         },
       }),
@@ -633,6 +784,7 @@ describe('storageUtils', () => {
     const migrated = loadStoredStats();
     assert.equal(getKnowledgeState(migrated.Biology.BIO_LEGACY), 'almost');
     assert.equal(migrated.Biology.BIO_BAD_FORCE.forcedState, undefined);
+    assert.equal(migrated.Biology.BIO_BAD_FORCE.flag, undefined);
     assert.equal(getKnowledgeState(migrated.Biology.BIO_BAD_FORCE), 'doesnt-know');
 
     memoryStorage.setItem(STATS_STORAGE_KEY, '{corrupt-json');
@@ -661,13 +813,19 @@ describe('storageUtils', () => {
     assert.deepEqual(loadStoredQuestions(sampleDatasets), sampleDatasets);
   });
 
-  it('loads and saves fourAnswersOnly preference', () => {
-    assert.equal(loadStoredFourAnswers(), false);
-    saveStoredFourAnswers(true);
-    assert.equal(memoryStorage.getItem(FOUR_ANSWERS_STORAGE_KEY), 'true');
-    assert.equal(loadStoredFourAnswers(), true);
-    saveStoredFourAnswers(false);
-    assert.equal(loadStoredFourAnswers(), false);
+  it('loads and saves extra flag palette colours with validation and deduplication', () => {
+    assert.deepEqual(loadStoredFlagPalette(), []);
+    saveStoredFlagPalette(['orange', 'teal', 'indigo']);
+    assert.deepEqual(loadStoredFlagPalette(), ['orange', 'teal', 'indigo']);
+
+    memoryStorage.setItem(
+      FLAG_PALETTE_STORAGE_KEY,
+      JSON.stringify(['blue', 'red', 'invalid', 'blue', 'pink']),
+    );
+    assert.deepEqual(loadStoredFlagPalette(), ['blue', 'pink']);
+
+    memoryStorage.setItem(FLAG_PALETTE_STORAGE_KEY, '{bad-json');
+    assert.deepEqual(loadStoredFlagPalette(), []);
   });
 
   it('loads and saves statsCollapsed preference', () => {
@@ -677,5 +835,54 @@ describe('storageUtils', () => {
     assert.equal(loadStoredStatsCollapsed(), true);
     saveStoredStatsCollapsed(false);
     assert.equal(loadStoredStatsCollapsed(), false);
+  });
+
+  it('loads and saves practice position with safe fallback', () => {
+    const datasets: Record<Subject, Question[]> = {
+      Biology: [sampleQuestion, { ...sampleQuestion, id: 'BIO_2' }],
+      Chemistry: [...sampleDatasets.Chemistry, { ...sampleDatasets.Chemistry[0], id: 'CHEM_2' }],
+    };
+
+    assert.deepEqual(loadStoredPracticePosition(datasets), { subject: 'Biology', index: 0 });
+
+    saveStoredPracticePosition('Chemistry', 'CHEM_2');
+    assert.ok(memoryStorage.getItem(PRACTICE_POSITION_STORAGE_KEY));
+    assert.deepEqual(loadStoredPracticePosition(datasets), { subject: 'Chemistry', index: 1 });
+
+    memoryStorage.setItem(
+      PRACTICE_POSITION_STORAGE_KEY,
+      JSON.stringify({ subject: 'Chemistry', questionId: 'MISSING' }),
+    );
+    assert.deepEqual(loadStoredPracticePosition(datasets), { subject: 'Chemistry', index: 0 });
+
+    memoryStorage.setItem(
+      PRACTICE_POSITION_STORAGE_KEY,
+      JSON.stringify({ subject: 'InvalidSubject', questionId: 'BIO_2' }),
+    );
+    assert.deepEqual(loadStoredPracticePosition(datasets), { subject: 'Biology', index: 1 });
+
+    memoryStorage.setItem(PRACTICE_POSITION_STORAGE_KEY, '{bad-json');
+    assert.deepEqual(loadStoredPracticePosition(datasets), { subject: 'Biology', index: 0 });
+  });
+
+  it('resolves and persists selected school with fallback for coming-soon or unknown IDs', () => {
+    assert.ok(SCHOOLS.some((school) => school.id === 'lfuk' && school.status === 'available'));
+    assert.ok(SCHOOLS.some((school) => school.status === 'coming-soon'));
+
+    assert.equal(getSchoolById('lfuk').id, 'lfuk');
+    assert.equal(getSchoolById('jlfuk').id, DEFAULT_SCHOOL_ID);
+    assert.equal(getSchoolById('unknown-school').id, DEFAULT_SCHOOL_ID);
+    assert.equal(getSchoolById(null).id, DEFAULT_SCHOOL_ID);
+
+    assert.equal(loadStoredSelectedSchoolId(), DEFAULT_SCHOOL_ID);
+    saveStoredSelectedSchoolId('lfuk');
+    assert.equal(memoryStorage.getItem(SELECTED_SCHOOL_STORAGE_KEY), 'lfuk');
+    assert.equal(loadStoredSelectedSchoolId(), 'lfuk');
+
+    saveStoredSelectedSchoolId('jlfuk');
+    assert.equal(memoryStorage.getItem(SELECTED_SCHOOL_STORAGE_KEY), DEFAULT_SCHOOL_ID);
+
+    memoryStorage.setItem(SELECTED_SCHOOL_STORAGE_KEY, 'invalid-id');
+    assert.equal(loadStoredSelectedSchoolId(), DEFAULT_SCHOOL_ID);
   });
 });

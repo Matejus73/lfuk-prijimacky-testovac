@@ -27,6 +27,8 @@
   .rolling-number-outgoing {
     position: absolute;
     top: 0.06em;
+    opacity: 0;
+    visibility: hidden;
     pointer-events: none;
   }
 
@@ -43,27 +45,20 @@
     text-align: center;
   }
 
-  .rolling-number-enter-up,
-  .rolling-number-exit-up,
-  .rolling-number-enter-down,
-  .rolling-number-exit-down {
-    will-change: transform, opacity;
-  }
-
   .rolling-number-enter-up {
-    animation: rolling-enter-up var(--duration-roll) var(--ease-fluid) both;
+    animation: rolling-enter-up var(--duration-roll) var(--ease-fluid) backwards;
   }
 
   .rolling-number-exit-up {
-    animation: rolling-exit-up var(--duration-roll) var(--ease-fluid) both;
+    animation: rolling-exit-up var(--duration-roll) var(--ease-fluid) backwards;
   }
 
   .rolling-number-enter-down {
-    animation: rolling-enter-down var(--duration-roll) var(--ease-fluid) both;
+    animation: rolling-enter-down var(--duration-roll) var(--ease-fluid) backwards;
   }
 
   .rolling-number-exit-down {
-    animation: rolling-exit-down var(--duration-roll) var(--ease-fluid) both;
+    animation: rolling-exit-down var(--duration-roll) var(--ease-fluid) backwards;
   }
 
   @keyframes rolling-enter-up {
@@ -81,11 +76,13 @@
   @keyframes rolling-exit-up {
     from {
       opacity: 1;
+      visibility: visible;
       transform: translate3d(0, 0, 0);
     }
 
     to {
       opacity: 0;
+      visibility: hidden;
       transform: translate3d(0, -105%, 0);
     }
   }
@@ -105,11 +102,13 @@
   @keyframes rolling-exit-down {
     from {
       opacity: 1;
+      visibility: visible;
       transform: translate3d(0, 0, 0);
     }
 
     to {
       opacity: 0;
+      visibility: hidden;
       transform: translate3d(0, 105%, 0);
     }
   }

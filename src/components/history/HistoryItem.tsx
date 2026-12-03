@@ -1,5 +1,5 @@
-import { memo, useEffect, useState } from 'react';
-import type { KnowledgeState, Question, QuestionStats } from '../../types.ts';
+import { memo, useState } from 'react';
+import type { KnowledgeState, Question, QuestionFlag, QuestionStats, Subject } from '../../types.ts';
 import { roundStat } from '../../utils/questionUtils.ts';
 import {
   getKnowledgeLabel,
@@ -7,22 +7,29 @@ import {
   getMasteryPercentage,
   getRealKnowledgeState,
 } from '../../utils/scoringUtils.ts';
+import { useCurrentJumpRef, usePresence } from '../../utils/useAnimationHelpers.ts';
+import { EdgeLight } from '../common/EdgeLight.tsx';
 import {
   AlmostIcon,
+  BookmarkRibbonIcon,
   CheckIcon,
   ChevronDownIcon,
   CircleHelpIcon,
   CloseIcon,
 } from '../common/Icons.tsx';
+import { RollingNumber } from '../common/RollingNumber.tsx';
 
 interface HistoryItemProps {
+  itemKey: string;
+  subject: Subject;
+  showSubjectBadge?: boolean;
   question: Question;
   index: number;
   questionStats?: QuestionStats;
   isCurrent: boolean;
   isExpanded: boolean;
-  onSelect: (index: number) => void;
-  onToggleExpand: (id: string) => void;
+  onSelect: (subject: Subject, index: number) => void;
+  onToggleExpand: (key: string) => void;
 }
 
 const STATE_TEXT_CLASS: Record<KnowledgeState, string> = {
@@ -33,6 +40,9 @@ const STATE_TEXT_CLASS: Record<KnowledgeState, string> = {
 };
 
 export const HistoryItem = memo(function HistoryItem({
+  itemKey,
+  subject,
+  showSubjectBadge = false,
   question,
   index,
   questionStats,
@@ -41,44 +51,19 @@ export const HistoryItem = memo(function HistoryItem({
   onSelect,
   onToggleExpand,
 }: HistoryItemProps) {
-  const [prevIsCurrent, setPrevIsCurrent] = useState(isCurrent);
-  const [jumpTick, setJumpTick] = useState(0);
-  const [shouldRenderDetails, setShouldRenderDetails] = useState(isExpanded);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(isExpanded);
+  const jumpRef = useCurrentJumpRef<HTMLSpanElement>(isCurrent);
+  const { shouldRender: shouldRenderDetails, isVisible: isDrawerOpen } = usePresence(
+    isExpanded,
+    290,
+  );
 
-  if (isCurrent !== prevIsCurrent) {
-    setPrevIsCurrent(isCurrent);
-    if (isCurrent) {
-      setJumpTick((tick) => tick + 1);
-    }
+  const flag = questionStats?.flag;
+  const [lastFlag, setLastFlag] = useState<QuestionFlag | undefined>(flag);
+  if (flag && flag !== lastFlag) {
+    setLastFlag(flag);
   }
-
-  if (isExpanded && !shouldRenderDetails) {
-    setShouldRenderDetails(true);
-  }
-  if (!isExpanded && isDrawerOpen) {
-    setIsDrawerOpen(false);
-  }
-
-  useEffect(() => {
-    if (isExpanded) {
-      const frameId = window.requestAnimationFrame(() => {
-        setIsDrawerOpen(true);
-      });
-      return () => {
-        window.cancelAnimationFrame(frameId);
-      };
-    }
-
-    if (shouldRenderDetails) {
-      const timerId = window.setTimeout(() => {
-        setShouldRenderDetails(false);
-      }, 210);
-      return () => {
-        window.clearTimeout(timerId);
-      };
-    }
-  }, [isExpanded, shouldRenderDetails]);
+  const renderedFlag = flag ?? lastFlag;
+  const isDrawerSettling = shouldRenderDetails && !isDrawerOpen;
 
   const knowledgeState = getKnowledgeState(questionStats);
   const realState = getRealKnowledgeState(questionStats);
@@ -90,27 +75,15 @@ export const HistoryItem = memo(function HistoryItem({
   const correctCount = roundStat(questionStats?.correct ?? 0);
   const incorrectCount = roundStat(questionStats?.incorrect ?? 0);
 
-  const lastAnswerText = questionStats?.lastAnswer?.length
-    ? questionStats.lastAnswer.join(', ')
-    : 'No answer';
-
+  const flagLabel = flag ? `${flag.charAt(0).toUpperCase()}${flag.slice(1)}` : '';
   const stateTextClass = STATE_TEXT_CLASS[knowledgeState];
   const stateDisplayLabel = isForced ? `${knowledgeLabel} (forced)` : knowledgeLabel;
-  const realSummary = hasAttempts
-    ? `${getKnowledgeLabel(realState)} · ${masteryPercentage}% (${correctCount} correct, ${incorrectCount} incorrect)`
-    : 'Never answered';
   const badgeTitle = isForced
-    ? `${stateDisplayLabel} · Real: ${realSummary}`
+    ? `${stateDisplayLabel} · Real: ${hasAttempts ? `${getKnowledgeLabel(realState)} ${masteryPercentage}%` : 'unanswered'}`
     : hasAttempts
-      ? `${knowledgeLabel} (${masteryPercentage}%) · ${correctCount} correct, ${incorrectCount} incorrect`
-      : knowledgeLabel;
-
-  const jumpClass =
-    isCurrent && jumpTick > 0
-      ? jumpTick % 2 === 1
-        ? 'history-number-jump-a'
-        : 'history-number-jump-b'
-      : '';
+      ? `${knowledgeLabel} · ${correctCount}✓ / ${incorrectCount}✕`
+      : 'Never answered';
+  const flagTooltip = flag ? `${flagLabel} flag` : undefined;
 
   const renderStateIcon = () => {
     switch (knowledgeState) {
@@ -127,43 +100,79 @@ export const HistoryItem = memo(function HistoryItem({
 
   return (
     <div
+      data-drawer-settling={isDrawerSettling ? '1' : undefined}
       className={`history-item shadow-2xs ${
         isCurrent ? 'history-item-current' : ''
       } ${isExpanded ? 'history-item-expanded' : ''}`}
     >
+      <EdgeLight
+        channel="copy"
+        burstTiming="shutter"
+        className="edge-light-history-item"
+      />
       <div className="history-item-header">
         <button
           type="button"
-          onClick={() => onSelect(index)}
-          className="flex min-w-0 flex-1 cursor-pointer items-center self-stretch py-2 pl-3.5 pr-1 text-left"
+          onClick={() => onSelect(subject, index)}
+          className="flex min-w-0 flex-1 cursor-pointer items-stretch self-stretch pl-3.5 pr-1 text-left"
         >
-          <div className="flex w-full items-center justify-between gap-2.5">
-            <span className="flex min-w-0 items-baseline gap-2">
-              <span className="history-item-number shrink-0">
-                <span className={`inline-block ${jumpClass}`}>{index + 1}</span>.
+          <div className="flex w-full items-stretch justify-between gap-2.5">
+            <span className="flex min-w-0 items-baseline">
+              <span
+                className={`history-item-number shrink-0 py-2 ${
+                  showSubjectBadge ? 'history-item-number-stacked' : ''
+                }`.trim()}
+              >
+                <span className="inline-flex items-baseline">
+                  <span ref={jumpRef} className="inline-block">
+                    {index + 1}
+                  </span>
+                  .
+                </span>
+                {showSubjectBadge && (
+                  <span className="history-subject-sublabel">
+                    {subject === 'Biology' ? 'Bio' : 'Chem'}
+                  </span>
+                )}
               </span>
               <span
-                className={`history-item-question min-w-0 line-clamp-2 ${
-                  isCurrent ? 'history-item-question-current' : ''
-                }`}
+                className={`history-flag-slot ${renderedFlag ? `history-flag-${renderedFlag}` : ''}`.trim()}
+                data-tooltip={flagTooltip}
+                aria-hidden="true"
               >
-                {question.question}
+                <span
+                  className={`history-flag-ribbon ${flag ? 'history-flag-ribbon-visible' : ''}`.trim()}
+                >
+                  <BookmarkRibbonIcon
+                    hollow={renderedFlag === 'gray'}
+                    className="h-[13px] w-[9px]"
+                  />
+                </span>
+              </span>
+              <span className="min-w-0 py-2">
+                <span
+                  className={`history-item-question min-w-0 line-clamp-2 ${
+                    isCurrent ? 'history-item-question-current' : ''
+                  }`}
+                >
+                  {question.question}
+                </span>
               </span>
             </span>
 
             {hasAttempts ? (
               <span
-                className={`history-item-mastery flex shrink-0 items-center gap-1 text-xs font-semibold ${stateTextClass}`}
-                title={badgeTitle}
+                className={`history-item-mastery flex shrink-0 self-center items-center gap-1 py-2 text-xs font-semibold ${stateTextClass}`}
+                data-tooltip={badgeTitle}
                 aria-label={`${stateDisplayLabel} ${masteryPercentage}%`}
               >
                 {renderStateIcon()}
-                <span>{masteryPercentage}%</span>
+                <RollingNumber value={masteryPercentage} suffix="%" align="right" />
               </span>
             ) : (
               <span
-                className={`flex shrink-0 items-center ${stateTextClass}`}
-                title={badgeTitle}
+                className={`flex shrink-0 self-center items-center py-2 ${stateTextClass}`}
+                data-tooltip={badgeTitle}
                 aria-label={stateDisplayLabel}
               >
                 {renderStateIcon()}
@@ -174,8 +183,8 @@ export const HistoryItem = memo(function HistoryItem({
 
         <button
           type="button"
-          onClick={() => onToggleExpand(question.id)}
-          title={isExpanded ? `Collapse question ${index + 1}` : `Expand question ${index + 1}`}
+          onClick={() => onToggleExpand(itemKey)}
+          data-tooltip={isExpanded ? 'Hide options' : 'Show options'}
           aria-label={`${isExpanded ? 'Collapse' : 'Expand'} question ${index + 1} answer`}
           aria-expanded={isExpanded}
           className="history-expand-btn mr-2 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md"
@@ -200,29 +209,18 @@ export const HistoryItem = memo(function HistoryItem({
         >
           <div className="history-details-drawer-inner">
             <div className="history-details px-3.5 pb-3.5 pt-3">
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
-                <span className={`inline-flex items-center gap-1.5 font-semibold ${stateTextClass}`}>
-                  {renderStateIcon()}
-                  <span>
-                    {stateDisplayLabel}
-                    {hasAttempts ? ` · ${masteryPercentage}%` : ''}
-                  </span>
-                </span>
-
-                {hasAttempts ? (
-                  <span className="tabular-nums text-gray-500">
-                    {attempts} {attempts === 1 ? 'attempt' : 'attempts'} ({correctCount}✓ /{' '}
-                    {incorrectCount}✕)
-                  </span>
-                ) : isForced ? (
-                  <span className="text-gray-500">Real: never answered</span>
-                ) : null}
-              </div>
-
-              <p className="mb-2.5 text-sm text-gray-600">
-                Last answer:{' '}
-                <span className="font-semibold text-gray-800">{lastAnswerText}</span>
-              </p>
+              {(hasAttempts || isForced) && (
+                <div className="mb-2.5 flex items-center text-xs text-gray-500">
+                  {hasAttempts ? (
+                    <span className="tabular-nums">
+                      {attempts} {attempts === 1 ? 'attempt' : 'attempts'} ({correctCount}✓ /{' '}
+                      {incorrectCount}✕)
+                    </span>
+                  ) : (
+                    <span>Real: never answered</span>
+                  )}
+                </div>
+              )}
               <div className="space-y-2">
                 {question.options.map((option) => {
                   const wasSelected = questionStats?.lastAnswer?.includes(option.label) ?? false;
@@ -243,7 +241,7 @@ export const HistoryItem = memo(function HistoryItem({
                     >
                       <input
                         type="checkbox"
-                        name={`history-${question.id}-option-${option.label}`}
+                        name={`history-${itemKey}-option-${option.label}`}
                         checked={wasSelected}
                         disabled
                         readOnly

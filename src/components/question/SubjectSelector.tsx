@@ -1,22 +1,16 @@
 import { memo, useState } from 'react';
-import type { Subject } from '../../types.ts';
-import { CopyIcon, EditIcon } from '../common/Icons.tsx';
+import type { QuestionFlag, Subject } from '../../types.ts';
+import { EdgeLight } from '../common/EdgeLight.tsx';
+import { BookmarkRibbonIcon } from '../common/Icons.tsx';
 import { RollingNumber } from '../common/RollingNumber.tsx';
 
 interface SubjectSelectorProps {
   currentSubject: Subject;
   onSelectSubject: (subject: Subject) => void;
-  questionNumber: number;
-  isEditing: boolean;
-  isRevision: boolean;
-  isCopied: boolean;
+  questionNumber: number | null;
+  isAllSubjects?: boolean;
+  questionFlag?: QuestionFlag;
   copyPulseKey: number;
-  randomNext: boolean;
-  randomRangeStart: number;
-  randomRangeEnd: number;
-  randomRangeMax: number;
-  onRandomRangeStartChange: (value: number) => void;
-  onRandomRangeEndChange: (value: number) => void;
 }
 
 const SUBJECTS: Subject[] = ['Biology', 'Chemistry'];
@@ -98,262 +92,135 @@ export const SubjectSelector = memo(function SubjectSelector({
   currentSubject,
   onSelectSubject,
   questionNumber,
-  isEditing,
-  isRevision,
-  isCopied,
+  isAllSubjects = false,
+  questionFlag,
   copyPulseKey,
-  randomNext,
-  randomRangeStart,
-  randomRangeEnd,
-  randomRangeMax,
-  onRandomRangeStartChange,
-  onRandomRangeEndChange,
 }: SubjectSelectorProps) {
-  const [lastNumbers, setLastNumbers] = useState<Record<Subject, number>>(() => ({
-    Biology: currentSubject === 'Biology' ? questionNumber : 1,
-    Chemistry: currentSubject === 'Chemistry' ? questionNumber : 1,
-  }));
-  const [focusedBound, setFocusedBound] = useState<'start' | 'end' | null>(null);
-  const [draftValue, setDraftValue] = useState('');
+  const [lastNumbers, setLastNumbers] = useState<Record<Subject, number>>({
+    Biology: currentSubject === 'Biology' && questionNumber !== null ? questionNumber : 1,
+    Chemistry: currentSubject === 'Chemistry' && questionNumber !== null ? questionNumber : 1,
+  });
+  const [lastFlags, setLastFlags] = useState<Record<Subject, QuestionFlag | undefined>>({
+    Biology: currentSubject === 'Biology' ? questionFlag : undefined,
+    Chemistry: currentSubject === 'Chemistry' ? questionFlag : undefined,
+  });
 
-  if (lastNumbers[currentSubject] !== questionNumber) {
+  if (questionNumber !== null && lastNumbers[currentSubject] !== questionNumber) {
     setLastNumbers((prev) => ({
       ...prev,
       [currentSubject]: questionNumber,
     }));
   }
 
-  const commitStartDraft = (raw: string) => {
-    const parsed = Number.parseInt(raw, 10);
-    if (Number.isFinite(parsed)) {
-      onRandomRangeStartChange(parsed);
-    }
-    setFocusedBound(null);
-  };
-
-  const commitEndDraft = (raw: string) => {
-    const parsed = Number.parseInt(raw, 10);
-    if (Number.isFinite(parsed)) {
-      onRandomRangeEndChange(parsed);
-    }
-    setFocusedBound(null);
-  };
-
-  const showRange = randomNext && !isEditing && !isRevision;
+  if (questionFlag && lastFlags[currentSubject] !== questionFlag) {
+    setLastFlags((prev) => ({
+      ...prev,
+      [currentSubject]: questionFlag,
+    }));
+  }
 
   return (
-    <div className={`subject-selector ${showRange ? 'subject-selector-random' : ''}`}>
-      {SUBJECTS.map((subject) => {
+    <div className={`subject-selector ${isAllSubjects ? 'subject-selector-all' : ''}`.trim()}>
+      {SUBJECTS.map((subject, subjectIndex) => {
         const isSelected = currentSubject === subject;
-        const tabNumber = isSelected ? questionNumber : lastNumbers[subject];
-        const isRangeVisible = isSelected && showRange;
-        const isTabEditIconVisible = isSelected && isEditing;
-        const isTabCopyIconVisible = isSelected && isCopied;
+        const isTabVisuallySelected = isSelected || isAllSubjects;
+        const isTabNumberVisible = isSelected && questionNumber !== null;
+        const tabNumber =
+          isSelected && questionNumber !== null ? questionNumber : lastNumbers[subject];
+        const isTabFlagged = isSelected && Boolean(questionFlag);
+        const renderedFlag = (isSelected ? questionFlag : undefined) ?? lastFlags[subject];
         const tabShutterClass =
-          isSelected && copyPulseKey > 0
+          isTabVisuallySelected && copyPulseKey > 0
             ? copyPulseKey % 2 === 1
               ? 'copy-tab-shutter-a'
               : 'copy-tab-shutter-b'
             : '';
+        const tabTooltip = isAllSubjects ? `Focus on ${subject} only` : undefined;
 
         return (
           <div
             key={subject}
             className={`subject-tab ${
-              isSelected ? 'subject-tab-active' : 'subject-tab-inactive'
+              isTabVisuallySelected ? 'subject-tab-active' : 'subject-tab-inactive'
+            } ${isSelected ? 'subject-tab-current' : ''} ${
+              isTabFlagged ? 'subject-tab-flagged' : ''
             } ${tabShutterClass}`.trim()}
           >
             <TabFillet
               side="left"
               subject={subject}
               copyPulseKey={copyPulseKey}
-              isSelected={isSelected}
+              isSelected={isTabVisuallySelected}
             />
             <TabFillet
               side="right"
               subject={subject}
               copyPulseKey={copyPulseKey}
-              isSelected={isSelected}
+              isSelected={isTabVisuallySelected}
             />
             <span className="subject-tab-clip">
               <span className="subject-tab-surface">
                 <span className="subject-tab-surface-hover" aria-hidden="true" />
                 <span className="subject-tab-surface-active" aria-hidden="true" />
-                {isSelected && copyPulseKey > 0 && (
+                {isTabVisuallySelected && copyPulseKey > 0 && (
                   <span
                     key={`tab-flash-${copyPulseKey}`}
                     className="subject-tab-flash"
                     aria-hidden="true"
                   />
                 )}
+                {!isTabVisuallySelected && (
+                  <EdgeLight
+                    channel="copy"
+                    channelSource="active-tab"
+                    burstTiming="shutter"
+                    className="edge-light-rim-no-bottom"
+                  />
+                )}
                 <button
                   type="button"
-                  aria-pressed={isSelected}
+                  aria-pressed={isTabVisuallySelected}
                   onClick={() => onSelectSubject(subject)}
+                  data-tooltip={tabTooltip}
                   className="subject-tab-button"
                 >
                   <span className="sr-only">
                     {subject}
-                    {isSelected && isEditing ? ' (editing)' : ''}
-                    {isSelected && isCopied ? ' (copied)' : ''}
+                    {isTabFlagged && questionFlag ? ` (flagged ${questionFlag})` : ''}
                   </span>
                 </button>
-
-                <span
-                  className={`subject-tab-edit-icon ${
-                    isTabEditIconVisible ? 'subject-tab-edit-icon-visible' : ''
-                  }`}
-                  aria-hidden="true"
-                >
-                  <span className="subject-tab-edit-icon-inner">
-                    <EditIcon className="h-3.5 w-3.5 shrink-0" />
-                  </span>
-                </span>
-
-                <span
-                  className={`subject-tab-copy-icon ${
-                    isTabCopyIconVisible ? 'subject-tab-copy-icon-visible' : ''
-                  }`}
-                  aria-hidden="true"
-                >
-                  <span className="subject-tab-copy-icon-inner">
-                    <CopyIcon className="h-3.5 w-3.5 shrink-0" />
-                  </span>
-                </span>
 
                 <span className="subject-tab-title" aria-hidden="true">
                   {subject}
                 </span>
 
                 <span
-                  className={`random-range ${isRangeVisible ? 'random-range-visible' : ''}`}
-                  inert={!isRangeVisible}
-                  aria-hidden={!isRangeVisible}
-                >
-                  <span className="random-range-inner">
-                    <span
-                      className={`random-range-pill ${
-                        isRangeVisible ? 'random-range-pill-visible' : ''
-                      }`}
-                    >
-                      <span
-                        className={`random-range-track ${
-                          isRangeVisible ? 'random-range-track-visible' : ''
-                        }`}
-                      >
-                        <span className="random-range-slot" aria-hidden="true" />
-                        <span className="random-range-slot">
-                          <input
-                            type="number"
-                            name={`random-range-start-${subject.toLowerCase()}`}
-                            disabled={!isRangeVisible}
-                            tabIndex={isRangeVisible ? 0 : -1}
-                            min={1}
-                            max={randomRangeEnd}
-                            value={
-                              isRangeVisible && focusedBound === 'start'
-                                ? draftValue
-                                : randomRangeStart
-                            }
-                            onFocus={() => {
-                              setFocusedBound('start');
-                              setDraftValue(String(randomRangeStart));
-                            }}
-                            onChange={(event) => {
-                              const raw = event.target.value;
-                              setDraftValue(raw);
-                              if (raw.trim() === '') return;
-                              const parsed = Number(raw);
-                              if (
-                                Number.isFinite(parsed) &&
-                                parsed >= 1 &&
-                                parsed <= randomRangeEnd
-                              ) {
-                                onRandomRangeStartChange(parsed);
-                              }
-                            }}
-                            onBlur={() => commitStartDraft(draftValue)}
-                            onKeyDown={(event) => {
-                              if (event.key === 'Enter') {
-                                event.currentTarget.blur();
-                              }
-                            }}
-                            aria-label="First random question"
-                            className="random-range-input"
-                          />
-                        </span>
-                      </span>
-                    </span>
-
-                    <span className="random-range-separator">to</span>
-
-                    <span
-                      className={`random-range-pill ${
-                        isRangeVisible ? 'random-range-pill-visible' : ''
-                      }`}
-                    >
-                      <span
-                        className={`random-range-track ${
-                          isRangeVisible ? 'random-range-track-visible' : ''
-                        }`}
-                      >
-                        <span className="random-range-slot" aria-hidden="true" />
-                        <span className="random-range-slot">
-                          <input
-                            type="number"
-                            name={`random-range-end-${subject.toLowerCase()}`}
-                            disabled={!isRangeVisible}
-                            tabIndex={isRangeVisible ? 0 : -1}
-                            min={randomRangeStart}
-                            max={randomRangeMax}
-                            value={
-                              isRangeVisible && focusedBound === 'end' ? draftValue : randomRangeEnd
-                            }
-                            onFocus={() => {
-                              setFocusedBound('end');
-                              setDraftValue(String(randomRangeEnd));
-                            }}
-                            onChange={(event) => {
-                              const raw = event.target.value;
-                              setDraftValue(raw);
-                              if (raw.trim() === '') return;
-                              const parsed = Number(raw);
-                              if (
-                                Number.isFinite(parsed) &&
-                                parsed >= randomRangeStart &&
-                                parsed <= randomRangeMax
-                              ) {
-                                onRandomRangeEndChange(parsed);
-                              }
-                            }}
-                            onBlur={() => commitEndDraft(draftValue)}
-                            onKeyDown={(event) => {
-                              if (event.key === 'Enter') {
-                                event.currentTarget.blur();
-                              }
-                            }}
-                            aria-label="Last random question"
-                            className="random-range-input"
-                          />
-                        </span>
-                      </span>
-                    </span>
-                  </span>
-                </span>
-
-                <span
                   className={`subject-tab-number ${
-                    isSelected ? 'subject-tab-number-visible' : 'subject-tab-number-hidden'
+                    isTabNumberVisible ? 'subject-tab-number-visible' : 'subject-tab-number-hidden'
                   }`}
-                  aria-hidden={!isSelected}
+                  aria-hidden={!isTabNumberVisible}
                 >
-                  {isSelected && <span className="sr-only"> Question </span>}
+                  {isTabNumberVisible && <span className="sr-only"> Question </span>}
                   <RollingNumber value={tabNumber} align="right" />
                 </span>
               </span>
             </span>
+            <span
+              className={`subject-tab-flag-ribbon ${
+                renderedFlag ? `tab-flag-${renderedFlag}` : ''
+              } ${isTabFlagged ? 'subject-tab-flag-ribbon-visible' : ''}`.trim()}
+              aria-hidden="true"
+            >
+              <BookmarkRibbonIcon
+                hollow={renderedFlag === 'gray'}
+                className="h-[15px] w-[11px]"
+              />
+            </span>
+            {subjectIndex === 1 && (
+              <span className="subject-tab-merge-divider" aria-hidden="true" />
+            )}
             <span className="subject-tab-seam" aria-hidden="true" />
-            {isSelected && copyPulseKey > 0 && (
+            {isTabVisuallySelected && copyPulseKey > 0 && (
               <span
                 key={`tab-seam-flash-${copyPulseKey}`}
                 className="subject-tab-seam-flash"

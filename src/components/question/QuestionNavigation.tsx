@@ -69,7 +69,7 @@ export const QuestionNavigation = memo(function QuestionNavigation({
         type="button"
         onClick={handleLeftAction}
         disabled={!isEditing && isPrevDisabled}
-        title={isEditing ? 'Reset to default' : 'Previous question'}
+        data-tooltip={isEditing ? undefined : 'Previous'}
         aria-label={isEditing ? 'Reset to default' : 'Previous question'}
         className={`nav-morph-btn nav-morph-btn-secondary-surface nav-arrow-btn group cursor-pointer shadow-2xs ${
           isEditing ? 'nav-morph-btn-left-edit' : 'nav-morph-btn-icon'
@@ -106,7 +106,6 @@ export const QuestionNavigation = memo(function QuestionNavigation({
       <button
         type="button"
         onClick={handleMiddleAction}
-        title={isEditing ? 'Cancel' : isEvaluated ? 'Try Again' : 'Check Answer'}
         aria-label={isEditing ? 'Cancel' : isEvaluated ? 'Try Again' : 'Check Answer'}
         className={`nav-morph-btn cursor-pointer shadow-2xs ${
           isMiddlePrimary
@@ -151,7 +150,7 @@ export const QuestionNavigation = memo(function QuestionNavigation({
         type="button"
         onClick={handleRightAction}
         disabled={!isEditing && isNextDisabled}
-        title={isEditing ? 'Save correction' : 'Next question'}
+        data-tooltip={isEditing ? undefined : 'Next'}
         aria-label={isEditing ? 'Save correction' : 'Next question'}
         className={`nav-morph-btn nav-arrow-btn group cursor-pointer ${
           isRightPrimary

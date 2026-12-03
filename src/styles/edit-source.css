@@ -8,7 +8,7 @@
   .edit-images-toggle-btn {
     display: flex;
     width: 100%;
-    padding: 0.1875rem 0.25rem;
+    padding: 0.1875rem var(--space-1);
     flex-direction: column;
     align-items: center;
     justify-content: center;
@@ -33,7 +33,7 @@
 
   .edit-images-toggle-btn:focus-visible {
     outline: var(--outline-primary) solid var(--edit);
-    outline-offset: 2px;
+    outline-offset: var(--focus-offset-base);
   }
 
   .edit-images-toggle-divider {
@@ -49,7 +49,7 @@
     position: absolute;
     inset-inline: 0;
     top: 50%;
-    height: var(--line-decorative);
+    height: var(--edit-border-width);
     background-color: var(--border);
     transition: background-color var(--duration-fast) var(--ease-fluid);
   }
@@ -60,13 +60,13 @@
 
   .edit-images-toggle-label {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-base);
     padding: 0 0.5625rem;
     border-radius: var(--radius-pill);
     background-color: var(--surface);
-    font-size: 0.75rem;
+    font-size: var(--text-sm);
     font-weight: 600;
-    letter-spacing: 0.01em;
+    letter-spacing: var(--tracking-wide);
     line-height: 1.1;
     white-space: nowrap;
   }
@@ -85,7 +85,7 @@
     margin-left: -0.125rem;
     margin-right: calc(-0.5rem - var(--card-scrollbar-w, 0.1875rem));
     padding-left: 0.125rem;
-    padding-right: 0.5rem;
+    padding-right: var(--space-2);
     padding-bottom: var(--edit-bottom-gap, 1.375rem);
     border-top-left-radius: var(--radius-md);
     border-top-right-radius: var(--radius-md);
@@ -122,7 +122,7 @@
     overflow: hidden;
   }
 
-  /* Source image slots */
+  /* Source image slots & smooth placeholder -> image crossfade */
   .edit-source-images {
     padding-bottom: clamp(0.25rem, 0.6dvh, 0.5rem);
   }
@@ -130,7 +130,7 @@
   .edit-source-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
+    gap: var(--space-3);
     padding-top: 1.75rem;
   }
 
@@ -158,11 +158,12 @@
     width: 100%;
     overflow: hidden;
     isolation: isolate;
-    border: var(--outline-secondary) solid var(--border);
+    border: var(--edit-border-width) solid var(--border);
     border-radius: var(--radius-md);
-    background: var(--surface-raised);
+    background-color: var(--surface-raised);
     background-clip: padding-box;
     transition: border-color var(--duration-base) var(--ease-fluid),
+                background-color var(--duration-morph) var(--ease-fluid),
                 box-shadow var(--duration-base) var(--ease-fluid);
   }
 
@@ -177,7 +178,7 @@
   }
 
   .edit-source-frame-loaded {
-    background: white;
+    background-color: var(--white);
     background-clip: padding-box;
   }
 
@@ -193,16 +194,24 @@
 
   .edit-source-placeholder {
     position: relative;
+    z-index: 1;
     display: flex;
     width: 100%;
     height: 100%;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+    gap: var(--space-2);
     overflow: hidden;
-    padding: 0.75rem;
+    padding: var(--space-3);
     color: var(--text-muted);
     text-align: center;
+    opacity: 1;
+    transition: opacity var(--duration-morph) var(--ease-fluid);
+  }
+
+  .edit-source-placeholder-hidden {
+    opacity: 0;
+    pointer-events: none;
   }
 
   .edit-source-placeholder::after {
@@ -216,10 +225,11 @@
       transparent 100%
     );
     transform: translate3d(-100%, 0, 0);
-    animation: edit-source-shimmer 1.4s infinite;
+    animation: edit-source-shimmer var(--duration-shimmer) infinite;
   }
 
-  .edit-source-placeholder-error::after {
+  .edit-source-placeholder-error::after,
+  .edit-source-placeholder-hidden::after {
     display: none;
     animation: none;
   }
@@ -227,19 +237,23 @@
   .edit-source-image {
     position: absolute;
     inset: 0;
+    z-index: 2;
     display: block;
     width: 100%;
     height: 100%;
     border-radius: inherit;
-    background: white;
+    background: var(--white);
     object-fit: contain;
     object-position: center;
     opacity: 0;
-    transition: opacity var(--duration-base) var(--ease-fluid);
+    transform: scale(1.012);
+    transition: opacity var(--duration-morph) var(--ease-fluid),
+                transform var(--duration-morph) var(--ease-fluid);
   }
 
   .edit-source-image-loaded {
     opacity: 1;
+    transform: scale(1);
   }
 
   @keyframes edit-source-shimmer {
@@ -257,17 +271,19 @@
     color: var(--edit);
     line-height: 1;
     pointer-events: none;
+    animation: edit-indicator-in var(--duration-fast) var(--ease-fluid) both;
   }
 
   .edit-element-icon-field {
     position: absolute;
     top: 0;
-    right: 0.625rem;
+    right: var(--space-2-5);
     z-index: 5;
-    padding: 0.0625rem 0.25rem;
+    padding: 0.0625rem var(--space-1);
     border-radius: var(--radius-sm);
     background-color: var(--surface);
     transform: translate3d(0, -50%, 0);
+    animation: edit-field-indicator-in var(--duration-fast) var(--ease-fluid) both;
   }
 
   .edit-mark-badge {
@@ -276,13 +292,38 @@
     bottom: -0.1875rem;
     z-index: 5;
     display: flex;
-    width: 0.875rem;
-    height: 0.875rem;
+    width: var(--space-3-5);
+    height: var(--space-3-5);
     align-items: center;
     justify-content: center;
     border-radius: var(--radius-pill);
     background-color: var(--surface);
     color: var(--edit);
     pointer-events: none;
+    animation: edit-indicator-in var(--duration-fast) var(--ease-fluid) both;
+  }
+
+  @keyframes edit-indicator-in {
+    from {
+      opacity: 0;
+      transform: scale(0.75);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes edit-field-indicator-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, -50%, 0) scale(0.75);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate3d(0, -50%, 0) scale(1);
+    }
   }
 }

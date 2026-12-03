@@ -1,6 +1,7 @@
 import {
   memo,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -8,10 +9,12 @@ import {
   type CSSProperties,
 } from 'react';
 import type { Option, QuestionEditDiff } from '../../types.ts';
+import { usePresence } from '../../utils/useAnimationHelpers.ts';
 import { CheckIcon, CloseIcon, ModifiedIcon } from '../common/Icons.tsx';
 import { FieldResizeHandle } from './FieldResizeHandle.tsx';
 
 interface QuestionOptionListProps {
+  questionKey?: string;
   options: Option[];
   allOptions: Option[];
   selectedLabels: string[];
@@ -28,6 +31,7 @@ interface QuestionOptionListProps {
 }
 
 export const QuestionOptionList = memo(function QuestionOptionList({
+  questionKey,
   options,
   allOptions,
   selectedLabels,
@@ -43,6 +47,9 @@ export const QuestionOptionList = memo(function QuestionOptionList({
   isGhost = false,
 }: QuestionOptionListProps) {
   const listRef = useRef<HTMLDivElement>(null);
+  const scrollRafRef = useRef<number | null>(null);
+  const measureRafRef = useRef<number | null>(null);
+  const { shouldRender: shouldRenderEditControls } = usePresence(isEditing && !isGhost, 290);
   const [isListScrollable, setIsListScrollable] = useState(false);
   const [isListScrolled, setIsListScrolled] = useState(false);
   const [listScrollbarWidth, setListScrollbarWidth] = useState(0);
@@ -76,6 +83,17 @@ export const QuestionOptionList = memo(function QuestionOptionList({
     setListScrollbarWidth((prev) => (prev !== nextScrollbarWidth ? nextScrollbarWidth : prev));
   }, [isEditing, isGhost]);
 
+  const scheduleMeasure = useCallback(() => {
+    if (measureRafRef.current !== null) return;
+    measureRafRef.current = window.requestAnimationFrame(() => {
+      measureRafRef.current = null;
+      updateScrollState();
+    });
+  }, [updateScrollState]);
+
+  const prevQuestionKeyRef = useRef(questionKey);
+
+  // Keep a single ResizeObserver across question switches instead of recreating per question
   useLayoutEffect(() => {
     const el = listRef.current;
     if (!el || isEditing || isGhost) {
@@ -85,24 +103,51 @@ export const QuestionOptionList = memo(function QuestionOptionList({
       return;
     }
 
-    updateScrollState();
+    scheduleMeasure();
     if (typeof ResizeObserver === 'undefined') return;
 
-    const observer = new ResizeObserver(updateScrollState);
+    const observer = new ResizeObserver(scheduleMeasure);
     observer.observe(el);
     return () => {
       observer.disconnect();
     };
-  }, [isEditing, isGhost, options.length, updateScrollState]);
+  }, [isEditing, isGhost, scheduleMeasure]);
 
-  const handleListScroll = useCallback((event: React.UIEvent<HTMLDivElement>) => {
-    const el = event.currentTarget;
-    const nextScrolled = el.scrollTop > 1;
-    const nextScrollable = el.scrollHeight > el.clientHeight + 1;
-    const nextScrollbarWidth = Math.max(0, el.offsetWidth - el.clientWidth);
-    setIsListScrolled((prev) => (prev !== nextScrolled ? nextScrolled : prev));
-    setIsListScrollable((prev) => (prev !== nextScrollable ? nextScrollable : prev));
-    setListScrollbarWidth((prev) => (prev !== nextScrollbarWidth ? nextScrollbarWidth : prev));
+  useLayoutEffect(() => {
+    const el = listRef.current;
+    if (!el || isEditing || isGhost) return;
+
+    if (prevQuestionKeyRef.current !== questionKey) {
+      prevQuestionKeyRef.current = questionKey;
+      el.scrollTop = 0;
+    }
+
+    scheduleMeasure();
+  }, [isEditing, isGhost, options.length, questionKey, scheduleMeasure]);
+
+  useEffect(
+    () => () => {
+      if (scrollRafRef.current !== null) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+      }
+      if (measureRafRef.current !== null) {
+        window.cancelAnimationFrame(measureRafRef.current);
+      }
+    },
+    [],
+  );
+
+  const handleListScroll = useCallback(() => {
+    if (scrollRafRef.current !== null) return;
+    scrollRafRef.current = window.requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      const el = listRef.current;
+      if (!el) return;
+      const nextScrolled = el.scrollTop > 1;
+      const nextScrollable = el.scrollHeight > el.clientHeight + 1;
+      setIsListScrolled((prev) => (prev !== nextScrolled ? nextScrolled : prev));
+      setIsListScrollable((prev) => (prev !== nextScrollable ? nextScrollable : prev));
+    });
   }, []);
 
   const listContent = (
@@ -150,7 +195,7 @@ export const QuestionOptionList = memo(function QuestionOptionList({
 
         return (
           <div
-            key={option.label}
+            key={optionIndex}
             className={`question-option-drawer ${
               isRowHidden ? 'question-option-drawer-hidden' : ''
             }`}
@@ -203,10 +248,12 @@ export const QuestionOptionList = memo(function QuestionOptionList({
                         />
                       </span>
 
-                      {!isGhost && (
+                      {shouldRenderEditControls && (
                         <label
                           className="option-indicator-slot cursor-pointer"
-                          title={option.is_correct ? 'Marked correct (click to toggle)' : 'Marked incorrect (click to toggle)'}
+                          data-tooltip={
+                            option.is_correct ? 'Correct (toggle)' : 'Incorrect (toggle)'
+                          }
                           inert={!isEditing}
                           onClick={(event) => event.stopPropagation()}
                         >
@@ -244,7 +291,7 @@ export const QuestionOptionList = memo(function QuestionOptionList({
                   {isEditing && optionEditDiff?.isCorrectEdited && (
                     <span
                       className="edit-mark-badge"
-                      title={`Answer ${option.label.toUpperCase()} correctness was edited`}
+                      data-tooltip="Correctness edited"
                       aria-label={`Answer ${option.label.toUpperCase()} correctness was edited`}
                     >
                       <ModifiedIcon className="h-2.5 w-2.5" />
@@ -302,7 +349,7 @@ export const QuestionOptionList = memo(function QuestionOptionList({
                       {optionEditDiff?.isTextEdited && (
                         <span
                           className="edit-element-icon edit-element-icon-field"
-                          title={`Answer ${option.label.toUpperCase()} text was edited`}
+                          data-tooltip="Option text edited"
                           aria-label={`Answer ${option.label.toUpperCase()} text was edited`}
                         >
                           <ModifiedIcon className="h-3 w-3" />
@@ -330,28 +377,32 @@ export const QuestionOptionList = memo(function QuestionOptionList({
     </div>
   );
 
-  if (!isEditing && !isGhost) {
-    return (
-      <div
-        style={
-          (listScrollbarWidth > 0
-            ? { '--card-scrollbar-w': `${listScrollbarWidth}px` }
-            : undefined) as CSSProperties | undefined
-        }
-        className="relative flex min-h-0 flex-1 flex-col"
-      >
-        {listContent}
-        {isListScrolled && (
-          <div
-            className={`scroll-window-corners scroll-window-corners-card scroll-window-corners-top ${
-              isListScrollable ? 'scroll-window-corners-card-scrollable' : ''
-            }`}
-            aria-hidden="true"
-          />
-        )}
-      </div>
-    );
+  if (isGhost) {
+    return listContent;
   }
 
-  return listContent;
+  return (
+    <div
+      style={
+        (!isEditing && listScrollbarWidth > 0
+          ? { '--card-scrollbar-w': `${listScrollbarWidth}px` }
+          : undefined) as CSSProperties | undefined
+      }
+      className={
+        isEditing
+          ? 'relative flex shrink-0 flex-col'
+          : 'relative flex min-h-0 flex-1 flex-col'
+      }
+    >
+      {listContent}
+      <div
+        className={`scroll-window-corners scroll-window-corners-card ${
+          !isEditing && isListScrolled ? 'scroll-window-corners-top' : ''
+        } ${
+          !isEditing && isListScrollable ? 'scroll-window-corners-card-scrollable' : ''
+        }`.trim()}
+        aria-hidden="true"
+      />
+    </div>
+  );
 });

@@ -105,9 +105,9 @@ export const HomeView = memo(function HomeView({
             draggable={false}
           />
           <img
-            src={sieveHeadCutoutUrl}
+            src={studentCutoutUrl}
             alt=""
-            className="home-cutout home-cutout-sieve-head"
+            className="home-cutout home-cutout-hero-student"
             draggable={false}
           />
         </div>
@@ -218,9 +218,9 @@ export const HomeView = memo(function HomeView({
         <div className="home-about-grid">
           <div className="home-about-media" data-reveal="left">
             <img
-              src={studentCutoutUrl}
-              alt="Študent medicíny so stetoskopom"
-              className="home-cutout-card home-cutout-about-student"
+              src={sieveHeadCutoutUrl}
+              alt="Študentka so sitkom na hlave"
+              className="home-cutout-card home-cutout-about-sieve-head"
               draggable={false}
             />
           </div>

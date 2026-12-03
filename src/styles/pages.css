@@ -71,10 +71,10 @@
     animation: home-float-sieve 7s ease-in-out infinite;
   }
 
-  .home-cutout-sieve-head {
-    bottom: -0.35rem;
+  .home-cutout-hero-student {
+    bottom: -0.95rem;
     right: clamp(-2rem, 2.5vw, 3.25rem);
-    width: clamp(9.5rem, 21vw, 20rem);
+    width: clamp(9rem, 20vw, 19rem);
     animation: home-float-head 8s ease-in-out infinite;
   }
 
@@ -110,10 +110,10 @@
       opacity: 0.9;
     }
 
-    .home-cutout-sieve-head {
-      bottom: -0.25rem;
-      right: -1.75rem;
-      width: clamp(8.5rem, 33vw, 11.5rem);
+    .home-cutout-hero-student {
+      bottom: -0.65rem;
+      right: -1.5rem;
+      width: clamp(8rem, 31vw, 11rem);
       opacity: 0.9;
     }
   }
@@ -520,7 +520,7 @@
     justify-content: center;
   }
 
-  .home-cutout-about-student {
+  .home-cutout-about-sieve-head {
     max-width: 21rem;
     transform: rotate(-2deg);
   }

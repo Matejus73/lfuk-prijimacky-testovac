@@ -51,7 +51,7 @@
     .header-tabs-slot[data-section-motion] .subject-tab,
     .workspace-tabs-layer[data-section-motion] .subject-tab,
     .home-cutout-sieve,
-    .home-cutout-sieve-head,
+    .home-cutout-hero-student,
     .home-scroll-cue-icon {
       animation: none !important;
     }
@@ -60,7 +60,7 @@
       transform: rotate(-10deg) !important;
     }
 
-    .home-cutout-sieve-head {
+    .home-cutout-hero-student {
       transform: rotate(2.5deg) !important;
     }
 

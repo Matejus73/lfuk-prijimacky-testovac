@@ -1,4 +1,4 @@
-import { memo, useEffect, useState, type CSSProperties } from 'react';
+import { memo, useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   ACCENT_COLOR_PRESETS,
   applyDebugSettings,
@@ -108,6 +108,7 @@ export const DebugMenu = memo(function DebugMenu({
   onChangeLogoRoughness,
 }: DebugMenuProps) {
   const [settings, setSettings] = useState<DebugSettingsState>(() => loadStoredDebugSettings());
+  const hasDirtySettingsRef = useRef(false);
   const { shouldRender: shouldRenderPanel, isVisible: isPanelVisible } = usePresence(
     isOpen,
     180,
@@ -130,7 +131,9 @@ export const DebugMenu = memo(function DebugMenu({
       isOpen: false,
     };
     applyDebugSettings(merged);
-    saveStoredDebugSettings(merged);
+    if (hasDirtySettingsRef.current) {
+      saveStoredDebugSettings(merged);
+    }
   }, [
     fakeStatsEnabled,
     logoGap,
@@ -161,82 +164,97 @@ export const DebugMenu = memo(function DebugMenu({
   }, [isOpen, onClose]);
 
   const handleSetTheme = (theme: DebugThemeMode) => {
+    hasDirtySettingsRef.current = true;
     setSettings((prev) => ({ ...prev, theme }));
   };
 
   const handleSetAccentColor = (accentColor: string) => {
+    hasDirtySettingsRef.current = true;
     setSettings((prev) => ({ ...prev, accentColor: normalizeAccentColor(accentColor) }));
   };
 
   const handleToggleRimlight = () => {
+    hasDirtySettingsRef.current = true;
     setSettings((prev) => ({ ...prev, rimlight: !prev.rimlight }));
   };
 
   const handleShellPaddingChange = (value: number) => {
+    hasDirtySettingsRef.current = true;
     setSettings((prev) => ({ ...prev, shellPadding: clampShellPadding(value) }));
   };
 
   const handleToggleFakeStats = () => {
+    hasDirtySettingsRef.current = true;
     const next = !fakeStatsEnabled;
     setSettings((prev) => ({ ...prev, fakeStats: next }));
     onToggleFakeStats(next);
   };
 
   const handleToggleReleaseVersion = () => {
+    hasDirtySettingsRef.current = true;
     const next = !releaseVersionEnabled;
     setSettings((prev) => ({ ...prev, releaseVersion: next }));
     onToggleReleaseVersion(next);
   };
 
   const handleLogoHoverHoleChange = (value: number) => {
+    hasDirtySettingsRef.current = true;
     const clamped = clampLogoHoverHole(value);
     setSettings((prev) => ({ ...prev, logoHoverHole: clamped }));
     onChangeLogoHoverHole(clamped);
   };
 
   const handleLogoHoverRadiusChange = (value: number) => {
+    hasDirtySettingsRef.current = true;
     const clamped = clampLogoHoverRadius(value);
     setSettings((prev) => ({ ...prev, logoHoverRadius: clamped }));
     onChangeLogoHoverRadius(clamped);
   };
 
   const handleLogoLoadSpeedChange = (value: number) => {
+    hasDirtySettingsRef.current = true;
     const clamped = clampLogoLoadSpeed(value);
     setSettings((prev) => ({ ...prev, logoLoadSpeed: clamped }));
     onChangeLogoLoadSpeed(clamped);
   };
 
   const handleLogoGapChange = (value: number) => {
+    hasDirtySettingsRef.current = true;
     const clamped = clampLogoGap(value);
     setSettings((prev) => ({ ...prev, logoGap: clamped }));
     onChangeLogoGap(clamped);
   };
 
   const handleLogoGridSizeChange = (value: number) => {
+    hasDirtySettingsRef.current = true;
     const clamped = clampLogoGridSize(value);
     setSettings((prev) => ({ ...prev, logoGridSize: clamped }));
     onChangeLogoGridSize(clamped);
   };
 
   const handleLogoSmoothnessChange = (value: number) => {
+    hasDirtySettingsRef.current = true;
     const clamped = clampLogoSmoothness(value);
     setSettings((prev) => ({ ...prev, logoSmoothness: clamped }));
     onChangeLogoSmoothness(clamped);
   };
 
   const handleLogoSdfRandomnessChange = (value: number) => {
+    hasDirtySettingsRef.current = true;
     const clamped = clampLogoSdfRandomness(value);
     setSettings((prev) => ({ ...prev, logoSdfRandomness: clamped }));
     onChangeLogoSdfRandomness(clamped);
   };
 
   const handleLogoRuggednessChange = (value: number) => {
+    hasDirtySettingsRef.current = true;
     const clamped = clampLogoRuggedness(value);
     setSettings((prev) => ({ ...prev, logoRuggedness: clamped }));
     onChangeLogoRuggedness(clamped);
   };
 
   const handleLogoRoughnessChange = (value: number) => {
+    hasDirtySettingsRef.current = true;
     const clamped = clampLogoRoughness(value);
     setSettings((prev) => ({ ...prev, logoRoughness: clamped }));
     onChangeLogoRoughness(clamped);

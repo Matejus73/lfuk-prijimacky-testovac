@@ -23,3 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 .aider*
+
+# Local research & Python bytecode
+research/
+scripts/__pycache__/

@@ -1,0 +1,812 @@
+[
+  {
+    "id": "JLFUK_CHEM_01",
+    "subject": "Chemistry",
+    "question": "Aký je maximálny počet elektrónov v elektrónovej vrstve atómu s hlavným kvantovým číslom n = 3?",
+    "options": [
+      {
+        "label": "a",
+        "text": "8",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "10",
+        "is_correct": false
+      },
+      {
+        "label": "c",
+        "text": "18",
+        "is_correct": true
+      },
+      {
+        "label": "d",
+        "text": "32",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_02",
+    "subject": "Chemistry",
+    "question": "V ktorom rade sú prvky usporiadané podľa rastúcej elektronegativity?",
+    "options": [
+      {
+        "label": "a",
+        "text": "F – Cl – Br – I",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "Si – P – S – Cl",
+        "is_correct": true
+      },
+      {
+        "label": "c",
+        "text": "O – N – C – B",
+        "is_correct": false
+      },
+      {
+        "label": "d",
+        "text": "K – Na – Li – Rb",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_03",
+    "subject": "Chemistry",
+    "question": "Ktorý typ hybridizácie atómových orbitálov uhlíka a aký geometrický tvar má molekula metánu (CH₄)?",
+    "options": [
+      {
+        "label": "a",
+        "text": "sp³, tetraéder",
+        "is_correct": true
+      },
+      {
+        "label": "b",
+        "text": "sp², rovinný trojuholník",
+        "is_correct": false
+      },
+      {
+        "label": "c",
+        "text": "sp, lineárny tvar",
+        "is_correct": false
+      },
+      {
+        "label": "d",
+        "text": "sp³d, trigonálna bipyramída",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_04",
+    "subject": "Chemistry",
+    "question": "Aký je správny chemický vzorec hydrogénfosforečnanu vápenatého?",
+    "options": [
+      {
+        "label": "a",
+        "text": "Ca(H₂PO₄)₂",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "CaHPO₄",
+        "is_correct": true
+      },
+      {
+        "label": "c",
+        "text": "Ca₃(PO₄)₂",
+        "is_correct": false
+      },
+      {
+        "label": "d",
+        "text": "CaH₂PO₃",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_05",
+    "subject": "Chemistry",
+    "question": "Aké je oxidačné číslo atómu železa v koordinačnej zlúčenine K₄[Fe(CN)₆] (hexakyanoželeznatan draselný)?",
+    "options": [
+      {
+        "label": "a",
+        "text": "0",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "+II",
+        "is_correct": true
+      },
+      {
+        "label": "c",
+        "text": "+III",
+        "is_correct": false
+      },
+      {
+        "label": "d",
+        "text": "+IV",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_06",
+    "subject": "Chemistry",
+    "question": "Koľko gramov uhličitanu vápenatého (M(CaCO₃) = 100 g·mol⁻¹) sa musí tepelne rozložiť, aby vzniklo 4,48 dm³ CO₂ za normálnych podmienok (Vₘ = 22,4 dm³·mol⁻¹)?",
+    "options": [
+      {
+        "label": "a",
+        "text": "10 g",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "20 g",
+        "is_correct": true
+      },
+      {
+        "label": "c",
+        "text": "44,8 g",
+        "is_correct": false
+      },
+      {
+        "label": "d",
+        "text": "50 g",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_07",
+    "subject": "Chemistry",
+    "question": "Koľko gramov čistej vody treba pridať k 200 g 30 % roztoku NaCl, aby vznikol 12 % roztok?",
+    "options": [
+      {
+        "label": "a",
+        "text": "120 g",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "240 g",
+        "is_correct": false
+      },
+      {
+        "label": "c",
+        "text": "300 g",
+        "is_correct": true
+      },
+      {
+        "label": "d",
+        "text": "500 g",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_08",
+    "subject": "Chemistry",
+    "question": "Aká je látková koncentrácia roztoku NaCl (M = 58,5 g·mol⁻¹), ak 250 cm³ tohto roztoku obsahuje 11,7 g rozpusteného NaCl?",
+    "options": [
+      {
+        "label": "a",
+        "text": "0,2 mol·dm⁻³",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "0,4 mol·dm⁻³",
+        "is_correct": false
+      },
+      {
+        "label": "c",
+        "text": "0,8 mol·dm⁻³",
+        "is_correct": true
+      },
+      {
+        "label": "d",
+        "text": "1,6 mol·dm⁻³",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_09",
+    "subject": "Chemistry",
+    "question": "Aké je pH vodného roztoku hydroxidu bárnatého Ba(OH)₂ s koncentráciou c = 0,005 mol·dm⁻³ (pri úplnej disociácii)?",
+    "options": [
+      {
+        "label": "a",
+        "text": "2,3",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "11,7",
+        "is_correct": false
+      },
+      {
+        "label": "c",
+        "text": "12,0",
+        "is_correct": true
+      },
+      {
+        "label": "d",
+        "text": "13,0",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_10",
+    "subject": "Chemistry",
+    "question": "Vodný roztok ktorej soli bude reagovať zásadito (pH > 7)?",
+    "options": [
+      {
+        "label": "a",
+        "text": "NH₄Cl",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "NaNO₃",
+        "is_correct": false
+      },
+      {
+        "label": "c",
+        "text": "CH₃COONa",
+        "is_correct": true
+      },
+      {
+        "label": "d",
+        "text": "FeCl₃",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_11",
+    "subject": "Chemistry",
+    "question": "Koľko elektrónov prijme jeden manganistanový anión (MnO₄⁻) pri redukcii na katión Mn²⁺ v kyslom prostredí?",
+    "options": [
+      {
+        "label": "a",
+        "text": "2 elektróny",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "3 elektróny",
+        "is_correct": false
+      },
+      {
+        "label": "c",
+        "text": "5 elektrónov",
+        "is_correct": true
+      },
+      {
+        "label": "d",
+        "text": "7 elektrónov",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_12",
+    "subject": "Chemistry",
+    "question": "Pre rovnovážnu exotermickú reakciu 2 SO₂(g) + O₂(g) ⇄ 2 SO₃(g) (ΔH < 0) ktoré podmienky posunú rovnováhu v prospech vzniku SO₃?",
+    "options": [
+      {
+        "label": "a",
+        "text": "Zvýšenie tlaku a zníženie teploty",
+        "is_correct": true
+      },
+      {
+        "label": "b",
+        "text": "Zníženie tlaku a zvýšenie teploty",
+        "is_correct": false
+      },
+      {
+        "label": "c",
+        "text": "Pridanie inertného argónu pri konštantnom objeme",
+        "is_correct": false
+      },
+      {
+        "label": "d",
+        "text": "Iba pridanie katalyzátora",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_13",
+    "subject": "Chemistry",
+    "question": "Ako ovplyvní pridanie vhodného katalyzátora vratnú chemickú reakciu?",
+    "options": [
+      {
+        "label": "a",
+        "text": "Zvýši rovnovážnu konštantu K",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "Zníži aktivačnú energiu Eₐ doprednej aj spätnej reakcie a urýchli dosiahnutie rovnováhy",
+        "is_correct": true
+      },
+      {
+        "label": "c",
+        "text": "Zmení reakčnú entalpiu ΔH na zápornejšiu hodnotu",
+        "is_correct": false
+      },
+      {
+        "label": "d",
+        "text": "Posunie rovnováhu vždy smerom k produktom",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_14",
+    "subject": "Chemistry",
+    "question": "Ktorý z uvedených kovov NEVYTLÁČA vodík zo zriedenej kyseliny chlorovodíkovej?",
+    "options": [
+      {
+        "label": "a",
+        "text": "Zinok (Zn)",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "Horčík (Mg)",
+        "is_correct": false
+      },
+      {
+        "label": "c",
+        "text": "Železo (Fe)",
+        "is_correct": false
+      },
+      {
+        "label": "d",
+        "text": "Meď (Cu)",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_15",
+    "subject": "Chemistry",
+    "question": "Ktoré poradie správne zachytáva rastúcu silu vodných roztokov halogenovodíkových kyselín?",
+    "options": [
+      {
+        "label": "a",
+        "text": "HI < HBr < HCl < HF",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "HF < HCl < HBr < HI",
+        "is_correct": true
+      },
+      {
+        "label": "c",
+        "text": "HCl < HF < HBr < HI",
+        "is_correct": false
+      },
+      {
+        "label": "d",
+        "text": "HF < HI < HBr < HCl",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_16",
+    "subject": "Chemistry",
+    "question": "Aký je molekulový vzorec uhľovodíka s názvom 2,2,4-trimetylpentán (izooktán)?",
+    "options": [
+      {
+        "label": "a",
+        "text": "C₈H₁₆",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "C₈H₁₈",
+        "is_correct": true
+      },
+      {
+        "label": "c",
+        "text": "C₇H₁₆",
+        "is_correct": false
+      },
+      {
+        "label": "d",
+        "text": "C₉H₂₀",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_17",
+    "subject": "Chemistry",
+    "question": "Ktorá z nasledujúcich zlúčenín môže vytvárať cis-trans (E/Z) stereoizoméry?",
+    "options": [
+      {
+        "label": "a",
+        "text": "But-1-én",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "2-metylpropén",
+        "is_correct": false
+      },
+      {
+        "label": "c",
+        "text": "But-2-én",
+        "is_correct": true
+      },
+      {
+        "label": "d",
+        "text": "Propán",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_18",
+    "subject": "Chemistry",
+    "question": "Aký je charakteristický mechanizmus reakcie benzénu s brómom v prítomnosti FeBr₃?",
+    "options": [
+      {
+        "label": "a",
+        "text": "Radikálová substitúcia (S_R)",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "Elektrofilná substitúcia (S_E)",
+        "is_correct": true
+      },
+      {
+        "label": "c",
+        "text": "Elektrofilná adícia (A_E)",
+        "is_correct": false
+      },
+      {
+        "label": "d",
+        "text": "Nukleofilná eliminácia (E2)",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_19",
+    "subject": "Chemistry",
+    "question": "Aký produkt vznikne miernou oxidáciou sekundárneho alkoholu (napr. propán-2-olu)?",
+    "options": [
+      {
+        "label": "a",
+        "text": "Aldehyd",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "Karboxylová kyselina",
+        "is_correct": false
+      },
+      {
+        "label": "c",
+        "text": "Ketón",
+        "is_correct": true
+      },
+      {
+        "label": "d",
+        "text": "Éter",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_20",
+    "subject": "Chemistry",
+    "question": "Ktorá zlúčenina poskytne pozitívnu reakciu s Tollensovým činidlom (vylúčenie strieborného zrkadla)?",
+    "options": [
+      {
+        "label": "a",
+        "text": "Acetón (propán-2-ón)",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "Etanal (acetaldehyd)",
+        "is_correct": true
+      },
+      {
+        "label": "c",
+        "text": "Dietyléter",
+        "is_correct": false
+      },
+      {
+        "label": "d",
+        "text": "Kyselina propánová",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_21",
+    "subject": "Chemistry",
+    "question": "Aký dej prebieha pri zahrievaní tuku (triacylglycerolu) s nadbytkom vodného roztoku NaOH?",
+    "options": [
+      {
+        "label": "a",
+        "text": "Vratná esterifikácia",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "Zmydeľňovanie (alkalická hydrolýza esterov za vzniku glycerolu a solí mastných kyselín)",
+        "is_correct": true
+      },
+      {
+        "label": "c",
+        "text": "Hydrogenácia dvojitých väzieb na nasýtené",
+        "is_correct": false
+      },
+      {
+        "label": "d",
+        "text": "Dehydratácia za vzniku anhydridov",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_22",
+    "subject": "Chemistry",
+    "question": "Čo vznikne úplnou hydrolýzou anhydridu kyseliny octovej (CH₃CO–O–COCH₃)?",
+    "options": [
+      {
+        "label": "a",
+        "text": "1 mol etanolu a 1 mol kyseliny octovej",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "2 móly kyseliny octovej",
+        "is_correct": true
+      },
+      {
+        "label": "c",
+        "text": "1 mol acetamidu a 1 mol vody",
+        "is_correct": false
+      },
+      {
+        "label": "d",
+        "text": "Acetón a oxid uhličitý",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_23",
+    "subject": "Chemistry",
+    "question": "Ktorý heterocyklický základ tvorí kostru adenínu a guanínu v nukleových kyselinách?",
+    "options": [
+      {
+        "label": "a",
+        "text": "Pyrimidín",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "Purín",
+        "is_correct": true
+      },
+      {
+        "label": "c",
+        "text": "Pyridín",
+        "is_correct": false
+      },
+      {
+        "label": "d",
+        "text": "Porfín",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_24",
+    "subject": "Chemistry",
+    "question": "Ktorý z uvedených disacharidov NEPATRÍ medzi redukujúce cukry?",
+    "options": [
+      {
+        "label": "a",
+        "text": "Maltóza",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "Laktóza",
+        "is_correct": false
+      },
+      {
+        "label": "c",
+        "text": "Celobióza",
+        "is_correct": false
+      },
+      {
+        "label": "d",
+        "text": "Sacharóza",
+        "is_correct": true
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_25",
+    "subject": "Chemistry",
+    "question": "Prečo fosfolipidy spontánne tvoria vo vodnom prostredí biologické dvojvrstvy?",
+    "options": [
+      {
+        "label": "a",
+        "text": "Sú kompletne nerozpustné a nepolárne vo všetkých častiach molekuly",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "Sú amfifilné — majú hydrofilnú fosfátovú hlavu a hydrofóbne reťazce mastných kyselín",
+        "is_correct": true
+      },
+      {
+        "label": "c",
+        "text": "Tvoria kovalentné disulfidické väzby medzi susednými lipidmi",
+        "is_correct": false
+      },
+      {
+        "label": "d",
+        "text": "Obsahujú výlučne krátke sacharidové reťazce",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_26",
+    "subject": "Chemistry",
+    "question": "Ktorá z nasledujúcich proteinogénnych aminokyselín nie je opticky aktívna (nemá chirálny α-uhlík)?",
+    "options": [
+      {
+        "label": "a",
+        "text": "Alanín",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "Serín",
+        "is_correct": false
+      },
+      {
+        "label": "c",
+        "text": "Glycín",
+        "is_correct": true
+      },
+      {
+        "label": "d",
+        "text": "Cysteín",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_27",
+    "subject": "Chemistry",
+    "question": "Z čoho sa skladá nukleozid na rozdiel od nukleotidu?",
+    "options": [
+      {
+        "label": "a",
+        "text": "Iba z dusíkatej bázy a zvyšku kyseliny fosforečnej",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "Z dusíkatej bázy a pentózy (bez zvyšku kyseliny fosforečnej)",
+        "is_correct": true
+      },
+      {
+        "label": "c",
+        "text": "Z troch fosfátových skupín bez cukru",
+        "is_correct": false
+      },
+      {
+        "label": "d",
+        "text": "Z aminokyseliny a ribózy",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_28",
+    "subject": "Chemistry",
+    "question": "Ktorý vitamín je nevyhnutný pre syntézu funkčných faktorov zrážania krvi v pečeni a patrí medzi vitamíny rozpustné v tukoch?",
+    "options": [
+      {
+        "label": "a",
+        "text": "Vitamín C",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "Vitamín B₁₂",
+        "is_correct": false
+      },
+      {
+        "label": "c",
+        "text": "Vitamín K",
+        "is_correct": true
+      },
+      {
+        "label": "d",
+        "text": "Kyselina listová (B₉)",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_29",
+    "subject": "Chemistry",
+    "question": "Aký je čistý (netto) zisk molekúl ATP z jednej molekuly glukózy pri anaeróbnej glykolýze v cytoplazme?",
+    "options": [
+      {
+        "label": "a",
+        "text": "2 molekuly ATP",
+        "is_correct": true
+      },
+      {
+        "label": "b",
+        "text": "4 molekuly ATP",
+        "is_correct": false
+      },
+      {
+        "label": "c",
+        "text": "32 molekúl ATP",
+        "is_correct": false
+      },
+      {
+        "label": "d",
+        "text": "38 molekúl ATP",
+        "is_correct": false
+      }
+    ]
+  },
+  {
+    "id": "JLFUK_CHEM_30",
+    "subject": "Chemistry",
+    "question": "Čo slúži ako konečný akceptor elektrónov v dýchacom reťazci aeróbnych buniek?",
+    "options": [
+      {
+        "label": "a",
+        "text": "Pyruvát",
+        "is_correct": false
+      },
+      {
+        "label": "b",
+        "text": "NAD⁺",
+        "is_correct": false
+      },
+      {
+        "label": "c",
+        "text": "Molekulový kyslík (O₂)",
+        "is_correct": true
+      },
+      {
+        "label": "d",
+        "text": "Citrát",
+        "is_correct": false
+      }
+    ]
+  }
+]

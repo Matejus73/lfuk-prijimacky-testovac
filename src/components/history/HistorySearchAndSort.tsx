@@ -250,40 +250,137 @@ export const HistorySearchAndSort = memo(function HistorySearchAndSort({
       </div>
 
       <div className="history-toolbar flex flex-col">
-        <div className="history-toolbar-main flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-          <div className="history-prefs-group flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            {isRevisionMode
-              ? onToggleAdaptiveRevision && (
-                  <ToggleSwitch
-                    label="Revise"
-                    size="wide"
-                    checked={!adaptiveRevision}
-                    onChange={onToggleAdaptiveRevision}
-                    activeColor="random"
-                    activeBadgeText="random"
-                    inactiveBadgeText="adaptive"
-                    ariaLabel={
-                      adaptiveRevision
-                        ? 'Adaptive revision active (click to switch to random)'
-                        : 'Random revision active (click to switch to adaptive)'
-                    }
-                  />
-                )
-              : onToggleRandomNext && (
-                  <ToggleSwitch
-                    label="Random"
-                    checked={randomNext}
-                    onChange={onToggleRandomNext}
-                    activeColor="random"
-                    activeBadgeText="on"
-                    inactiveBadgeText="off"
-                    ariaLabel={
-                      randomNext
-                        ? 'Random next question enabled'
-                        : 'History order navigation enabled'
-                    }
-                  />
-                )}
+        <div className="history-toolbar-main flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
+          <div className="history-prefs-group flex flex-wrap items-start gap-x-3 gap-y-1.5">
+            {(isRevisionMode ? onToggleAdaptiveRevision : onToggleRandomNext) && (
+              <div className="history-random-group flex flex-col items-start">
+                {isRevisionMode
+                  ? onToggleAdaptiveRevision && (
+                      <ToggleSwitch
+                        label="Revise"
+                        size="wide"
+                        checked={!adaptiveRevision}
+                        onChange={onToggleAdaptiveRevision}
+                        activeColor="random"
+                        activeBadgeText="random"
+                        inactiveBadgeText="adaptive"
+                        ariaLabel={
+                          adaptiveRevision
+                            ? 'Adaptive revision active (click to switch to random)'
+                            : 'Random revision active (click to switch to adaptive)'
+                        }
+                      />
+                    )
+                  : onToggleRandomNext && (
+                      <ToggleSwitch
+                        label="Random"
+                        checked={randomNext}
+                        onChange={onToggleRandomNext}
+                        activeColor="random"
+                        activeBadgeText="on"
+                        inactiveBadgeText="off"
+                        ariaLabel={
+                          randomNext
+                            ? 'Random next question enabled'
+                            : 'History order navigation enabled'
+                        }
+                      />
+                    )}
+
+                <div
+                  className={`history-range-drawer ${
+                    isRangeOpen ? 'history-range-drawer-open' : ''
+                  }`.trim()}
+                  inert={!isRangeOpen}
+                  aria-hidden={!isRangeOpen}
+                >
+                  <div className="history-range-drawer-inner">
+                    <div
+                      className="history-range-row flex items-center gap-1"
+                      data-tooltip="Random range"
+                    >
+                      <input
+                        type="number"
+                        name="history-random-range-start"
+                        disabled={!isRangeOpen}
+                        tabIndex={isRangeOpen ? 0 : -1}
+                        min={1}
+                        max={randomRangeEnd}
+                        value={
+                          isRangeOpen && focusedBound === 'start'
+                            ? draftValue
+                            : randomRangeStart
+                        }
+                        onFocus={() => {
+                          setFocusedBound('start');
+                          setDraftValue(String(randomRangeStart));
+                        }}
+                        onChange={(event) => {
+                          const raw = event.target.value;
+                          setDraftValue(raw);
+                          if (raw.trim() === '' || !onRandomRangeStartChange) return;
+                          const parsed = Number(raw);
+                          if (
+                            Number.isFinite(parsed) &&
+                            parsed >= 1 &&
+                            parsed <= randomRangeEnd
+                          ) {
+                            onRandomRangeStartChange(parsed);
+                          }
+                        }}
+                        onBlur={() => commitStartDraft(draftValue)}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter') {
+                            event.currentTarget.blur();
+                          }
+                        }}
+                        aria-label="First random question"
+                        className="history-range-input"
+                      />
+                      <span className="history-range-sep" aria-hidden="true">
+                        –
+                      </span>
+                      <input
+                        type="number"
+                        name="history-random-range-end"
+                        disabled={!isRangeOpen}
+                        tabIndex={isRangeOpen ? 0 : -1}
+                        min={randomRangeStart}
+                        max={randomRangeMax}
+                        value={
+                          isRangeOpen && focusedBound === 'end' ? draftValue : randomRangeEnd
+                        }
+                        onFocus={() => {
+                          setFocusedBound('end');
+                          setDraftValue(String(randomRangeEnd));
+                        }}
+                        onChange={(event) => {
+                          const raw = event.target.value;
+                          setDraftValue(raw);
+                          if (raw.trim() === '' || !onRandomRangeEndChange) return;
+                          const parsed = Number(raw);
+                          if (
+                            Number.isFinite(parsed) &&
+                            parsed >= randomRangeStart &&
+                            parsed <= randomRangeMax
+                          ) {
+                            onRandomRangeEndChange(parsed);
+                          }
+                        }}
+                        onBlur={() => commitEndDraft(draftValue)}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter') {
+                            event.currentTarget.blur();
+                          }
+                        }}
+                        aria-label="Last random question"
+                        className="history-range-input"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
             <ToggleSwitch
               label="All subjects"
@@ -403,87 +500,6 @@ export const HistorySearchAndSort = memo(function HistorySearchAndSort({
         </div>
 
       </div>
-      </div>
-
-      <div
-        className={`history-range-drawer ${
-          isRangeOpen ? 'history-range-drawer-open' : ''
-        }`.trim()}
-        inert={!isRangeOpen}
-        aria-hidden={!isRangeOpen}
-      >
-        <div className="history-range-drawer-inner">
-          <div className="history-range-row flex items-center justify-start gap-2">
-            <span className="text-xs font-semibold text-gray-500">Range:</span>
-            <div className="flex items-center gap-1.5">
-              <input
-                type="number"
-                name="history-random-range-start"
-                disabled={!isRangeOpen}
-                tabIndex={isRangeOpen ? 0 : -1}
-                min={1}
-                max={randomRangeEnd}
-                value={isRangeOpen && focusedBound === 'start' ? draftValue : randomRangeStart}
-                onFocus={() => {
-                  setFocusedBound('start');
-                  setDraftValue(String(randomRangeStart));
-                }}
-                onChange={(event) => {
-                  const raw = event.target.value;
-                  setDraftValue(raw);
-                  if (raw.trim() === '' || !onRandomRangeStartChange) return;
-                  const parsed = Number(raw);
-                  if (Number.isFinite(parsed) && parsed >= 1 && parsed <= randomRangeEnd) {
-                    onRandomRangeStartChange(parsed);
-                  }
-                }}
-                onBlur={() => commitStartDraft(draftValue)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') {
-                    event.currentTarget.blur();
-                  }
-                }}
-                aria-label="First random question"
-                className="history-range-input"
-              />
-              <span className="text-xs text-gray-500">to</span>
-              <input
-                type="number"
-                name="history-random-range-end"
-                disabled={!isRangeOpen}
-                tabIndex={isRangeOpen ? 0 : -1}
-                min={randomRangeStart}
-                max={randomRangeMax}
-                value={isRangeOpen && focusedBound === 'end' ? draftValue : randomRangeEnd}
-                onFocus={() => {
-                  setFocusedBound('end');
-                  setDraftValue(String(randomRangeEnd));
-                }}
-                onChange={(event) => {
-                  const raw = event.target.value;
-                  setDraftValue(raw);
-                  if (raw.trim() === '' || !onRandomRangeEndChange) return;
-                  const parsed = Number(raw);
-                  if (
-                    Number.isFinite(parsed) &&
-                    parsed >= randomRangeStart &&
-                    parsed <= randomRangeMax
-                  ) {
-                    onRandomRangeEndChange(parsed);
-                  }
-                }}
-                onBlur={() => commitEndDraft(draftValue)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter') {
-                    event.currentTarget.blur();
-                  }
-                }}
-                aria-label="Last random question"
-                className="history-range-input"
-              />
-            </div>
-          </div>
-        </div>
       </div>
     </>
   );

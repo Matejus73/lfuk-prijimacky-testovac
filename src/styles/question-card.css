@@ -28,7 +28,7 @@
   }
 
   .stats-item-forgetting {
-    color: color-mix(in srgb, var(--flag-red) 84%, var(--text));
+    color: var(--flag-red);
   }
 
   .stats-top-row {
@@ -70,6 +70,13 @@
     pointer-events: auto;
   }
 
+  @starting-style {
+    .workspace-inline-layer-active {
+      opacity: 0;
+      transform: translate3d(8px, 0, 0);
+    }
+  }
+
   .workspace-inline-layer-inactive {
     z-index: 1;
     opacity: 0;
@@ -77,7 +84,7 @@
     pointer-events: none;
     transition: opacity var(--duration-fast) var(--ease-fluid),
                 transform var(--duration-morph) var(--ease-fluid),
-                visibility 0ms linear var(--duration-fast);
+                visibility 0ms linear var(--duration-morph);
   }
 
   .workspace-inline-layer-inactive-left {
@@ -106,6 +113,13 @@
     pointer-events: auto;
   }
 
+  @starting-style {
+    .workspace-details-layer-active {
+      opacity: 0;
+      transform: translate3d(8px, 0, 0);
+    }
+  }
+
   .workspace-details-layer-inactive {
     position: absolute;
     top: 0;
@@ -117,7 +131,7 @@
     pointer-events: none;
     transition: opacity var(--duration-fast) var(--ease-fluid),
                 transform var(--duration-morph) var(--ease-fluid),
-                visibility 0ms linear var(--duration-fast);
+                visibility 0ms linear var(--duration-morph);
   }
 
   .workspace-details-layer-inactive-left {
@@ -142,7 +156,12 @@
     position: relative;
     color: var(--text-muted);
     transition: background-color var(--duration-fast) var(--ease-fluid),
-                color var(--duration-fast) var(--ease-fluid);
+                color var(--duration-fast) var(--ease-fluid),
+                transform var(--duration-press) var(--ease-press);
+  }
+
+  .stats-collapse-btn:active {
+    transform: scale(0.92);
   }
 
   .stats-collapse-btn:hover {
@@ -412,6 +431,23 @@
     margin-left: var(--space-2);
   }
 
+  .accuracy-bar-segment-knows,
+  .accuracy-bar-segment-almost,
+  .accuracy-bar-segment-doesnt-know,
+  .stats-coverage-fill {
+    box-shadow: var(--colored-bar-ring);
+  }
+
+  :root:not([data-stats-fx-knows='off']) .accuracy-bar-segment-knows,
+  :root:not([data-stats-fx-almost='off']) .accuracy-bar-segment-almost,
+  :root:not([data-stats-fx-doesnt-know='off']) .accuracy-bar-segment-doesnt-know,
+  :root:not([data-stats-fx-coverage='off']) .stats-coverage-fill {
+    box-shadow:
+      inset 0 1px 1.5px color-mix(in srgb, var(--white) var(--bar-top-rim), transparent),
+      inset 0 -1px 1px color-mix(in srgb, var(--black) var(--bar-bottom-rim), transparent),
+      var(--colored-bar-ring);
+  }
+
   /* Question card (elevated surface) & scroll frame */
   .question-card.question-card {
     position: relative;
@@ -457,6 +493,13 @@
     pointer-events: auto;
   }
 
+  @starting-style {
+    .workspace-card-layer-active {
+      opacity: 0;
+      transform: translate3d(12px, 0, 0);
+    }
+  }
+
   .workspace-card-layer-inactive {
     z-index: 1;
     opacity: 0;
@@ -464,7 +507,7 @@
     pointer-events: none;
     transition: opacity var(--duration-fast) var(--ease-fluid),
                 transform var(--duration-morph) var(--ease-fluid),
-                visibility 0ms linear var(--duration-fast);
+                visibility 0ms linear var(--duration-morph);
   }
 
   .workspace-card-layer-inactive-left {
@@ -622,7 +665,12 @@
     font-size: var(--font-fluid-base);
     border-radius: var(--radius-lg);
     transition: background-color var(--duration-base) var(--ease-fluid),
-                color var(--duration-base) var(--ease-fluid);
+                color var(--duration-base) var(--ease-fluid),
+                transform var(--duration-press) var(--ease-press);
+  }
+
+  .question-option-interactive:active {
+    transform: scale(0.992);
   }
 
   .question-option::after {
@@ -763,7 +811,12 @@
     font-weight: 600;
     transition: background-color var(--duration-base) var(--ease-fluid),
                 border-color var(--duration-base) var(--ease-fluid),
-                color var(--duration-base) var(--ease-fluid);
+                color var(--duration-base) var(--ease-fluid),
+                transform var(--duration-press) var(--ease-press);
+  }
+
+  .question-empty-btn:active:not(:disabled) {
+    transform: scale(0.97);
   }
 
   .question-empty-btn:focus-visible {
@@ -827,10 +880,10 @@
   }
 
   .copy-card-flash::after {
-    background-color: rgba(255, 255, 255, 0.11);
+    background-color: color-mix(in srgb, var(--copy-edge-color, var(--white)) 14%, transparent);
     box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.34),
-      0 0 22px -6px rgba(255, 255, 255, 0.16);
+      inset 0 0 0 1px color-mix(in srgb, var(--copy-edge-color, var(--white)) 36%, transparent),
+      0 0 22px -6px color-mix(in srgb, var(--copy-edge-color, var(--white)) 18%, transparent);
     animation: copy-surface-glow var(--duration-flash) forwards;
   }
 

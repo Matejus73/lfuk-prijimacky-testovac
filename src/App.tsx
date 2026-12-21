@@ -1,4 +1,6 @@
 import {
+  lazy,
+  Suspense,
   useCallback,
   useDeferredValue,
   useEffect,
@@ -10,15 +12,24 @@ import {
 import { QuestionHistory } from './components/history/QuestionHistory.tsx';
 import { DebugMenu } from './components/debug/DebugMenu.tsx';
 import { ModeToggle } from './components/common/ModeToggle.tsx';
-import { SitoLogoMorph } from './components/common/SitoLogoMorph.tsx';
+import { SitoLogo } from './components/common/SitoLogo.tsx';
+import {
+  PageRevealCurtain,
+  PageSuspendSignal,
+} from './components/common/PageTransitionLoader.tsx';
 import {
   HomeIcon,
   LearnIcon,
   SchoolIcon,
   SettingsIcon,
 } from './components/common/Icons.tsx';
-import { HomeView } from './components/home/HomeView.tsx';
-import { SchoolsView } from './components/schools/SchoolsView.tsx';
+
+const HomeView = lazy(() =>
+  import('./components/home/HomeView.tsx').then((mod) => ({ default: mod.HomeView })),
+);
+const SchoolsView = lazy(() =>
+  import('./components/schools/SchoolsView.tsx').then((mod) => ({ default: mod.SchoolsView })),
+);
 import {
   KeepAliveLayer,
   WorkspaceShell,
@@ -57,11 +68,11 @@ import type {
   TestSession,
 } from './types.ts';
 import {
-  areAnswersEqual,
   formatQuestionForClipboard,
   getQuestionEditDiff,
   getQuestionStats,
   getReshuffledOptionLabels,
+  isQuestionAnswerCorrect,
 } from './utils/questionUtils.ts';
 import { updateEdgeLightChannel } from './utils/edgeLight.ts';
 import {
@@ -71,6 +82,10 @@ import {
   pickAdjacentPracticeEntry,
   pickRandomPracticeCandidate,
 } from './utils/historyUtils.ts';
+import {
+  blurControlOnArrowNav,
+  shouldIgnoreGlobalArrowNav,
+} from './utils/keyboardNav.ts';
 import {
   buildRevisionPool,
   clearRetryFromQueue,
@@ -102,7 +117,9 @@ import {
   type RevisionFilterOptions,
 } from './utils/scoringUtils.ts';
 import {
+  hasStoredPracticePosition,
   loadStoredActiveTest,
+  loadStoredHistoryViewState,
   loadStoredPracticeAllSubjects,
   loadStoredPracticePosition,
   loadStoredQuestions,
@@ -114,6 +131,7 @@ import {
   loadStoredTestConfig,
   loadStoredTestHistory,
   saveStoredActiveTest,
+  saveStoredHistoryViewState,
   saveStoredPracticeAllSubjects,
   saveStoredPracticePosition,
   saveStoredQuestions,
@@ -140,7 +158,6 @@ import {
   loadStoredFakeStatsBackup,
   saveStoredFakeStatsBackup,
 } from './utils/debugSettings.ts';
-import { SitoEffectContext, type SitoEffectSettings } from './utils/sitoEffectContext.ts';
 import type { MotionDirection } from './utils/useAnimationHelpers.ts';
 
 const datasets: Record<Subject, Question[]> = {
@@ -161,15 +178,17 @@ const EMPTY_ALL_STATS: AllStats = {
 const MAX_REVISION_TRAIL = 200;
 
 const stripUnassignedFlags = (allStats: AllStats): AllStats => {
-  let changed = false;
-  const nextStats: AllStats = {
-    Biology: { ...allStats.Biology },
-    Chemistry: { ...allStats.Chemistry },
-  };
+  let nextStats: AllStats | null = null;
   for (const subject of ['Biology', 'Chemistry'] as const) {
-    for (const [questionId, entry] of Object.entries(allStats[subject])) {
+    const subjectStats = allStats[subject];
+    for (const [questionId, entry] of Object.entries(subjectStats)) {
       if (entry.flag === 'gray') {
-        changed = true;
+        if (!nextStats) {
+          nextStats = {
+            Biology: { ...allStats.Biology },
+            Chemistry: { ...allStats.Chemistry },
+          };
+        }
         const updated = setQuestionFlag(entry, undefined);
         if (updated) {
           nextStats[subject][questionId] = updated;
@@ -179,7 +198,7 @@ const stripUnassignedFlags = (allStats: AllStats): AllStats => {
       }
     }
   }
-  return changed ? nextStats : allStats;
+  return nextStats ?? allStats;
 };
 
 const resolveRevisionFilterForScope = (
@@ -292,8 +311,31 @@ export default function App() {
     end: questions[initialPracticePosition.subject].length,
   }));
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [activePage, setActivePage] = useState<AppPage>('home');
-  const [cornerLogoHovered, setCornerLogoHovered] = useState(false);
+  const [pageCurtain, setPageCurtain] = useState<{ active: boolean; label: string }>({
+    active: false,
+    label: 'Loading page',
+  });
+  const handlePageSuspendChange = useCallback((active: boolean, label?: string) => {
+    setPageCurtain((prev) => ({
+      active,
+      label: label ?? prev.label,
+    }));
+  }, []);
+  const [initialUrlMode] = useState<AppMode | null>(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      const param = new URLSearchParams(window.location.search).get('mode');
+      if (param === 'practice' || param === 'revision' || param === 'test') {
+        return param;
+      }
+    } catch {
+      // Ignore invalid URL environments.
+    }
+    return null;
+  });
+  const [activePage, setActivePage] = useState<AppPage>(() =>
+    initialUrlMode !== null || hasStoredPracticePosition() ? 'workspace' : 'home',
+  );
   const [selectedSchoolId, setSelectedSchoolId] = useState<SchoolId>(() =>
     loadStoredSelectedSchoolId(),
   );
@@ -314,7 +356,7 @@ export default function App() {
     }),
     [questions.Biology, questions.Chemistry],
   );
-  const [appMode, setAppMode] = useState<AppMode>('practice');
+  const [appMode, setAppMode] = useState<AppMode>(() => initialUrlMode ?? 'practice');
   const [lastNonTestMode, setLastNonTestMode] = useState<'practice' | 'revision'>('practice');
   const [hasVisitedTest, setHasVisitedTest] = useState(false);
   const [testPhase, setTestPhase] = useState<TestPhase>('setup');
@@ -342,33 +384,6 @@ export default function App() {
   );
   const [releaseVersionEnabled, setReleaseVersionEnabled] = useState<boolean>(
     () => initialDebugSettings.releaseVersion,
-  );
-  const [logoHoverHole, setLogoHoverHole] = useState<number>(
-    () => initialDebugSettings.logoHoverHole,
-  );
-  const [logoHoverRadius, setLogoHoverRadius] = useState<number>(
-    () => initialDebugSettings.logoHoverRadius,
-  );
-  const [logoLoadSpeed, setLogoLoadSpeed] = useState<number>(
-    () => initialDebugSettings.logoLoadSpeed,
-  );
-  const [logoGap, setLogoGap] = useState<number>(
-    () => initialDebugSettings.logoGap,
-  );
-  const [logoGridSize, setLogoGridSize] = useState<number>(
-    () => initialDebugSettings.logoGridSize,
-  );
-  const [logoSmoothness, setLogoSmoothness] = useState<number>(
-    () => initialDebugSettings.logoSmoothness,
-  );
-  const [logoSdfRandomness, setLogoSdfRandomness] = useState<number>(
-    () => initialDebugSettings.logoSdfRandomness,
-  );
-  const [logoRuggedness, setLogoRuggedness] = useState<number>(
-    () => initialDebugSettings.logoRuggedness,
-  );
-  const [logoRoughness, setLogoRoughness] = useState<number>(
-    () => initialDebugSettings.logoRoughness,
   );
   const fakeStatsSeedRef = useRef(1337);
   const [activeTestSession, setActiveTestSession] = useState<TestSession | null>(() =>
@@ -555,8 +570,14 @@ export default function App() {
   const copyPulseIdRef = useRef(0);
   const copyPulseTimerRef = useRef<number | null>(null);
   const copyStatusTimerRef = useRef<number | null>(null);
-  const [historySearch, setHistorySearch] = useState('');
-  const [historySort, setHistorySort] = useState<HistorySort>('ascending');
+  const [initialHistoryViewState] = useState(() => loadStoredHistoryViewState());
+  const [historySearch, setHistorySearch] = useState(initialHistoryViewState.searchQuery);
+  const [historySort, setHistorySort] = useState<HistorySort>(initialHistoryViewState.sortOption);
+  useEffect(() => {
+    schedulePersist('history-view-state', () =>
+      saveStoredHistoryViewState({ searchQuery: historySearch, sortOption: historySort }),
+    );
+  }, [historySearch, historySort]);
   const [expandedHistoryIds, setExpandedHistoryIds] = useState<Set<string>>(new Set());
   const [editingQuestion, setEditingQuestion] = useState<EditableQuestion | null>(null);
   const [editingForcedState, setEditingForcedState] = useState<ForcedKnowledgeState | undefined>(
@@ -860,7 +881,18 @@ export default function App() {
     if (headerEl) observer.observe(headerEl);
     if (controlsSlotEl) observer.observe(controlsSlotEl);
     if (tabsSlotEl) observer.observe(tabsSlotEl);
-    headerEl?.addEventListener('transitionend', scheduleStatsBarAlignment);
+    const handleHeaderTransitionEnd = (event: TransitionEvent) => {
+      if (
+        event.propertyName === 'height' ||
+        event.propertyName === 'padding-top' ||
+        event.propertyName === 'padding-bottom' ||
+        event.propertyName === 'flex-grow' ||
+        event.propertyName === 'grid-template-columns'
+      ) {
+        scheduleStatsBarAlignment();
+      }
+    };
+    headerEl?.addEventListener('transitionend', handleHeaderTransitionEnd);
     window.addEventListener('resize', scheduleStatsBarAlignment);
 
     let cancelled = false;
@@ -878,7 +910,7 @@ export default function App() {
         window.cancelAnimationFrame(alignRafId);
       }
       observer.disconnect();
-      headerEl?.removeEventListener('transitionend', scheduleStatsBarAlignment);
+      headerEl?.removeEventListener('transitionend', handleHeaderTransitionEnd);
       window.removeEventListener('resize', scheduleStatsBarAlignment);
     };
   }, [activePage, hasHeaderControls, hasVisitedTest, workspaceSection]);
@@ -933,16 +965,14 @@ export default function App() {
     schedulePersist('revision-adaptive', () => saveStoredRevisionAdaptive(adaptiveRevision));
   }, [adaptiveRevision]);
 
-  const didMountPracticePositionRef = useRef(false);
   useEffect(() => {
-    if (!didMountPracticePositionRef.current) {
-      didMountPracticePositionRef.current = true;
+    if (activePage !== 'workspace' || isTestMode || !currentQuestion?.id) {
       return;
     }
     schedulePersist('practice-position', () =>
-      saveStoredPracticePosition(currentSubject, practiceQuestion.id),
+      saveStoredPracticePosition(activeCardSubject, currentQuestion.id),
     );
-  }, [currentSubject, practiceQuestion.id]);
+  }, [activeCardSubject, activePage, currentQuestion?.id, isTestMode]);
 
   const didMountTestConfigRef = useRef(false);
   useEffect(() => {
@@ -1735,12 +1765,8 @@ export default function App() {
   ]);
 
   const handleCheckAnswer = useCallback(() => {
-    const correctLabels = displayedOptions
-      .filter((option) => option.is_correct)
-      .map((option) => option.label);
     const scoreWeight = displayedOptions.length / currentQuestion.options.length;
-    const isCorrect =
-      selectedLabels.length > 0 && areAnswersEqual(selectedLabels, correctLabels);
+    const isCorrect = isQuestionAnswerCorrect(displayedOptions, selectedLabels);
 
     const previousQuestionStats = getQuestionStats(
       stats,
@@ -2295,6 +2321,73 @@ export default function App() {
     otherSubjectRevisionCount,
   ]);
 
+  useEffect(() => {
+    if (
+      activePage !== 'workspace' ||
+      isTestMode ||
+      isEditing ||
+      isSettingsOpen ||
+      Boolean(revisionEmptyState)
+    ) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+      const target = event.target as HTMLElement | null;
+      if (shouldIgnoreGlobalArrowNav(target)) {
+        return;
+      }
+
+      if (event.key === 'ArrowLeft') {
+        if (isPrevDisabled) return;
+        event.preventDefault();
+        blurControlOnArrowNav(target);
+        handlePrev();
+        return;
+      }
+
+      if (event.key === 'ArrowRight') {
+        if (isNextDisabled) return;
+        event.preventDefault();
+        blurControlOnArrowNav(target);
+        handleNext();
+        return;
+      }
+
+      if (event.key === 'Enter') {
+        if (
+          target &&
+          (target.tagName === 'BUTTON' ||
+            target.tagName === 'A' ||
+            Boolean(target.closest('button, a, [role="button"]')))
+        ) {
+          return;
+        }
+        if (!isEvaluated) {
+          event.preventDefault();
+          handleCheckAnswer();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [
+    activePage,
+    handleCheckAnswer,
+    handleNext,
+    handlePrev,
+    isEditing,
+    isEvaluated,
+    isNextDisabled,
+    isPrevDisabled,
+    isSettingsOpen,
+    isTestMode,
+    revisionEmptyState,
+  ]);
+
   const copyEnvClass =
     copyPulseKey > 0
       ? copyPulseKey % 2 === 1
@@ -2436,6 +2529,26 @@ export default function App() {
     [closeEditMode],
   );
 
+  // Pre-mount the Test layer on idle once workspace is open so switching to Test glides cleanly on the very first click
+  useEffect(() => {
+    if (activePage !== 'workspace' || hasVisitedTest) return;
+    if (typeof window === 'undefined') return;
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(() => setHasVisitedTest(true), { timeout: 350 });
+      return () => {
+        win.cancelIdleCallback?.(idleId);
+      };
+    }
+    const timerId = window.setTimeout(() => setHasVisitedTest(true), 120);
+    return () => {
+      window.clearTimeout(timerId);
+    };
+  }, [activePage, hasVisitedTest]);
+
   const handleCloseSettings = useCallback(() => {
     setIsSettingsOpen(false);
   }, []);
@@ -2474,41 +2587,13 @@ export default function App() {
     </button>
   );
 
-  const sitoEffectValue = useMemo<SitoEffectSettings>(
-    () => ({
-      hoverHole: logoHoverHole,
-      cursorRadius: logoHoverRadius,
-      loadSpeed: logoLoadSpeed,
-      gap: logoGap,
-      gridSize: logoGridSize,
-      smoothness: logoSmoothness,
-      sdfRandomness: logoSdfRandomness,
-      ruggedness: logoRuggedness,
-      roughness: logoRoughness,
-    }),
-    [
-      logoGap,
-      logoGridSize,
-      logoHoverHole,
-      logoHoverRadius,
-      logoLoadSpeed,
-      logoRoughness,
-      logoRuggedness,
-      logoSdfRandomness,
-      logoSmoothness,
-    ],
-  );
-
   return (
-    <SitoEffectContext.Provider value={sitoEffectValue}>
-      <div className="app-frame flex min-h-screen w-full bg-slate-100 lg:h-screen lg:overflow-hidden">
+    <div className="app-frame flex min-h-screen w-full bg-slate-100 lg:h-[100dvh] lg:overflow-hidden">
       <aside className="app-sidebar" aria-label="Left sidebar">
         <div className="sidebar-top">
           <button
             type="button"
             onClick={() => handleOpenPage('home')}
-            onMouseEnter={() => setCornerLogoHovered(true)}
-            onMouseLeave={() => setCornerLogoHovered(false)}
             className={`sidebar-logo-btn cursor-pointer ${
               activePage === 'home' ? 'sidebar-logo-btn-active' : ''
             }`.trim()}
@@ -2516,12 +2601,9 @@ export default function App() {
             data-tooltip="SITO · Home"
             data-tooltip-placement="right"
           >
-            <SitoLogoMorph
+            <SitoLogo
               className="sidebar-corner-logo"
               ariaLabel="SITO"
-              hoverMode="uniform"
-              playIntro={false}
-              hovered={cornerLogoHovered}
             />
           </button>
         </div>
@@ -2574,7 +2656,7 @@ export default function App() {
 
         <div className="sidebar-footer">{settingsButton()}</div>
       </aside>
-      <div className="app-main-col flex min-h-0 min-w-0 flex-1 flex-col">
+      <div className="app-main-col relative flex min-h-0 min-w-0 flex-1 flex-col">
         {activePage === 'workspace' && (
           <header className="app-topbar" aria-label="Top bar">
             <div className="app-topbar-left" />
@@ -2596,21 +2678,40 @@ export default function App() {
           }`.trim()}
         >
           {activePage === 'home' ? (
-            <HomeView
-              activeSchool={activeSchool}
-              onStartMode={handleStartWorkspaceMode}
-              onOpenSchools={() => handleOpenPage('schools')}
-            />
+            <div key="page-home" className="page-transition-stage">
+              <Suspense
+                fallback={
+                  <PageSuspendSignal label="Loading home" onChange={handlePageSuspendChange} />
+                }
+              >
+                <HomeView
+                  activeSchool={activeSchool}
+                  onStartMode={handleStartWorkspaceMode}
+                />
+              </Suspense>
+            </div>
           ) : activePage === 'schools' ? (
-            <SchoolsView
-              schools={SCHOOLS}
-              selectedSchoolId={selectedSchoolId}
-              activeSchoolTotalQuestions={combinedKnowledgeSummary.total}
-              activeSchoolAnsweredQuestions={combinedKnowledgeSummary.answeredCount}
-              onSelectSchool={handleSelectSchool}
-              onLaunchMode={handleStartWorkspaceMode}
-            />
+            <div key="page-schools" className="page-transition-stage">
+              <Suspense
+                fallback={
+                  <PageSuspendSignal label="Loading schools" onChange={handlePageSuspendChange} />
+                }
+              >
+                <SchoolsView
+                  schools={SCHOOLS}
+                  selectedSchoolId={selectedSchoolId}
+                  activeSchoolTotalQuestions={combinedKnowledgeSummary.total}
+                  activeSchoolAnsweredQuestions={combinedKnowledgeSummary.answeredCount}
+                  onSelectSchool={handleSelectSchool}
+                  onLaunchMode={handleStartWorkspaceMode}
+                />
+              </Suspense>
+            </div>
           ) : (
+            <div
+              key="page-workspace"
+              className="page-transition-stage page-transition-stage-workspace"
+            >
             <div
               ref={appLayoutRef}
               className={`app-layout grid w-full items-start lg:h-full lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.55fr)_minmax(18.5rem,0.78fr)] ${copyEnvClass}`.trim()}
@@ -2746,8 +2847,10 @@ export default function App() {
             renderPortals={hasVisitedTest ? renderTestPortals : undefined}
           />
             </div>
+            </div>
           )}
         </main>
+        <PageRevealCurtain active={pageCurtain.active} label={pageCurtain.label} />
       </div>
       <DebugMenu
         isOpen={isSettingsOpen}
@@ -2757,26 +2860,7 @@ export default function App() {
         onReseedFakeStats={handleReseedFakeStats}
         releaseVersionEnabled={releaseVersionEnabled}
         onToggleReleaseVersion={handleToggleReleaseVersion}
-        logoHoverHole={logoHoverHole}
-        onChangeLogoHoverHole={setLogoHoverHole}
-        logoHoverRadius={logoHoverRadius}
-        onChangeLogoHoverRadius={setLogoHoverRadius}
-        logoLoadSpeed={logoLoadSpeed}
-        onChangeLogoLoadSpeed={setLogoLoadSpeed}
-        logoGap={logoGap}
-        onChangeLogoGap={setLogoGap}
-        logoGridSize={logoGridSize}
-        onChangeLogoGridSize={setLogoGridSize}
-        logoSmoothness={logoSmoothness}
-        onChangeLogoSmoothness={setLogoSmoothness}
-        logoSdfRandomness={logoSdfRandomness}
-        onChangeLogoSdfRandomness={setLogoSdfRandomness}
-        logoRuggedness={logoRuggedness}
-        onChangeLogoRuggedness={setLogoRuggedness}
-        logoRoughness={logoRoughness}
-        onChangeLogoRoughness={setLogoRoughness}
       />
-      </div>
-    </SitoEffectContext.Provider>
+    </div>
   );
 }

@@ -41,7 +41,7 @@ export const IconButton = memo(function IconButton({
       data-tooltip={title}
       aria-label={normalizedAriaLabel}
       aria-pressed={ariaPressed}
-      className={`icon-btn flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center shadow-2xs disabled:cursor-not-allowed disabled:opacity-40 ${activeClass} ${className}`.trim()}
+      className={`icon-btn flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center disabled:cursor-not-allowed disabled:opacity-40 ${activeClass} ${className}`.trim()}
     >
       {children}
     </button>

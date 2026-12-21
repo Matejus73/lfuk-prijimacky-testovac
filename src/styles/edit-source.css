@@ -28,7 +28,7 @@
   }
 
   .edit-images-toggle-btn:hover {
-    color: var(--edit);
+    color: var(--edit-text);
   }
 
   .edit-images-toggle-btn:focus-visible {
@@ -206,11 +206,14 @@
     color: var(--text-muted);
     text-align: center;
     opacity: 1;
-    transition: opacity var(--duration-morph) var(--ease-fluid);
+    transform: scale(1);
+    transition: opacity var(--duration-morph) var(--ease-fluid),
+                transform var(--duration-morph) var(--ease-fluid);
   }
 
   .edit-source-placeholder-hidden {
     opacity: 0;
+    transform: scale(0.985);
     pointer-events: none;
   }
 
@@ -221,7 +224,7 @@
     background: linear-gradient(
       90deg,
       transparent 0%,
-      rgba(255, 255, 255, 0.06) 50%,
+      color-mix(in srgb, var(--text) 7%, transparent) 50%,
       transparent 100%
     );
     transform: translate3d(-100%, 0, 0);
@@ -268,7 +271,7 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    color: var(--edit);
+    color: var(--edit-text);
     line-height: 1;
     pointer-events: none;
     animation: edit-indicator-in var(--duration-fast) var(--ease-fluid) both;
@@ -298,7 +301,7 @@
     justify-content: center;
     border-radius: var(--radius-pill);
     background-color: var(--surface);
-    color: var(--edit);
+    color: var(--edit-text);
     pointer-events: none;
     animation: edit-indicator-in var(--duration-fast) var(--ease-fluid) both;
   }

@@ -14,3 +14,5 @@ export const PRACTICE_ALL_SUBJECTS_STORAGE_KEY = 'testovac-practice-all-subjects
 export const REVISION_ALL_SUBJECTS_STORAGE_KEY = 'testovac-revision-all-subjects';
 export const REVISION_ADAPTIVE_STORAGE_KEY = 'testovac-revision-adaptive';
 export const SELECTED_SCHOOL_STORAGE_KEY = 'testovac-selected-school';
+export const HISTORY_VIEW_STATE_STORAGE_KEY = 'testovac-history-view-state';
+export const HISTORY_SCROLL_ANCHORS_STORAGE_KEY = 'testovac-history-scroll-anchors';

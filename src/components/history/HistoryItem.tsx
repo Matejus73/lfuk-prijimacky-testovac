@@ -101,7 +101,7 @@ export const HistoryItem = memo(function HistoryItem({
   return (
     <div
       data-drawer-settling={isDrawerSettling ? '1' : undefined}
-      className={`history-item shadow-2xs ${
+      className={`history-item ${
         isCurrent ? 'history-item-current' : ''
       } ${isExpanded ? 'history-item-expanded' : ''}`}
     >

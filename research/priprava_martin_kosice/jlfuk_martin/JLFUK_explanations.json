@@ -1,0 +1,702 @@
+[
+  {
+    "id": "JLFUK_BIO_01",
+    "subject": "Biology",
+    "topic": "Cytológia",
+    "correct_label": "b",
+    "explanation": "Mitochondrie a plastidy majú vlastnú kruhovú DNA prokaryotického typu a 70S ribozómy (endosymbiotická teória)."
+  },
+  {
+    "id": "JLFUK_BIO_02",
+    "subject": "Biology",
+    "topic": "Cytológia",
+    "correct_label": "c",
+    "explanation": "Baktérie majú bunkovú stenu z peptidoglykánu (mureínu), 70S ribozómy a nemajú jadrový obal ani membránové organely."
+  },
+  {
+    "id": "JLFUK_BIO_03",
+    "subject": "Biology",
+    "topic": "Bunkový cyklus",
+    "correct_label": "c",
+    "explanation": "V anafáze mitózy sa skrátia vlákna deliaceho vretienka a sesterské chromatidy (budúce dcérske chromozómy) putujú k opačným pólom."
+  },
+  {
+    "id": "JLFUK_BIO_04",
+    "subject": "Biology",
+    "topic": "Cytológia",
+    "correct_label": "b",
+    "explanation": "Na⁺/K⁺-ATPáza je primárny aktívny transport: čerpá 3 Na⁺ z bunky a 2 K⁺ do bunky proti elektrochemickému gradientu za spotreby 1 ATP."
+  },
+  {
+    "id": "JLFUK_BIO_05",
+    "subject": "Biology",
+    "topic": "Chemické zloženie buniek",
+    "correct_label": "c",
+    "explanation": "Disulfidické mostíky (-S-S-) vznikajú oxidáciou tiolových skupín dvoch cysteínových zvyškov a kovalentne stabilizujú terciárnu (príp. kvartérnu) štruktúru proteínov."
+  },
+  {
+    "id": "JLFUK_BIO_06",
+    "subject": "Biology",
+    "topic": "Mikrobiológia",
+    "correct_label": "b",
+    "explanation": "Retrovírusy sú obalené RNA vírusy, ktoré enzýmom reverzná transkriptáza prepisujú svoju RNA do provírusovej DNA."
+  },
+  {
+    "id": "JLFUK_BIO_07",
+    "subject": "Biology",
+    "topic": "Mikrobiológia",
+    "correct_label": "b",
+    "explanation": "Pôvodcom malárie je výtrusovec Plasmodium (prvok). Borelióza a tetanus sú bakteriálne, kliešťová encefalitída je vírusová."
+  },
+  {
+    "id": "JLFUK_BIO_08",
+    "subject": "Biology",
+    "topic": "Botanika",
+    "correct_label": "b",
+    "explanation": "Floém (lyko) tvoria živé sitkovice so sprievodnými bunkami; vedie organické látky (najmä sacharózu) z miesta syntézy do ostatných častí rastliny."
+  },
+  {
+    "id": "JLFUK_BIO_09",
+    "subject": "Biology",
+    "topic": "Botanika",
+    "correct_label": "b",
+    "explanation": "Svetelná fáza fotosyntézy zabezpečuje fotolýzu vody (uvoľnenie O₂), redukciu NADP⁺ na NADPH + H⁺ a fotofosforyláciu ADP na ATP."
+  },
+  {
+    "id": "JLFUK_BIO_10",
+    "subject": "Biology",
+    "topic": "Botanika",
+    "correct_label": "a",
+    "explanation": "Nahosemenné rastliny nemajú piestik ani uzavretý semenník; vajíčka sú nahé na šupinách (plodolistoch) a semená nie sú chránené oplodím."
+  },
+  {
+    "id": "JLFUK_BIO_11",
+    "subject": "Biology",
+    "topic": "Mikrobiológia a huby",
+    "correct_label": "b",
+    "explanation": "Huby majú bunkovú stenu tvorenú prevažne chitínom (ako článkonožce) a ako zásobný polysacharid ukladajú glykogén (ako živočíchy)."
+  },
+  {
+    "id": "JLFUK_BIO_12",
+    "subject": "Biology",
+    "topic": "Zoológia",
+    "correct_label": "b",
+    "explanation": "Ploskavce sú acélomáty: priestor medzi telovou stenou a tráviacou dutinou vypĺňa parenchým/mezenchým a osmoreguláciu zabezpečujú protonefrídie."
+  },
+  {
+    "id": "JLFUK_BIO_13",
+    "subject": "Biology",
+    "topic": "Zoológia",
+    "correct_label": "b",
+    "explanation": "Pavúkovce (klepietkavce) majú telo rozlíšené na hlavohruď a bruško, klepietka (chelicery), hmatadlá (pedipalpy), 4 páry kráčavých nôh a žiadne tykadlá."
+  },
+  {
+    "id": "JLFUK_BIO_14",
+    "subject": "Biology",
+    "topic": "Zoológia",
+    "correct_label": "b",
+    "explanation": "Obojživelníky majú trojdielne srdce (pravá a ľavá predsieň + spoločná komora), preto sú dva obehy oddelené len čiastočne."
+  },
+  {
+    "id": "JLFUK_BIO_15",
+    "subject": "Biology",
+    "topic": "Biológia človeka",
+    "correct_label": "b",
+    "explanation": "Zrelé ľudské erytrocyty nemajú jadro ani mitochondrie, čím uvoľňujú priestor pre hemoglobín a samotný transportovaný O₂ nespotrebúvajú."
+  },
+  {
+    "id": "JLFUK_BIO_16",
+    "subject": "Biology",
+    "topic": "Biológia človeka",
+    "correct_label": "b",
+    "explanation": "Ľudská chrbtica sa štandardne skladá zo 7 krčných, 12 hrudných, 5 driekových stavcov, krížovej kosti (5 zrastených) a kostrče (4–5 zrastených)."
+  },
+  {
+    "id": "JLFUK_BIO_17",
+    "subject": "Biology",
+    "topic": "Biológia človeka",
+    "correct_label": "b",
+    "explanation": "Sarkoméra priečne pruhovaného svalu je tvorená tenkými filamentmi aktínu a hrubými filamentmi myozínu, ktoré sa za spotreby ATP po sebe zasúvajú."
+  },
+  {
+    "id": "JLFUK_BIO_18",
+    "subject": "Biology",
+    "topic": "Biológia človeka",
+    "correct_label": "c",
+    "explanation": "B-lymfocyty po aktivácii antigénom proliferujú a diferencujú sa na plazmatické bunky, ktoré syntetizujú imunoglobulíny (špecifickú humorálnu imunitu)."
+  },
+  {
+    "id": "JLFUK_BIO_19",
+    "subject": "Biology",
+    "topic": "Biológia človeka",
+    "correct_label": "b",
+    "explanation": "Malý (pľúcny) krvný obeh vedie odkysličenú krv pľúcnym kmeňom z pravej komory do pľúc a okysličenú krv štyrmi pľúcnymi žilami do ľavej predsiene."
+  },
+  {
+    "id": "JLFUK_BIO_20",
+    "subject": "Biology",
+    "topic": "Biológia človeka",
+    "correct_label": "b",
+    "explanation": "VC = TV + IRV + ERV (dychový objem + inspiračný rezervný objem + exspiračný rezervný objem). Reziduálny objem sa do VC nezapočítava."
+  },
+  {
+    "id": "JLFUK_BIO_21",
+    "subject": "Biology",
+    "topic": "Biológia človeka",
+    "correct_label": "b",
+    "explanation": "Slinná amyláza (ptyalín) začína štiepiť škrob v ústnej dutine; pepsín pôsobí v žalúdku a trypsín v tenkom čreve."
+  },
+  {
+    "id": "JLFUK_BIO_22",
+    "subject": "Biology",
+    "topic": "Biológia človeka",
+    "correct_label": "b",
+    "explanation": "Žlč sa tvorí v pečeni, neobsahuje tráviace enzýmy, ale soli žlčových kyselín znižujú povrchové napätie tukov a emulgujú ich."
+  },
+  {
+    "id": "JLFUK_BIO_23",
+    "subject": "Biology",
+    "topic": "Biológia človeka",
+    "correct_label": "c",
+    "explanation": "Glomerulárna filtrácia cez bazálnu membránu a podocyty neprepúšťa za normálneho stavu krvné bunky ani väčšinu plazmatických bielkovín."
+  },
+  {
+    "id": "JLFUK_BIO_24",
+    "subject": "Biology",
+    "topic": "Biológia človeka",
+    "correct_label": "b",
+    "explanation": "Sympatikus pripravuje organizmus na záťaž ('fight or flight'): zvyšuje srdcovú frekvenciu a tlak, dilatuje bronchy i zrenice a tlmí motilitu GIT."
+  },
+  {
+    "id": "JLFUK_BIO_25",
+    "subject": "Biology",
+    "topic": "Biológia človeka",
+    "correct_label": "b",
+    "explanation": "Čapíky (3 typy podľa citlivosti na vlnové dĺžky) umožňujú farebné fotopické videnie a najhustejšie sú v centrálnej jamke žltej škvrny."
+  },
+  {
+    "id": "JLFUK_BIO_26",
+    "subject": "Biology",
+    "topic": "Biológia človeka",
+    "correct_label": "b",
+    "explanation": "Parathormón produkovaný prištítnyni telieskami zvyšuje kalcémiu (Ca²⁺ v krvi); jeho antagonistom je kalcitonín zo štítnej žľazy."
+  },
+  {
+    "id": "JLFUK_BIO_27",
+    "subject": "Biology",
+    "topic": "Biológia človeka",
+    "correct_label": "b",
+    "explanation": "ADH a oxytocín vznikajú v neurosekrečných jadrách hypotalamu a axónmi sa transportujú do neurohypofýzy, kde sa skladujú a uvoľňujú."
+  },
+  {
+    "id": "JLFUK_BIO_28",
+    "subject": "Biology",
+    "topic": "Rozmnožovanie a vývin",
+    "correct_label": "c",
+    "explanation": "Pri spermatogenéze vznikajú 4 rovnocenné spermie, pri oogenéze prebieha nerovnomerné delenie cytoplazmy za vzniku 1 veľkého vajíčka a pólových teliesok."
+  },
+  {
+    "id": "JLFUK_BIO_29",
+    "subject": "Biology",
+    "topic": "Molekulárna biológia",
+    "correct_label": "b",
+    "explanation": "Podľa Chargaffových pravidiel v dsDNA platí C = G = 22 %, spolu C + G = 44 %. Zvyšných 56 % tvorí A + T rovným dielom => A = 28 %."
+  },
+  {
+    "id": "JLFUK_BIO_30",
+    "subject": "Biology",
+    "topic": "Molekulárna biológia",
+    "correct_label": "b",
+    "explanation": "RNA používa uracil (U) namiesto tymínu (T) a párovanie je antiparalelné: 3'-U-A-C-5' na tRNA sa páruje s 5'-A-U-G-3' na mRNA."
+  },
+  {
+    "id": "JLFUK_BIO_31",
+    "subject": "Biology",
+    "topic": "Genetika",
+    "correct_label": "c",
+    "explanation": "Fenotypový štiepny pomer pri AaBb × AaBb je 9 : 3 : 3 : 1. Najmenšia skupina aabb tvorí 1/16 = 6,25 % potomstva."
+  },
+  {
+    "id": "JLFUK_BIO_32",
+    "subject": "Biology",
+    "topic": "Genetika človeka",
+    "correct_label": "d",
+    "explanation": "Krížením Iᴬi × Iᴮi vznikajú genotypy IᴬIᴮ (AB), Iᴬi (A), Iᴮi (B) a ii (0) s rovnakou pravdepodobnosťou po 25 %."
+  },
+  {
+    "id": "JLFUK_BIO_33",
+    "subject": "Biology",
+    "topic": "Genetika človeka",
+    "correct_label": "b",
+    "explanation": "Otec (XʰY) odovzdáva synom chromozóm Y (od zdravej matky XᴴXᴴ dostanú Xᴴ -> zdraví XᴴY) a všetkým dcéram odovzdá Xʰ (zdravé prenášačky XᴴXʰ)."
+  },
+  {
+    "id": "JLFUK_BIO_34",
+    "subject": "Biology",
+    "topic": "Populačná genetika",
+    "correct_label": "c",
+    "explanation": "q² = 0,09 => q = 0,3; p = 1 - 0,3 = 0,7. Podiel heterozygotov je 2pq = 2 × 0,7 × 0,3 = 0,42, teda 42 %."
+  },
+  {
+    "id": "JLFUK_BIO_35",
+    "subject": "Biology",
+    "topic": "Cytogenetika",
+    "correct_label": "b",
+    "explanation": "Downov syndróm je najčastejšie spôsobený trizómiou 21. chromozómu; u muža sa zapisuje karyotypom 47,XY,+21."
+  },
+  {
+    "id": "JLFUK_BIO_36",
+    "subject": "Biology",
+    "topic": "Biotechnológie",
+    "correct_label": "b",
+    "explanation": "PCR umožňuje v cykloch denaturácie, nasadnutia primerov a elongácie pomocou termostabilnej DNA polymerázy exponenciálne namnožiť vybraný úsek DNA."
+  },
+  {
+    "id": "JLFUK_BIO_37",
+    "subject": "Biology",
+    "topic": "Evolučná biológia",
+    "correct_label": "b",
+    "explanation": "Analógne orgány majú rovnakú funkciu pri odlišnom pôvode a stavbe (výsledok konvergencie); homológne majú spoločný pôvod."
+  },
+  {
+    "id": "JLFUK_BIO_38",
+    "subject": "Biology",
+    "topic": "Ekológia",
+    "correct_label": "c",
+    "explanation": "Pri mykoríze huba dodáva rastline vodu a minerálne živiny, kým rastlina dodáva hube organické asimiláty — ide o obojstranne prospešný mutualizmus."
+  },
+  {
+    "id": "JLFUK_BIO_39",
+    "subject": "Biology",
+    "topic": "Ekológia",
+    "correct_label": "a",
+    "explanation": "Podľa Lindemanovho pravidla ekologickej účinnosti prechádza do vyššej trofickej úrovne v priemere okolo 10 % energie; zvyšok sa stratí dýchaním ako teplo a nestrávené zvyšky."
+  },
+  {
+    "id": "JLFUK_BIO_40",
+    "subject": "Biology",
+    "topic": "Ekológia",
+    "correct_label": "b",
+    "explanation": "Hľuzkové baktérie rodu Rhizobium obsahujú enzým nitrogenázu, ktorým redukujú atmosférický dusík N₂ na amónnu formu využiteľnú rastlinou."
+  },
+  {
+    "id": "JLFUK_CHEM_01",
+    "subject": "Chemistry",
+    "topic": "Štruktúra atómu",
+    "correct_label": "c",
+    "explanation": "Maximálna kapacita n-tej vrstvy je 2n². Pre n = 3 platí 2 × 3² = 18 elektrónov (orbitály 3s, 3p, 3d)."
+  },
+  {
+    "id": "JLFUK_CHEM_02",
+    "subject": "Chemistry",
+    "topic": "Periodická sústava",
+    "correct_label": "b",
+    "explanation": "V perióde zľava doprava elektronegativita rastie: Si (1,9) < P (2,2) < S (2,6) < Cl (3,2). Ostatné rady klesajú alebo sú pomiešané."
+  },
+  {
+    "id": "JLFUK_CHEM_03",
+    "subject": "Chemistry",
+    "topic": "Chemická väzba",
+    "correct_label": "a",
+    "explanation": "Uhlík v metáne tvorí štyri ekvivalentné jednoduché σ-väzby v hybridizácii sp³, čo dáva pravidelný štvorsten (tetraéder) s väzbovým uhlom 109,5°."
+  },
+  {
+    "id": "JLFUK_CHEM_04",
+    "subject": "Chemistry",
+    "topic": "Anorganické názvoslovie",
+    "correct_label": "b",
+    "explanation": "Anión hydrogénfosforečnanu má náboj 2− (HPO₄²⁻) a vápenatý katión je Ca²⁺, teda vzorec je CaHPO₄."
+  },
+  {
+    "id": "JLFUK_CHEM_05",
+    "subject": "Chemistry",
+    "topic": "Koordinačné zlúčeniny",
+    "correct_label": "b",
+    "explanation": "4 × (+1) pre K⁺ + x + 6 × (−1) pre CN⁻ = 0 => x = +2 (Feᴵᴵ)."
+  },
+  {
+    "id": "JLFUK_CHEM_06",
+    "subject": "Chemistry",
+    "topic": "Stechiometrické výpočty",
+    "correct_label": "b",
+    "explanation": "CaCO₃ → CaO + CO₂. n(CO₂) = 4,48 / 22,4 = 0,2 mol = n(CaCO₃). m(CaCO₃) = 0,2 × 100 = 20 g."
+  },
+  {
+    "id": "JLFUK_CHEM_07",
+    "subject": "Chemistry",
+    "topic": "Roztoky",
+    "correct_label": "c",
+    "explanation": "Hmotnosť NaCl je 200 × 0,30 = 60 g. Výsledná hmotnosť 12 % roztoku je 60 / 0,12 = 500 g. Treba pridať 500 − 200 = 300 g vody."
+  },
+  {
+    "id": "JLFUK_CHEM_08",
+    "subject": "Chemistry",
+    "topic": "Roztoky",
+    "correct_label": "c",
+    "explanation": "n(NaCl) = 11,7 / 58,5 = 0,2 mol. Objem V = 0,25 dm³. Koncentrácia c = n / V = 0,2 / 0,25 = 0,8 mol·dm⁻³."
+  },
+  {
+    "id": "JLFUK_CHEM_09",
+    "subject": "Chemistry",
+    "topic": "Acidobázické deje",
+    "correct_label": "c",
+    "explanation": "Ba(OH)₂ disociuje na Ba²⁺ + 2 OH⁻, takže [OH⁻] = 2 × 0,005 = 0,01 = 10⁻² mol·dm⁻³. pOH = 2, pH = 14 − 2 = 12,0."
+  },
+  {
+    "id": "JLFUK_CHEM_10",
+    "subject": "Chemistry",
+    "topic": "Hydrolýza solí",
+    "correct_label": "c",
+    "explanation": "Octan sodný (CH₃COONa) je soľ slabej kyseliny (octovej) a silnej zásady (NaOH); octanový anión hydrolyzuje za vzniku OH⁻."
+  },
+  {
+    "id": "JLFUK_CHEM_11",
+    "subject": "Chemistry",
+    "topic": "Redoxné reakcie",
+    "correct_label": "c",
+    "explanation": "Mangán prechádza z oxidačného čísla +VII (v MnO₄⁻) do +II (Mn²⁺), takže prijíma 5 elektrónov."
+  },
+  {
+    "id": "JLFUK_CHEM_12",
+    "subject": "Chemistry",
+    "topic": "Chemická rovnováha",
+    "correct_label": "a",
+    "explanation": "Na strane produktov sú 2 móly plynu oproti 3 mólom reaktantov (zvýšenie tlaku posunie doprava) a reakcia je exotermická (zníženie teploty podporí dopredný dej)."
+  },
+  {
+    "id": "JLFUK_CHEM_13",
+    "subject": "Chemistry",
+    "topic": "Kinetika",
+    "correct_label": "b",
+    "explanation": "Katalyzátor znižuje aktivačnú energiu pre obe smery rovnako, preto mení rýchlosť dosiahnutia rovnováhy, ale nie termodynamiku (ΔH ani K)."
+  },
+  {
+    "id": "JLFUK_CHEM_14",
+    "subject": "Chemistry",
+    "topic": "Elektrochémia",
+    "correct_label": "d",
+    "explanation": "Meď má kladný štandardný redukčný potenciál (leží v Beketovovom rade za vodíkom), preto s neoxidujúcimi kyselinami ako zriedená HCl vodík neuvoľňuje."
+  },
+  {
+    "id": "JLFUK_CHEM_15",
+    "subject": "Chemistry",
+    "topic": "Anorganická chémia",
+    "correct_label": "b",
+    "explanation": "S rastúcim polomerom halogénu klesá väzbová energia H–X, preto najochotnejšie odštepuje protón HI a najslabšia z nich je HF (tvorí aj vodíkové mostíky)."
+  },
+  {
+    "id": "JLFUK_CHEM_16",
+    "subject": "Chemistry",
+    "topic": "Organická chémia",
+    "correct_label": "b",
+    "explanation": "Pentán má 5 uhlíkov + tri metylové skupiny (3 C) = 8 uhlíkov; ide o nasýtený alkán (CₙH₂ₙ₊₂), teda C₈H₁₈."
+  },
+  {
+    "id": "JLFUK_CHEM_17",
+    "subject": "Chemistry",
+    "topic": "Izoméria",
+    "correct_label": "c",
+    "explanation": "Pre cis/trans izomériu musí mať každý uhlík dvojitej väzby dva rôzne substituenty. But-2-én (CH₃–CH=CH–CH₃) túto podmienku spĺňa."
+  },
+  {
+    "id": "JLFUK_CHEM_18",
+    "subject": "Chemistry",
+    "topic": "Reakcie uhľovodíkov",
+    "correct_label": "b",
+    "explanation": "Aromatický systém benzénu sa snaží zachovať stabilný konjugovaný 6π-elektrónový kruh, preto s elektrofilom (Br⁺ z Br₂/FeBr₃) podlieha elektrofilnej substitúcii."
+  },
+  {
+    "id": "JLFUK_CHEM_19",
+    "subject": "Chemistry",
+    "topic": "Kyslíkaté deriváty",
+    "correct_label": "c",
+    "explanation": "Primárne alkoholy sa oxidujú cez aldehyd na kyselinu, kým sekundárne alkoholy sa oxidujú na ketóny (z propán-2-olu vzniká acetón)."
+  },
+  {
+    "id": "JLFUK_CHEM_20",
+    "subject": "Chemistry",
+    "topic": "Karbonylové zlúčeniny",
+    "correct_label": "b",
+    "explanation": "Aldehydy (ako etanal) sa ľahko oxidujú na karboxylové kyseliny, čím redukujú [Ag(NH₃)₂]⁺ na kovové striebro; ketóny za miernych podmienok nereagujú."
+  },
+  {
+    "id": "JLFUK_CHEM_21",
+    "subject": "Chemistry",
+    "topic": "Karboxylové kyseliny",
+    "correct_label": "b",
+    "explanation": "Alkalická hydrolýza triacylglycerolov (zmydeľňovanie) je nevratná reakcia poskytujúca glycerol a sodné soli vyšších karboxylových kyselín (mydlá)."
+  },
+  {
+    "id": "JLFUK_CHEM_22",
+    "subject": "Chemistry",
+    "topic": "Funkčné deriváty",
+    "correct_label": "b",
+    "explanation": "Hydrolýzou karboxylového anhydridu pôsobením jednej molekuly H₂O vznikajú dve molekuly príslušnej karboxylovej kyseliny."
+  },
+  {
+    "id": "JLFUK_CHEM_23",
+    "subject": "Chemistry",
+    "topic": "Heterocykly",
+    "correct_label": "b",
+    "explanation": "Adenín a guanín sú purínové bázy (bicyklický systém pyrimidínu a imidazolu), kým cytozín, tymín a uracil sú pyrimidínové bázy."
+  },
+  {
+    "id": "JLFUK_CHEM_24",
+    "subject": "Chemistry",
+    "topic": "Sacharidy",
+    "correct_label": "d",
+    "explanation": "V sacharóze sú oba anomérne uhlíky (C1 glukózy aj C2 fruktózy) viazané v glykozidovej väzbe, takže nemá voľnú poloacetálovú hydroxylovú skupinu."
+  },
+  {
+    "id": "JLFUK_CHEM_25",
+    "subject": "Chemistry",
+    "topic": "Lipidy",
+    "correct_label": "b",
+    "explanation": "Amfipatický (amfifilný) charakter fosfolipidov spôsobuje orientáciu hydrofóbnych chvostov dovnútra dvojvrstvy a polárnych hláv smerom k vode."
+  },
+  {
+    "id": "JLFUK_CHEM_26",
+    "subject": "Chemistry",
+    "topic": "Bielkoviny",
+    "correct_label": "c",
+    "explanation": "Glycín (kyselina 2-aminooctová, H₂N–CH₂–COOH) má na α-uhlíku dva atómy vodíka, preto nie je chirálny."
+  },
+  {
+    "id": "JLFUK_CHEM_27",
+    "subject": "Chemistry",
+    "topic": "Nukleové kyseliny",
+    "correct_label": "b",
+    "explanation": "Nukleozid = dusíkatá báza + pentóza (ribóza alebo deoxyribóza); po pripojení fosfátu vzniká nukleotid."
+  },
+  {
+    "id": "JLFUK_CHEM_28",
+    "subject": "Chemistry",
+    "topic": "Enzýmy a vitamíny",
+    "correct_label": "c",
+    "explanation": "Vitamín K (fylochinón) je koenzým γ-karboxylácie pri syntéze protrombínu a ďalších koagulačných faktorov; patrí medzi A, D, E, K rozpustné v tukoch."
+  },
+  {
+    "id": "JLFUK_CHEM_29",
+    "subject": "Chemistry",
+    "topic": "Metabolizmus",
+    "correct_label": "a",
+    "explanation": "V prípravnej fáze glykolýzy sa spotrebujú 2 ATP a v ziskovej vzniknú 4 ATP substrátovou fosforyláciou -> čistý zisk sú 2 ATP (plus 2 NADH + 2 pyruváty)."
+  },
+  {
+    "id": "JLFUK_CHEM_30",
+    "subject": "Chemistry",
+    "topic": "Metabolizmus",
+    "correct_label": "c",
+    "explanation": "V komplexe IV (cytochróm c oxidáze) dýchacieho reťazca sa elektróny prenesú na O₂, ktorý sa s protónmi redukuje na H₂O."
+  },
+  {
+    "id": "JLFUK_VSP_01",
+    "subject": "VSP",
+    "topic": "VŠP – Verbálny (doplňovanie)",
+    "correct_label": "a",
+    "explanation": "Kontrast ('napriek tomu') spája protichodné opisy ('poskytli') s úspešným nájdením súvislosti ('zosúladiť')."
+  },
+  {
+    "id": "JLFUK_VSP_02",
+    "subject": "VSP",
+    "topic": "VŠP – Verbálny (doplňovanie)",
+    "correct_label": "a",
+    "explanation": "Logický kontext odborného argumentovania vyžaduje vecný prístup a overiteľné fakty."
+  },
+  {
+    "id": "JLFUK_VSP_03",
+    "subject": "VSP",
+    "topic": "VŠP – Verbálny (doplňovanie)",
+    "correct_label": "a",
+    "explanation": "Spojka 'hoci' vyjadruje opozíciu medzi pozitívnym začiatkom ('sľubný') a negatívnym zistením ('závažné' vedľajšie účinky)."
+  },
+  {
+    "id": "JLFUK_VSP_04",
+    "subject": "VSP",
+    "topic": "VŠP – Verbálny (doplňovanie)",
+    "correct_label": "a",
+    "explanation": "Chýbajúce dáta spomaľujú ('brzdí') rozhodovanie a vyžadujú overenie ('zopakovať')."
+  },
+  {
+    "id": "JLFUK_VSP_05",
+    "subject": "VSP",
+    "topic": "VŠP – Verbálny (analógia)",
+    "correct_label": "b",
+    "explanation": "Prístroj na meranie danej fyzikálnej veličiny: teplomer meria teplotu rovnako ako váha meria hmotnosť (nie smer ani konkrétnu jednotku)."
+  },
+  {
+    "id": "JLFUK_VSP_06",
+    "subject": "VSP",
+    "topic": "VŠP – Verbálny (analógia)",
+    "correct_label": "a",
+    "explanation": "Tvorca diela a jeho zápis/návrh pred realizáciou: architekt tvorí projekt, skladateľ tvorí partitúru."
+  },
+  {
+    "id": "JLFUK_VSP_07",
+    "subject": "VSP",
+    "topic": "VŠP – Verbálny (analógia)",
+    "correct_label": "b",
+    "explanation": "Prísada dodávajúca objektu určitú senzorickú vlastnosť: korenie dodáva chuť, farbivo dodáva farbu."
+  },
+  {
+    "id": "JLFUK_VSP_08",
+    "subject": "VSP",
+    "topic": "VŠP – Verbálny (analógia)",
+    "correct_label": "c",
+    "explanation": "Základná ucelená stavebná jednotka v rámci vyššieho diela: epizóda tvorí seriál, verš tvorí báseň ('strana : kniha' by bolo paralelné, no 'strana : kapitola' môže presahovať)."
+  },
+  {
+    "id": "JLFUK_VSP_09",
+    "subject": "VSP",
+    "topic": "VŠP – Verbálny (synonymum)",
+    "correct_label": "b",
+    "explanation": "Efektívny v kontexte liečby znamená účinný (prinášajúci želaný účinok pri primeranom vynaložení prostriedkov)."
+  },
+  {
+    "id": "JLFUK_VSP_10",
+    "subject": "VSP",
+    "topic": "VŠP – Verbálny (antonymum)",
+    "correct_label": "b",
+    "explanation": "Opakom stabilného (stáleho) tlaku je tlak kolísavý (nestály)."
+  },
+  {
+    "id": "JLFUK_VSP_11",
+    "subject": "VSP",
+    "topic": "VŠP – Verbálny (synonymum)",
+    "correct_label": "b",
+    "explanation": "Explicitný znamená výslovne, jasne a priamo vyjadrený (opakom je implicitný)."
+  },
+  {
+    "id": "JLFUK_VSP_12",
+    "subject": "VSP",
+    "topic": "VŠP – Verbálny (text)",
+    "correct_label": "c",
+    "explanation": "Možnosť C je priamym zhrnutím prvej vety; ostatné možnosti zamieňajú príčinu a dôsledok alebo textu odporujú."
+  },
+  {
+    "id": "JLFUK_VSP_13",
+    "subject": "VSP",
+    "topic": "VŠP – Verbálny (text)",
+    "correct_label": "d",
+    "explanation": "Text jasne uvádza, že niektoré baktérie po vystavení bakteriofágom uhynuli, preto tvrdenie 'všetky prežili' je v priamom rozpore."
+  },
+  {
+    "id": "JLFUK_VSP_14",
+    "subject": "VSP",
+    "topic": "VŠP – Verbálny (logika výroku)",
+    "correct_label": "c",
+    "explanation": "Implikácia A ⇒ B je logicky ekvivalentná svojej obmene (kontrapozícii) ¬B ⇒ ¬A."
+  },
+  {
+    "id": "JLFUK_VSP_15",
+    "subject": "VSP",
+    "topic": "VŠP – Verbálny (text)",
+    "correct_label": "b",
+    "explanation": "Autori pripúšťajú obrátenú kauzalitu, teda korelácia neznamená jednoznačnú kauzalitu."
+  },
+  {
+    "id": "JLFUK_VSP_16",
+    "subject": "VSP",
+    "topic": "VŠP – Analytický (slovná úloha)",
+    "correct_label": "c",
+    "explanation": "Počet dielov = 3 + 4 + 5 = 12. Jeden diel = 360 / 12 = 30 eur. Najväčší podiel (5 dielov) = 5 × 30 = 150 eur."
+  },
+  {
+    "id": "JLFUK_VSP_17",
+    "subject": "VSP",
+    "topic": "VŠP – Analytický (spoločná práca)",
+    "correct_label": "b",
+    "explanation": "Spoločný výkon je 12 + 18 = 30 súčiastok za hodinu. Čas na 150 súčiastok = 150 / 30 = 5 hodín."
+  },
+  {
+    "id": "JLFUK_VSP_18",
+    "subject": "VSP",
+    "topic": "VŠP – Analytický (percentá)",
+    "correct_label": "b",
+    "explanation": "Pôvodná cena C -> po zľave 0,8·C -> po zdražení 1,2 × (0,8·C) = 0,96·C, teda pokles o 4 %."
+  },
+  {
+    "id": "JLFUK_VSP_19",
+    "subject": "VSP",
+    "topic": "VŠP – Analytický (pohyb)",
+    "correct_label": "a",
+    "explanation": "Harmonický priemer pre rovnaké vzdialenosti: 2·60·90 / (60 + 90) = 10800 / 150 = 72 km/h."
+  },
+  {
+    "id": "JLFUK_VSP_20",
+    "subject": "VSP",
+    "topic": "VŠP – Analytický (množiny)",
+    "correct_label": "b",
+    "explanation": "Aspoň jeden jazyk navštevuje 40 − 5 = 35 študentov. Oba jazyky = 25 + 18 − 35 = 8 študentov."
+  },
+  {
+    "id": "JLFUK_VSP_21",
+    "subject": "VSP",
+    "topic": "VŠP – Analytický (percentá a zlomky)",
+    "correct_label": "c",
+    "explanation": "Počet úspešných = 0,60 × 150 = 90. Počet úspešných dievčat = (2/3) × 90 = 60."
+  },
+  {
+    "id": "JLFUK_VSP_22",
+    "subject": "VSP",
+    "topic": "VŠP – Analytický (operácia)",
+    "correct_label": "c",
+    "explanation": "5 # 2 = (5 + 2)·|5 − 2| = 7 × 3 = 21. Potom 21 # 3 = (21 + 3)·|21 − 3| = 24 × 18 = 432."
+  },
+  {
+    "id": "JLFUK_VSP_23",
+    "subject": "VSP",
+    "topic": "VŠP – Analytický (porovnávanie)",
+    "correct_label": "a",
+    "explanation": "Pre x > 1 je (x + 1)/x = 1 + 1/x > 1, kým x/(x + 1) < 1, preto je ľavý výraz vždy väčší."
+  },
+  {
+    "id": "JLFUK_VSP_24",
+    "subject": "VSP",
+    "topic": "VŠP – Analytický (porovnávanie)",
+    "correct_label": "d",
+    "explanation": "Pre n = 0 sú si rovné (0 = 0), pre n = 1 je vpravo väčšie (1 < 2), pre n = 3 je vľavo väčšie (9 > 6) -> nedá sa jednoznačne určiť."
+  },
+  {
+    "id": "JLFUK_VSP_25",
+    "subject": "VSP",
+    "topic": "VŠP – Analytický (porovnávanie)",
+    "correct_label": "c",
+    "explanation": "15 % z 240 = 0,15 × 240 = 36; 12 % z 300 = 0,12 × 300 = 36. Obe hodnoty sú rovnaké."
+  },
+  {
+    "id": "JLFUK_VSP_26",
+    "subject": "VSP",
+    "topic": "VŠP – Analytický (porovnávanie)",
+    "correct_label": "b",
+    "explanation": "Pre číslo medzi 0 a 1 vyššia mocnina hodnotu zmenšuje (napr. 0,5³ = 0,125 < 0,5² = 0,25), takže x² vpravo je vždy väčšie."
+  },
+  {
+    "id": "JLFUK_VSP_27",
+    "subject": "VSP",
+    "topic": "VŠP – Analytický (postačujúce tvrdenia)",
+    "correct_label": "c",
+    "explanation": "Z (I): P = S + 4; z (II): P + S = 28. Až sústava oboch rovníc dáva jednoznačne P = 16, S = 12."
+  },
+  {
+    "id": "JLFUK_VSP_28",
+    "subject": "VSP",
+    "topic": "VŠP – Analytický (postačujúce tvrdenia)",
+    "correct_label": "a",
+    "explanation": "Ak je k + 3 nepárne a 3 je nepárne, k musí byť párne — (I) samo stačí. Naopak 2k je párne pre každé celé číslo k (párne aj nepárne), takže (II) nepostačuje."
+  },
+  {
+    "id": "JLFUK_VSP_29",
+    "subject": "VSP",
+    "topic": "VŠP – Analytický (logická tabuľka)",
+    "correct_label": "b",
+    "explanation": "Jediné riešenie: 1. Zuzana (kardiológia), 2. Jana (neurológia, o 1 vyššie než kardiológ), 3. Marek (chirurgia), 4. Peter (pediatria)."
+  },
+  {
+    "id": "JLFUK_VSP_30",
+    "subject": "VSP",
+    "topic": "VŠP – Analytický (podmienky)",
+    "correct_label": "c",
+    "explanation": "Pozícia 2 = C, pozícia 5 = A. Pre B naľavo od C zostáva len pozícia 1 = B. Na pozície 3 a 4 idú E a D (v poradí E, D), teda na 4. pozícii je kniha D."
+  }
+]

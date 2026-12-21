@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import '../../styles/pages.css';
 import type { AppMode, SchoolDefinition, SchoolId } from '../../types.ts';
 import { CheckIcon, PlayIcon, SchoolIcon, TestIcon } from '../common/Icons.tsx';
 

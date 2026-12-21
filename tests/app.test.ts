@@ -20,6 +20,7 @@ import {
   getQuestionStats,
   getRandomOptionLabels,
   getReshuffledOptionLabels,
+  isQuestionAnswerCorrect,
   roundStat,
   shuffle,
 } from '../src/utils/questionUtils.ts';
@@ -43,6 +44,7 @@ import {
 } from '../src/utils/scoringUtils.ts';
 import {
   emptyStats,
+  hasStoredPracticePosition,
   loadStoredFlagPalette,
   loadStoredPracticePosition,
   loadStoredQuestions,
@@ -128,6 +130,25 @@ describe('questionUtils', () => {
     assert.equal(areAnswersEqual(['a'], ['a', 'b']), false);
     assert.equal(areAnswersEqual(['a', 'b'], ['a', 'c']), false);
     assert.equal(areAnswersEqual([], []), true);
+  });
+
+  it('isQuestionAnswerCorrect marks 0 selected as correct when all options are wrong', () => {
+    const allWrongOptions = [
+      { label: 'a', is_correct: false },
+      { label: 'b', is_correct: false },
+      { label: 'c', is_correct: false },
+      { label: 'd', is_correct: false },
+    ];
+    assert.equal(isQuestionAnswerCorrect(allWrongOptions, []), true);
+    assert.equal(isQuestionAnswerCorrect(allWrongOptions, ['a']), false);
+
+    const mixedOptions = [
+      { label: 'a', is_correct: true },
+      { label: 'b', is_correct: false },
+    ];
+    assert.equal(isQuestionAnswerCorrect(mixedOptions, []), false);
+    assert.equal(isQuestionAnswerCorrect(mixedOptions, ['a']), true);
+    assert.equal(isQuestionAnswerCorrect([], []), false);
   });
 
   it('roundStat prevents floating-point drift on fractional scores', () => {
@@ -815,8 +836,8 @@ describe('storageUtils', () => {
 
   it('loads and saves extra flag palette colours with validation and deduplication', () => {
     assert.deepEqual(loadStoredFlagPalette(), []);
-    saveStoredFlagPalette(['orange', 'teal', 'indigo']);
-    assert.deepEqual(loadStoredFlagPalette(), ['orange', 'teal', 'indigo']);
+    saveStoredFlagPalette(['lime', 'teal', 'indigo']);
+    assert.deepEqual(loadStoredFlagPalette(), ['lime', 'teal', 'indigo']);
 
     memoryStorage.setItem(
       FLAG_PALETTE_STORAGE_KEY,
@@ -843,9 +864,11 @@ describe('storageUtils', () => {
       Chemistry: [...sampleDatasets.Chemistry, { ...sampleDatasets.Chemistry[0], id: 'CHEM_2' }],
     };
 
+    assert.equal(hasStoredPracticePosition(), false);
     assert.deepEqual(loadStoredPracticePosition(datasets), { subject: 'Biology', index: 0 });
 
     saveStoredPracticePosition('Chemistry', 'CHEM_2');
+    assert.equal(hasStoredPracticePosition(), true);
     assert.ok(memoryStorage.getItem(PRACTICE_POSITION_STORAGE_KEY));
     assert.deepEqual(loadStoredPracticePosition(datasets), { subject: 'Chemistry', index: 1 });
 

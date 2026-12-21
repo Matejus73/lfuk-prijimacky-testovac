@@ -49,7 +49,12 @@
                 border-color var(--duration-slide) var(--ease-fluid),
                 color var(--duration-slide) var(--ease-fluid),
                 box-shadow var(--duration-base) var(--ease-fluid),
-                opacity var(--duration-base) var(--ease-fluid);
+                opacity var(--duration-base) var(--ease-fluid),
+                transform var(--duration-press) var(--ease-press);
+  }
+
+  .nav-morph-btn:active:not(:disabled) {
+    transform: scale(0.97);
   }
 
   .nav-morph-btn:focus-visible {
@@ -75,15 +80,15 @@
 
   .nav-morph-btn-primary-surface {
     border-color: var(--highlight);
-    background-color: var(--highlight-soft);
-    color: var(--text);
+    background-color: var(--highlight);
+    color: var(--highlight-ink, var(--white));
     font-weight: 600;
   }
 
   .nav-morph-btn-primary-surface:not(:disabled):hover {
-    border-color: var(--highlight);
-    background-color: color-mix(in srgb, var(--highlight) 32%, var(--surface));
-    color: var(--text);
+    border-color: var(--highlight-hover);
+    background-color: var(--highlight-hover);
+    color: var(--highlight-ink, var(--white));
   }
 
   .nav-morph-btn-icon {
@@ -109,7 +114,7 @@
   .nav-morph-btn-save {
     border-color: var(--edit);
     background-color: var(--edit);
-    color: var(--background);
+    color: var(--edit-ink, var(--background));
     font-weight: 600;
   }
 

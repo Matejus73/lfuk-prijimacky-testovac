@@ -1,0 +1,285 @@
+{
+  "note": "Oficiálne ukážkové mini-testy Scio pre školy (2023/2024) s oficiálnym kľúčom z Riesenie_SK_2024_skoly.pdf. Určené ako kalibračný/referenčný korpus (© Scio).",
+  "bio_2024_keys": {
+    "1": "C",
+    "2": "D",
+    "3": "D",
+    "4": "B",
+    "5": "D",
+    "6": "D",
+    "7": "C",
+    "8": "D"
+  },
+  "che_2024_keys": {
+    "1": "D",
+    "2": "B",
+    "3": "C",
+    "4": "A",
+    "5": "B",
+    "6": "B",
+    "7": "B",
+    "8": "A"
+  },
+  "vsp_2023_keys": {
+    "1": "B",
+    "2": "C",
+    "3": "C",
+    "4": "B",
+    "5": "B",
+    "6": "B",
+    "7": "D",
+    "8": "B",
+    "9": "A",
+    "10": "D",
+    "11": "C",
+    "12": "A",
+    "13": "D",
+    "14": "A",
+    "15": "A"
+  },
+  "bio_2024_parsed": [],
+  "vsp_2023_parsed": [
+    {
+      "number": 5,
+      "question": "Pohárik vína nezaškodí.... Kol'kokrát už túto vetu predniesli mnohé lekárske kapacity. Je to skutočne pravda? Zdá sa, že u tehotných žien veru nie... Tie by sa mali, podl'a štúdie amerických vedcov, vyvarovat' pitiu alkoholu aspoň čiastočne. Už aj malé množstvo alkoholických nápojov týždenne maže totiž výrazne znížiť inteligenciu ich ešte nenarodeného dieťaťa. Odborníci už síce dlho vedia, že časté pitie alkoholu budúcou mamičkou znižuje inteligenciu dovtedy nenarodeného dieťaťa. Nebolo však jasné, ako a či sa prejaví tiež občasné popíjanie. Vedecký tím sa preto zameral na 636 <letí, ktoré sa narodili v období rokov 1983 až 1986 a na ich matky, ktoré počas tehotenstva konzumovali dva až šest' drinkov týždenne. A ako preukázali štúdie, desaťroční synovia týchto mamičiek majú výrazne nižšie IQ ako ich vrstovníci. Test zároveň prezradil, že ničivejší účinok má alkohol u Afroameričanov, zatial' čo na kaukazské rasy p6sobí menej devastačne. Podl'a vedcov je to zrejme geneticky podmienené. Ktorá z nasledujúcich častí uvedeného textu nie je v súlade s jeho celkovým významom? D",
+      "options": [
+        {
+          "label": "a",
+          "text": "Je to skutočne pravda? Zdá sa, že u tehotných žien veru nie... D"
+        },
+        {
+          "label": "b",
+          "text": "Tie by sa mali, podl'a štúdie amerických vedcov, vyvarovat' pitiu alkoholu aspoň čiastočne. D"
+        },
+        {
+          "label": "c",
+          "text": "Už aj malé množstvo alkoholických nápojov týždenne maže totiž výrazne znížiť inteligenciu ich ešte nenarodeného dieťaťa. D"
+        },
+        {
+          "label": "d",
+          "text": "Odborníci už síce dlho vedia, že časté pitie alkoholu budúcou mamičkou znižuje inteligenciu dovtedy nenarodeného dieťaťa. Každá z nasledujúcich úloh je založená na krátkom texte. Všetky úlohy riešte iba na základe informácií uvedených v texte či z neho vyplývajúcich."
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "question": "Podl'a návrhu novej obchodnej dohody vyjednávanej medzi EÚ a Spojenými štátmi by nadnárodné spoločnosti získali právomoc žalovat' vlády členských štátov Európskej únie pre prijímanie štátnej politiky, o ktorej usúdia, že obmedzuje vol'ný obchod. Dohodu podporuje Európska komisia, podl'a aktivistov by však mohla viesť k tomu, že vlády budú čelit' žalobám na súdoch za prijímanie opatrení vo verejnom záujme (ako napríklad zákaz fajčenia), pretože takéto opatrenia „poškodzujú zahraničných investorov.\" Aký dopad maže mať podl'a uvedeného textu prijatie navrhovanej obchodnej dohody medzi EÚ a Spojenými štátmi? D",
+      "options": [
+        {
+          "label": "a",
+          "text": "Obidve zmluvné strany dostanú možnost' žalovat' svoje vlády za prijatie opatrení diskriminujúcich vol'ný obchod. D"
+        },
+        {
+          "label": "b",
+          "text": "Súdy mažu byť nútené riešiť žaloby plynúce z dopadov vládnych opatrení na obchodné záujmy. D"
+        },
+        {
+          "label": "c",
+          "text": "Vlády členských štátov EÚ budú povinné pri zavádzaní niektorých opatrení prerokovať svoj krok so zahraničnými investormi. D"
+        },
+        {
+          "label": "d",
+          "text": "Európska komisia bude moct' byť žalovaná v prípade, že presadí opatrenia poškodzujúce vol'ný obchod."
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "question": "Descartes, ktorý bol oddaný čistej logike a racionalite, nás vo svojej knižke vystavuje plejáde logicky neod6vodnených predsudkov a ideológií, ktorým sám veril. Jeho cesta „čírou racionalitou\" prekvapivo vedie spat' k afirmácii jeho východiskových predstáv - teda sveta takého, ako ho Descartes videl predtým, ako v6bec začal pochybovat'. Ktoré z nasledujúcich tvrdení vyplýva z uvedeného textu? D",
+      "options": [
+        {
+          "label": "a",
+          "text": "Descartes veril, že „číra racionalita\" je jediná logicky od6vodnitel'ná ideológia. D"
+        },
+        {
+          "label": "b",
+          "text": "Descartes súdil, že schopnost' pochybovat' je d6kazom existencie sveta a človeka. D"
+        },
+        {
+          "label": "c",
+          "text": "Descartes zámerne vyhrotil rozpor medzi logicky neod6vodnitel'nými predsudkami a čistou logikou a racionalitou. D"
+        },
+        {
+          "label": "d",
+          "text": "Descartovo dielo je ovplyvnené jeho predsudkami, ktoré neboli logicky od6vodnené, navzdory jeho oddanosti logike a racionalite. Nie je povolené používat' kalkulačky! Ak nie je uvedené inak, všetky použité čísla sú reálne a zapísané v desiatkovej sústave."
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "question": "Počty <letí v prime, sekunde a tercii sú v pomere 3 : 4 : 3. V prime a v tercii je dohromady o 12 <letí viac ako v sekunde. Kol'ko <letí je v prime? 0",
+      "options": [
+        {
+          "label": "a",
+          "text": "15 0"
+        },
+        {
+          "label": "b",
+          "text": "18 0"
+        },
+        {
+          "label": "c",
+          "text": "24 0"
+        },
+        {
+          "label": "d",
+          "text": "30"
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "question": "Tomáš a Janko vyrábajú rovnaké súčiastky. Tomášovi trvá vyrobit' 30 súčiastok hodinu, Jankovi pol hodiny. Obidvaja pracujú nepretržite stále rovnakým tempom. Za ako dlho vyrobia obidvaja dohromady celkom 120 súčiastok po�ial' začnú v rovnaký okamih a budú pracovat' súčasne? D",
+      "options": [
+        {
+          "label": "a",
+          "text": "za 1 h 20 min D"
+        },
+        {
+          "label": "b",
+          "text": "za 1 h30 min D"
+        },
+        {
+          "label": "c",
+          "text": "za 2 h D"
+        },
+        {
+          "label": "d",
+          "text": "za3 h"
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "question": "V hoteli je celkom 150 izieb: 50 dvojl6žkových a 100 štvorložkových. Celkom 20 % dvojložkových a 50 % štvorložkových izieb je plne obsadených, žiadna izba nie je obsadená čiastočne. Kol'ko percent všetkých ložok v hoteli je vol'ných? D",
+      "options": [
+        {
+          "label": "a",
+          "text": "menej než35% 0"
+        },
+        {
+          "label": "b",
+          "text": "40% 0"
+        },
+        {
+          "label": "c",
+          "text": "44% D"
+        },
+        {
+          "label": "d",
+          "text": "viac než 44%"
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "question": "Šťava sa riedi vodou v pomere 2 : 5. Kol'ko šťavy bude treba do3 litrov vody? 0",
+      "options": [
+        {
+          "label": "a",
+          "text": "0,4 litra 0"
+        },
+        {
+          "label": "b",
+          "text": "0,6 litra D"
+        },
+        {
+          "label": "c",
+          "text": "1,2 litra 0"
+        },
+        {
+          "label": "d",
+          "text": "1,5 litra"
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "question": "Operácia @ je pre každé dve celé kladné čísla a, b definovaná ako ciferný súčet súčinu a·b. Čomu sa rovná (4@7)@10? 0",
+      "options": [
+        {
+          "label": "a",
+          "text": "1 0"
+        },
+        {
+          "label": "b",
+          "text": "2"
+        },
+        {
+          "label": "c",
+          "text": "6 0"
+        },
+        {
+          "label": "d",
+          "text": "28 □ V nasledujúcich úlohách porovnajte hodnoty výrazov vl'avo a vpravo a zvol'te odpoveď.Informácie týkajúce sa jedného alebo oboch výrazov sú vždy uvedené nad oboma výrazmi."
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "question": "Číslo x je celé kladné. I (x-2)·(x+2) (x-2)·(x-2) I D",
+      "options": [
+        {
+          "label": "a",
+          "text": "Hodnota vl'avo je vačšia než hodnota vpravo. D"
+        },
+        {
+          "label": "b",
+          "text": "Hodnota vpravo je vačšia než hodnota vl'avo. D"
+        },
+        {
+          "label": "c",
+          "text": "Hodnota vpravo je rovnaká ako hodnota vl'avo. D"
+        },
+        {
+          "label": "d",
+          "text": "Nie je možné jednoznačne určit', ktorá hodnota je vačšia."
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "question": "Automobil v cene 349 800 korún bol najskor o 15 % zlacnený a neskor zdražený o 15 % ceny po zl'ave. cena automobilu pred zlacnením cena automobilu po zdražení D",
+      "options": [
+        {
+          "label": "a",
+          "text": "Hodnota vl'avo je vačšia než hodnota vpravo. D"
+        },
+        {
+          "label": "b",
+          "text": "Hodnota vpravo je vačšia než hodnota vl'avo. D"
+        },
+        {
+          "label": "c",
+          "text": "Hodnota vpravo je rovnaká ako hodnota vl'avo. D"
+        },
+        {
+          "label": "d",
+          "text": "Nie je možné jednoznačne určit', ktorá hodnota je vačšia."
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "question": "1 (732 _ 269) . 352 (352 - 269) . 7321 D",
+      "options": [
+        {
+          "label": "a",
+          "text": "Hodnota vl'avo je vačšia než hodnota vpravo. D"
+        },
+        {
+          "label": "b",
+          "text": "Hodnota vpravo je vačšia než hodnota vl'avo. D"
+        },
+        {
+          "label": "c",
+          "text": "Hodnota vpravo je rovnaká ako hodnota vl'avo. D"
+        },
+        {
+          "label": "d",
+          "text": "Nie je možné jednoznačne určit', ktorá hodnota je vačšia."
+        }
+      ]
+    }
+  ]
+}

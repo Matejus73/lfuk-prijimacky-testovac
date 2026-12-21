@@ -4,6 +4,7 @@ import {
   ArrowDown10,
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   ArrowUp01,
   Ban,
   Bookmark,
@@ -33,9 +34,11 @@ import {
   RotateCcw,
   Search,
   Settings,
+  ShoppingBag,
   SlidersHorizontal,
   Sparkles,
   SquarePen,
+  Stethoscope,
   Sun,
   Timer,
   Trash2,
@@ -248,6 +251,17 @@ export function ArrowLeftIcon({ className = 'h-5 w-5', strokeWidth = 2 }: IconPr
 export function ArrowRightIcon({ className = 'h-5 w-5', strokeWidth = 2 }: IconProps) {
   return (
     <ArrowRight
+      aria-hidden="true"
+      className={className}
+      strokeWidth={strokeWidth}
+      style={iconStyle(strokeWidth)}
+    />
+  );
+}
+
+export function ArrowUpRightIcon({ className = 'h-5 w-5', strokeWidth = 2 }: IconProps) {
+  return (
+    <ArrowUpRight
       aria-hidden="true"
       className={className}
       strokeWidth={strokeWidth}
@@ -603,6 +617,28 @@ export function SparklesIcon({ className = 'h-3.5 w-3.5', strokeWidth = 2 }: Ico
 export function DatabaseIcon({ className = 'h-3.5 w-3.5', strokeWidth = 2 }: IconProps) {
   return (
     <Database
+      aria-hidden="true"
+      className={className}
+      strokeWidth={strokeWidth}
+      style={iconStyle(strokeWidth)}
+    />
+  );
+}
+
+export function ShoppingBagIcon({ className = 'h-4 w-4', strokeWidth = 2 }: IconProps) {
+  return (
+    <ShoppingBag
+      aria-hidden="true"
+      className={className}
+      strokeWidth={strokeWidth}
+      style={iconStyle(strokeWidth)}
+    />
+  );
+}
+
+export function StethoscopeIcon({ className = 'h-4 w-4', strokeWidth = 2 }: IconProps) {
+  return (
+    <Stethoscope
       aria-hidden="true"
       className={className}
       strokeWidth={strokeWidth}

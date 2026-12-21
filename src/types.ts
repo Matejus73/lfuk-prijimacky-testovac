@@ -39,7 +39,6 @@ export type QuestionFlagColor =
   | 'green'
   | 'cyan'
   | 'purple'
-  | 'orange'
   | 'yellow'
   | 'lime'
   | 'teal'

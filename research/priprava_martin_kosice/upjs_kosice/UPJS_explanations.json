@@ -1,0 +1,852 @@
+[
+  {
+    "id": "UPJS_BIO_1",
+    "subject": "Biology",
+    "topic": "1. Charakteristika života",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "e",
+      "f"
+    ],
+    "explanation": "Živé sústavy sú otvorené systémy s homeostázou, metabolizmom, dráždivosťou a dedičnosťou. Heterotrofy nevyužívajú CO₂ ako hlavný zdroj uhlíka a bunky obsahujú hojne vody a solí."
+  },
+  {
+    "id": "UPJS_BIO_2",
+    "subject": "Biology",
+    "topic": "2. Stavebné zložky organizmov",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "e",
+      "f",
+      "g"
+    ],
+    "explanation": "Sacharóza je neredukujúci disacharid glukózy a fruktózy; monosacharidy majú 3–7 uhlíkov (triózy, pentózy, hexózy). Ostatné výroky platia."
+  },
+  {
+    "id": "UPJS_BIO_3",
+    "subject": "Biology",
+    "topic": "2. Stavebné zložky organizmov",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "e",
+      "f",
+      "h"
+    ],
+    "explanation": "Guanín je purínová báza (guanozín je nukleozid) a mRNA je jednovláknová molekula."
+  },
+  {
+    "id": "UPJS_BIO_4",
+    "subject": "Biology",
+    "topic": "3. Štruktúra bunky",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "e",
+      "f",
+      "h"
+    ],
+    "explanation": "Baktérie nemajú mitochondrie (enzýmy dýchania sú na plazmatickej membráne a v cytoplazme) a nedelia sa mitózou, ale priečnym binárnym delením."
+  },
+  {
+    "id": "UPJS_BIO_5",
+    "subject": "Biology",
+    "topic": "3. Štruktúra bunky",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "f",
+      "g"
+    ],
+    "explanation": "Ribozómy sú nemembránové ribonukleoproteínové častice a centrioly neobsahujú vlastnú DNA."
+  },
+  {
+    "id": "UPJS_BIO_6",
+    "subject": "Biology",
+    "topic": "3. Štruktúra bunky",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "e",
+      "f",
+      "g"
+    ],
+    "explanation": "V hypertonickom roztoku erytrocyt stráca vodu a zvrásni sa (plazmorýza/krenácia); hemolýza nastáva v hypotonickom prostredí. Exocytóza vylučuje látky von."
+  },
+  {
+    "id": "UPJS_BIO_7",
+    "subject": "Biology",
+    "topic": "4. Delenie bunky",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "e",
+      "f",
+      "h"
+    ],
+    "explanation": "Mitóza dáva 2 geneticky zhodné diploidné bunky (2n); 4 haploidné bunky a crossing-over patria k meióze."
+  },
+  {
+    "id": "UPJS_BIO_8",
+    "subject": "Biology",
+    "topic": "4. Delenie bunky",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "e",
+      "f",
+      "g"
+    ],
+    "explanation": "Medzi meiózou I a II (interkinézou) nedochádza k replikácii DNA a gaméty sú geneticky rôzne vďaka rekombinácii a náhodnej segregácii."
+  },
+  {
+    "id": "UPJS_BIO_9",
+    "subject": "Biology",
+    "topic": "5. Molekulárna biológia",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f"
+    ],
+    "explanation": "DNA-polymeráza potrebuje RNA primer s voľnou 3'-OH skupinou (syntetizovaný primázou) a uracil sa vyskytuje v RNA (nie namiesto guanínu)."
+  },
+  {
+    "id": "UPJS_BIO_10",
+    "subject": "Biology",
+    "topic": "5. Molekulárna biológia",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "g"
+    ],
+    "explanation": "Translácia prebieha na ribozómoch v cytoplazme (príp. RER) podľa mRNA a genetický kód je jednoznačný (jeden kodón nikdy nekóduje viac rôznych AK naraz)."
+  },
+  {
+    "id": "UPJS_BIO_11",
+    "subject": "Biology",
+    "topic": "5. Molekulárna biológia",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "e",
+      "f",
+      "g"
+    ],
+    "explanation": "Somatické mutácie sa neprenášajú pohlavnou cestou na potomstvo (na rozdiel od gametických) a mnohé mutácie sú neutrálne či dokonca výhodné."
+  },
+  {
+    "id": "UPJS_BIO_12",
+    "subject": "Biology",
+    "topic": "6. Mendelovská genetika",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "f",
+      "g"
+    ],
+    "explanation": "Pri Aa × Aa tvoria AA 1/4 a Aa 2/4 z celku; podľa 1. Mendelovho zákona sa alely v gamétach rozchádzajú (segregujú) nepoškodené."
+  },
+  {
+    "id": "UPJS_BIO_13",
+    "subject": "Biology",
+    "topic": "6. Mendelovská genetika",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "g"
+    ],
+    "explanation": "Syn získa Y vždy od otca; pri X-viazaných recesívnych znakoch bývajú výrazne častejšie postihnutí muži (stačí jedna recesívna alela)."
+  },
+  {
+    "id": "UPJS_BIO_14",
+    "subject": "Biology",
+    "topic": "6. Mendelovská genetika",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "f",
+      "g"
+    ],
+    "explanation": "q² = 0,04 -> q = 0,2; p = 1 - 0,2 = 0,8; p² = 0,64 (64 %); 2pq = 0,32 (32 %); zdravých (AA+Aa) je 96 %; p + q = 1."
+  },
+  {
+    "id": "UPJS_BIO_15",
+    "subject": "Biology",
+    "topic": "7. Tráviaca sústava",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "g",
+      "h"
+    ],
+    "explanation": "Hlavné vstrebávanie prebieha v tenkom čreve (klky/mikroklky); žlč neobsahuje tráviace enzýmy, iba žlčové kyseliny emulgujúce tuky."
+  },
+  {
+    "id": "UPJS_BIO_16",
+    "subject": "Biology",
+    "topic": "7. Tráviaca sústava",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "h"
+    ],
+    "explanation": "Slepé črevo s apendixom sa nachádza v pravej bedrovej jame (pravý dolný kvadrant brucha)."
+  },
+  {
+    "id": "UPJS_BIO_17",
+    "subject": "Biology",
+    "topic": "8. Močová sústava",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "h"
+    ],
+    "explanation": "Približne 150–180 litrov denne predstavuje objem primárneho moču (filtrátu); definitívneho moču sa vylúči len okolo 1–2 litre denne."
+  },
+  {
+    "id": "UPJS_BIO_18",
+    "subject": "Biology",
+    "topic": "9. Dýchacia sústava",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g"
+    ],
+    "explanation": "Naopak: pravé pľúca majú tri laloky a ľavé dva laloky (kvôli srdcovému zárezu vľavo)."
+  },
+  {
+    "id": "UPJS_BIO_19",
+    "subject": "Biology",
+    "topic": "10. Obehová sústava",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "g"
+    ],
+    "explanation": "Pľúcny kmeň vedie odkysličenú krv z pravej komory (nie predsiene) a najhrubšiu svalovinu má ľavá komora (pumpuje do celého tela)."
+  },
+  {
+    "id": "UPJS_BIO_20",
+    "subject": "Biology",
+    "topic": "10. Obehová sústava",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f"
+    ],
+    "explanation": "Objem krvi je asi 4,5–6 litrov (cca 7–8 % telesnej hmotnosti) a v týmuse dozrievajú T-lymfocyty (navyše v dospelosti týmus involuje)."
+  },
+  {
+    "id": "UPJS_BIO_21",
+    "subject": "Biology",
+    "topic": "11. Imunitný systém",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "h"
+    ],
+    "explanation": "Protilátky (imunoglobulíny) sú glykoproteíny (bielkovinové reťazce s cukornou zložkou)."
+  },
+  {
+    "id": "UPJS_BIO_22",
+    "subject": "Biology",
+    "topic": "11. Imunitný systém",
+    "correct_labels": [
+      "a",
+      "b",
+      "d",
+      "e",
+      "f",
+      "g"
+    ],
+    "explanation": "Skupina AB nemá protilátky anti-A ani anti-B v plazme; dvaja rodičia 0 (ii × ii) môžu mať iba deti s genotypom ii (skupina 0)."
+  },
+  {
+    "id": "UPJS_BIO_23",
+    "subject": "Biology",
+    "topic": "12. Hormonálna (endokrinná) sústava",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "g"
+    ],
+    "explanation": "Parathormón kalcémiu zvyšuje (antagonista kalcitonínu) a nadprodukcia STH v dospelosti spôsobuje akromegáliu (nanizmus je z nedostatku v detstve)."
+  },
+  {
+    "id": "UPJS_BIO_24",
+    "subject": "Biology",
+    "topic": "12. Hormonálna (endokrinná) sústava",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "g"
+    ],
+    "explanation": "Inzulín vstup glukózy do svalových a tukových buniek podporuje; žľazy s vnútorným vylučovaním nemajú vývody a hormóny odovzdávajú do krvi."
+  },
+  {
+    "id": "UPJS_BIO_25",
+    "subject": "Biology",
+    "topic": "13. Nervová sústava",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f"
+    ],
+    "explanation": "Pokojový membránový potenciál je vnútri záporný (okolo −70 mV) a Ranvierove zárezy sú nemyelinizované miesta s hustotou Na⁺ kanálov."
+  },
+  {
+    "id": "UPJS_BIO_26",
+    "subject": "Biology",
+    "topic": "13. Nervová sústava",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "h"
+    ],
+    "explanation": "Počas reakcie boj alebo útek pôsobí sympatikus; parasympatikus tep spomaľuje a podporuje trávenie a regeneráciu."
+  },
+  {
+    "id": "UPJS_BIO_27",
+    "subject": "Biology",
+    "topic": "2.+5. Prepojenie biopolymérov a molekulárnej biológie",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "g"
+    ],
+    "explanation": "Ľudská RNA nie je kruhový dvojvláknový plazmid a adenín je dusíkatá báza nukleových kyselín / ATP (nie zložka fosfolipidu)."
+  },
+  {
+    "id": "UPJS_BIO_28",
+    "subject": "Biology",
+    "topic": "4.+6. Mitóza, meióza a genetika",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "g"
+    ],
+    "explanation": "46 je celkový počet chromozómov (23 párov); pohlavné chromozómy sa pri mitóze riadne replikujú a rozdeľujú."
+  },
+  {
+    "id": "UPJS_BIO_29",
+    "subject": "Biology",
+    "topic": "7.+8.+10. Fyziológia vnútorných sústav",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "g"
+    ],
+    "explanation": "Žlčník len zhromažďuje a zahusťuje žlč (hormóny robí pankreas) a pľúcne žily + pupočníková žila plodu vedú okysličenú krv."
+  },
+  {
+    "id": "UPJS_BIO_30",
+    "subject": "Biology",
+    "topic": "0-correct kontrolný príklad (špeciálny prípad schémy 0–8)",
+    "correct_labels": [],
+    "explanation": "Všetkých 8 tvrdení je nepravdivých (0 správnych odpovedí — zámerný test hraničného prípadu 8-možnostnej banky pre UI aplikácie)."
+  },
+  {
+    "id": "UPJS_CHEM_1",
+    "subject": "Chemistry",
+    "topic": "1. Podstata chémie",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f"
+    ],
+    "explanation": "Suspenzia je hrubá heterogénna disperzia (> 1000 nm) oddeliteľná filtráciou a roztoky môžu byť plynné, kvapalné aj tuhé."
+  },
+  {
+    "id": "UPJS_CHEM_2",
+    "subject": "Chemistry",
+    "topic": "2. Atómy, molekuly a ióny (názvoslovie)",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "e",
+      "f",
+      "h"
+    ],
+    "explanation": "Fosforečnan vápenatý je Ca₃(PO₄)₂ a K₂MnO₄ je manganatan (manganistan je KMnO₄). Ostatné vzorce sú správne."
+  },
+  {
+    "id": "UPJS_CHEM_3",
+    "subject": "Chemistry",
+    "topic": "3. Štruktúra atómu a periodická tabuľka",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g"
+    ],
+    "explanation": "¹⁴₆C má 6 protónov, 14 − 6 = 8 neutrónov v jadre (elektróny sú v obale)."
+  },
+  {
+    "id": "UPJS_CHEM_4",
+    "subject": "Chemistry",
+    "topic": "4. Chemická väzba a hybridizácia",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "h"
+    ],
+    "explanation": "Molekula N₂ má trojitú väzbu (1σ + 2π) a jeden voľný elektrónový pár na každom dusíku."
+  },
+  {
+    "id": "UPJS_CHEM_5",
+    "subject": "Chemistry",
+    "topic": "6. Stechiometria (výpočet)",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "explanation": "0,4 × 22,4 = 8,96 dm³ CO₂ (m = 0,4 × 44 = 17,6 g); m(CaO) = 0,4 × 56 = 22,4 g. Termický rozklad vápenca je endotermický a CaO je zásadotvorný oxid."
+  },
+  {
+    "id": "UPJS_CHEM_6",
+    "subject": "Chemistry",
+    "topic": "5. Fyzikálna chémia (kinetika, rovnováha, termodynamika)",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "g"
+    ],
+    "explanation": "Rovnovážna konštanta K závisí od teploty (van 't Hoffova rovnica); aktivačná energia nemá priamu univerzálnu väzbu len na znamienko ΔH."
+  },
+  {
+    "id": "UPJS_CHEM_7",
+    "subject": "Chemistry",
+    "topic": "6. Roztoky a výpočty",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "f",
+      "g"
+    ],
+    "explanation": "30 g / 200 g = 0,15 (15 %); po zriedení pridaním vody percento kleslo z 20 % na 15 %."
+  },
+  {
+    "id": "UPJS_CHEM_8",
+    "subject": "Chemistry",
+    "topic": "7. Kyseliny, zásady a výpočet pH",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "h"
+    ],
+    "explanation": "NH₄Cl je soľ slabého amoniaku a silnej HCl, preto katión NH₄⁺ hydrolyzuje kyslo (pH < 7)."
+  },
+  {
+    "id": "UPJS_CHEM_9",
+    "subject": "Chemistry",
+    "topic": "7. Hydrolýza solí a pH (výpočet)",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "h"
+    ],
+    "explanation": "Octan sodný hydrolyzuje zásadito: Kb = 10⁻¹⁴/10⁻⁵ = 10⁻⁹ -> [OH⁻] = √(0,1·10⁻⁹) = 10⁻⁵ -> pOH = 5 -> pH = 9."
+  },
+  {
+    "id": "UPJS_CHEM_10",
+    "subject": "Chemistry",
+    "topic": "8. Chemické reakcie a redox",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "h"
+    ],
+    "explanation": "Cr₂O₇²⁻ -> 2 Cr³⁺ (2 × (+6) do 2 × (+3) = 6 elektrónov). Meď má kladný redukčný potenciál (+0,34 V) a H₂ z riedenej HCl nevytláča."
+  },
+  {
+    "id": "UPJS_CHEM_11",
+    "subject": "Chemistry",
+    "topic": "3.+2. Anorganická chémia prvkov",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "h"
+    ],
+    "explanation": "Ortuť je za izbovej teploty striebrolesklá kvapalina."
+  },
+  {
+    "id": "UPJS_CHEM_12",
+    "subject": "Chemistry",
+    "topic": "9. Uhľovodíky",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g"
+    ],
+    "explanation": "Cyklohexán má vzorec C₆H₁₂, kým benzén je C₆H₆."
+  },
+  {
+    "id": "UPJS_CHEM_13",
+    "subject": "Chemistry",
+    "topic": "10. Kyslíkaté deriváty uhľovodíkov (alkoholy, fenoly, étery)",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "h"
+    ],
+    "explanation": "Terciárne alkoholy nemajú na uhlíku s -OH skupinou žiadny atóm vodíka, preto miernej oxidácii na aldehydy/ketóny nepodliehajú."
+  },
+  {
+    "id": "UPJS_CHEM_14",
+    "subject": "Chemistry",
+    "topic": "10. Karbonylové zlúčeniny (aldehydy a ketóny)",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "h"
+    ],
+    "explanation": "Karbonylový uhlík (=O) má hybridizáciu sp² a rovinný trigonálny tvar s uhlami ~120°."
+  },
+  {
+    "id": "UPJS_CHEM_15",
+    "subject": "Chemistry",
+    "topic": "10. Karboxylové kyseliny a funkčné deriváty + amíny",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "h"
+    ],
+    "explanation": "Kyselina benzoová (C₆H₅COOH) je aromatická monokarboxylová kyselina."
+  },
+  {
+    "id": "UPJS_CHEM_16",
+    "subject": "Chemistry",
+    "topic": "11. Heterocyklické zlúčeniny",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g"
+    ],
+    "explanation": "Adenín a guanín sú aromatické purínové bázy."
+  },
+  {
+    "id": "UPJS_CHEM_17",
+    "subject": "Chemistry",
+    "topic": "12. Sacharidy (chemická štruktúra)",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g"
+    ],
+    "explanation": "Otvorená D-fruktóza má 3 chirálne uhlíky (C3, C4, C5) a cyklická furanóza 4 chirálne centrá."
+  },
+  {
+    "id": "UPJS_CHEM_18",
+    "subject": "Chemistry",
+    "topic": "13. Lipidy, izoprenoidy a steroidy",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "h"
+    ],
+    "explanation": "Vosky sú estery vyšších mastných kyselín s vyššími jednosýtnymi alkoholmi (nie glycerolom ani fosfátom)."
+  },
+  {
+    "id": "UPJS_CHEM_19",
+    "subject": "Chemistry",
+    "topic": "14. Aminokyseliny, peptidy a bielkoviny",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "h"
+    ],
+    "explanation": "Biuretová reakcia dokazuje prítomnosť peptidových väzieb (minimálne tripeptid / dve peptidové väzby)."
+  },
+  {
+    "id": "UPJS_CHEM_20",
+    "subject": "Chemistry",
+    "topic": "15. Nukleové kyseliny",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g"
+    ],
+    "explanation": "Tymín (5-metyluracil) je typický pre DNA; v mRNA sa nachádza uracil (U)."
+  },
+  {
+    "id": "UPJS_CHEM_21",
+    "subject": "Chemistry",
+    "topic": "16. Biochémia vitamínov",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g"
+    ],
+    "explanation": "Vitamín B₁ je vo vode rozpustný (koenzým TPP pri dekarboxyláciách), nie lipidový steroid."
+  },
+  {
+    "id": "UPJS_CHEM_22",
+    "subject": "Chemistry",
+    "topic": "16. Biochémia hormónov a metabolizmu",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g"
+    ],
+    "explanation": "Človek nevykonáva alkoholovú fermentáciu (pri anaeróbnej glykolýze redukuje pyruvát na laktát)."
+  },
+  {
+    "id": "UPJS_CHEM_23",
+    "subject": "Chemistry",
+    "topic": "5.+7. Pufre a slabé kyseliny",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "h"
+    ],
+    "explanation": "HCl + NaCl netvorí konjugovaný pár slabej kyseliny a jej soli (NaCl nie je zásada)."
+  },
+  {
+    "id": "UPJS_CHEM_24",
+    "subject": "Chemistry",
+    "topic": "4.+9.+10. Izoméria v organickej chémii",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "h"
+    ],
+    "explanation": "Propán je symetrický alkán bez chirálneho centra."
+  },
+  {
+    "id": "UPJS_CHEM_25",
+    "subject": "Chemistry",
+    "topic": "10.+12. Dôkazové a charakteristické reakcie",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "g",
+      "h"
+    ],
+    "explanation": "Sacharóza je neredukujúci disacharid — pred dôkazom sa musí najprv kyslo alebo enzymaticky invertovať na glukózu a fruktózu."
+  },
+  {
+    "id": "UPJS_CHEM_26",
+    "subject": "Chemistry",
+    "topic": "6. Elektrochémia a disperzie",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "h"
+    ],
+    "explanation": "Pri redukcii sa elektróny prijímajú, preto oxidačné číslo klesá."
+  },
+  {
+    "id": "UPJS_CHEM_27",
+    "subject": "Chemistry",
+    "topic": "8.+14.+16. Metabolické a energetické pojmy v biochémii",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g"
+    ],
+    "explanation": "Enzýmy sú biokatalyzátory — nemenia termodynamickú rovnováhu ani ΔG°, urýchľujú len dosiahnutie rovnovážneho stavu."
+  },
+  {
+    "id": "UPJS_CHEM_28",
+    "subject": "Chemistry",
+    "topic": "3.+6. Rádioaktivita a jadrové premeny",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f"
+    ],
+    "explanation": "Žiarenie α má najnižšiu prenikavosť (zastaví ho list papiera), najprenikavejšie je γ; po T₁/₂ aktivita klesá na polovicu."
+  },
+  {
+    "id": "UPJS_CHEM_29",
+    "subject": "Chemistry",
+    "topic": "9.+10.+14. Syntetické polyméry a nukleové/bielkovinové väzby",
+    "correct_labels": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f"
+    ],
+    "explanation": "DNA tvoria nukleotidy (fosfodiesterová väzba) a tuky nie sú polyméry glukózy."
+  },
+  {
+    "id": "UPJS_CHEM_30",
+    "subject": "Chemistry",
+    "topic": "16.+0-correct okrajová kontrola",
+    "correct_labels": [],
+    "explanation": "Všetkých 8 možností je nesprávnych (0 správnych odpovedí — kontrolný prípad schémy)."
+  }
+]

@@ -10,6 +10,10 @@ import {
 import { createPortal } from 'react-dom';
 import type { Question, Subject, TestSession } from '../../types.ts';
 import {
+  blurControlOnArrowNav,
+  shouldIgnoreGlobalArrowNav,
+} from '../../utils/keyboardNav.ts';
+import {
   formatDurationClock,
   getTestItemDisplayedOptions,
 } from '../../utils/testUtils.ts';
@@ -170,6 +174,7 @@ const NavigatorSquare = memo(function NavigatorSquare({
         isFlagged ? 'test-nav-square-flagged' : ''
       }`.trim()}
     >
+      <span className="test-nav-square-answered-bg" aria-hidden="true" />
       <span className="relative z-1 inline-flex items-baseline">
         <span ref={jumpRef} className="inline-block">
           {globalIndex + 1}
@@ -307,23 +312,28 @@ export const TestActiveView = memo(function TestActiveView({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
+      if (shouldIgnoreGlobalArrowNav(target)) {
+        return;
+      }
+
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        blurControlOnArrowNav(target);
+        handlePrev();
+        return;
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        blurControlOnArrowNav(target);
+        handleNext();
+        return;
+      }
       if (
         target &&
         (target.tagName === 'INPUT' ||
           target.tagName === 'TEXTAREA' ||
           target.isContentEditable)
       ) {
-        return;
-      }
-
-      if (event.key === 'ArrowLeft') {
-        event.preventDefault();
-        handlePrev();
-        return;
-      }
-      if (event.key === 'ArrowRight') {
-        event.preventDefault();
-        handleNext();
         return;
       }
       if (!currentItem) return;
@@ -334,7 +344,7 @@ export const TestActiveView = memo(function TestActiveView({
         onToggleFlag(currentItem.key);
         return;
       }
-      if (lower === '0' && selectedLabels.length === 0) {
+      if ((lower === '0' || lower === 'n') && selectedLabels.length === 0) {
         event.preventDefault();
         onToggleConfirmNone(currentItem.key);
         return;

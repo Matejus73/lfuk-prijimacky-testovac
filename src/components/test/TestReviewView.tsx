@@ -9,6 +9,10 @@ import {
 import { createPortal } from 'react-dom';
 import type { Question, Subject, TestQuestionGrade, TestResultRecord } from '../../types.ts';
 import {
+  blurControlOnArrowNav,
+  shouldIgnoreGlobalArrowNav,
+} from '../../utils/keyboardNav.ts';
+import {
   LFUK_SUBJECT_WEIGHT_PCT,
   LFUK_TOTAL_WEIGHT_PCT,
   formatDurationHuman,
@@ -138,7 +142,7 @@ const ReviewHistoryRow = memo(function ReviewHistoryRow({
   return (
     <div
       data-drawer-settling={isDrawerSettling ? '1' : undefined}
-      className={`history-item shadow-2xs ${
+      className={`history-item ${
         isCurrent ? 'history-item-current' : ''
       } ${isExpanded ? 'history-item-expanded' : ''}`}
     >
@@ -431,29 +435,68 @@ export const TestReviewView = memo(function TestReviewView({
       : safeSelectedIndex >= result.grades.length - 1;
 
   useEffect(() => {
-    if (activeTab !== 'review') return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.isContentEditable)
-      ) {
+      if (shouldIgnoreGlobalArrowNav(target)) {
         return;
       }
+
+      const lower = event.key.toLowerCase();
+      if (lower === 's') {
+        event.preventDefault();
+        blurControlOnArrowNav(target);
+        handleSelectTab(activeTab === 'summary' ? 'review' : 'summary');
+        return;
+      }
+
+      if (activeTab === 'summary') {
+        if (
+          event.key === 'Enter' &&
+          (!target ||
+            (target.tagName !== 'BUTTON' &&
+              target.tagName !== 'A' &&
+              !target.closest('button, a, [role="button"]')))
+        ) {
+          event.preventDefault();
+          handleSelectTab('review');
+        }
+        return;
+      }
+
       if (event.key === 'ArrowLeft') {
         event.preventDefault();
+        blurControlOnArrowNav(target);
         handlePrevReview();
       } else if (event.key === 'ArrowRight') {
         event.preventDefault();
+        blurControlOnArrowNav(target);
         handleNextReview();
+      } else if (lower === 'f' && result.grades.length > 0) {
+        const nextFlagged = result.grades.findIndex(
+          (g, idx) => idx > safeSelectedIndex && Boolean(g.wasFlagged),
+        );
+        const wrappedFlagged =
+          nextFlagged >= 0
+            ? nextFlagged
+            : result.grades.findIndex((g) => Boolean(g.wasFlagged));
+        if (wrappedFlagged >= 0) {
+          event.preventDefault();
+          blurControlOnArrowNav(target);
+          setSelectedGradeIndex(wrappedFlagged);
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [activeTab, handleNextReview, handlePrevReview]);
+  }, [
+    activeTab,
+    handleNextReview,
+    handlePrevReview,
+    handleSelectTab,
+    result.grades,
+    safeSelectedIndex,
+  ]);
 
   const handleSelectRow = useCallback(
     (index: number) => {

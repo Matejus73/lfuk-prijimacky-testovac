@@ -14,7 +14,6 @@ export const FLAG_COLOR_OPTIONS: FlagColorOption[] = [
 ];
 
 export const EXTRA_FLAG_COLOR_OPTIONS: FlagColorOption[] = [
-  { value: 'orange', label: 'Orange' },
   { value: 'yellow', label: 'Yellow' },
   { value: 'lime', label: 'Lime' },
   { value: 'teal', label: 'Teal' },
@@ -49,19 +48,18 @@ export const isValidQuestionFlag = (value: unknown): value is QuestionFlag =>
 
 export const FLAG_SORT_ORDER: Record<QuestionFlag, number> = {
   red: 0,
-  orange: 1,
-  amber: 2,
-  yellow: 3,
-  lime: 4,
-  green: 5,
-  teal: 6,
-  cyan: 7,
-  blue: 8,
-  indigo: 9,
-  purple: 10,
-  magenta: 11,
-  pink: 12,
-  gray: 13,
+  amber: 1,
+  yellow: 2,
+  lime: 3,
+  green: 4,
+  teal: 5,
+  cyan: 6,
+  blue: 7,
+  indigo: 8,
+  purple: 9,
+  magenta: 10,
+  pink: 11,
+  gray: 12,
 };
 
 export const getFlagColorLabel = (color: QuestionFlagColor): string =>

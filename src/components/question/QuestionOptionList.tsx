@@ -216,7 +216,7 @@ export const QuestionOptionList = memo(function QuestionOptionList({
                 className={`question-option-morph ${
                   isEditing
                     ? 'question-option-morph-editing'
-                    : `question-option select-none shadow-2xs ${
+                    : `question-option select-none ${
                         isGhost ? '' : 'cursor-pointer'
                       } ${optionStateClass}`
                 }`}

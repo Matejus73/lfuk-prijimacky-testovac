@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   FLAG_COLOR_OPTIONS,
@@ -653,6 +653,38 @@ export const TestSetupView = memo(function TestSetupView({
     if (!isActive || !cardEl) return;
     cardEl.classList.toggle('question-card-editing', isEditing);
   }, [hosts.cardFrame, isActive, isEditing]);
+
+  useEffect(() => {
+    if (!isActive || isEditing) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key !== 'Enter') return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.tagName === 'BUTTON' ||
+          target.tagName === 'A' ||
+          target.isContentEditable ||
+          Boolean(
+            target.closest('button, a, [role="button"], [role="listbox"], [role="dialog"]'),
+          ))
+      ) {
+        return;
+      }
+      if (activeSession) {
+        event.preventDefault();
+        onResumeActiveTest();
+      } else if (canStart) {
+        event.preventDefault();
+        onStartTest();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeSession, canStart, isActive, isEditing, onResumeActiveTest, onStartTest]);
 
   const presetTitleMotionRef = useMotionRef<HTMLHeadingElement>(selectedTabId, 'fade', {
     variant: 'text',

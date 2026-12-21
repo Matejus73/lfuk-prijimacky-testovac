@@ -174,14 +174,13 @@ export const WorkspaceShell = memo(function WorkspaceShell({
       }
     };
 
-    // Smoothly morph stats-details-drawer height without forcing a synchronous reflow
+    // Smoothly morph stats-details-drawer height on the next frame to keep section switch paints fast
     if (drawerInnerEl && activeDetailsEl && !isStatsCollapsed && !prefersReducedMotion) {
       clearPendingDrawerTransition();
       drawerInnerEl.style.transition = '';
       drawerInnerEl.style.height = '';
-      const nextHeight = activeDetailsEl.offsetHeight;
 
-      if (prevDrawerHeight > 0 && nextHeight > 0 && Math.abs(nextHeight - prevDrawerHeight) > 2) {
+      if (prevDrawerHeight > 0) {
         drawerInnerEl.style.transition = 'none';
         drawerInnerEl.style.height = `${prevDrawerHeight}px`;
 
@@ -205,13 +204,16 @@ export const WorkspaceShell = memo(function WorkspaceShell({
 
         drawerTransitionRafRef.current = window.requestAnimationFrame(() => {
           drawerTransitionRafRef.current = null;
+          const nextHeight = activeDetailsEl.offsetHeight;
+          if (nextHeight <= 0 || Math.abs(nextHeight - prevDrawerHeight) <= 2) {
+            cleanup();
+            return;
+          }
           drawerInnerEl.style.transition = 'height var(--duration-morph) var(--ease-fluid)';
           drawerInnerEl.style.height = `${nextHeight}px`;
         });
 
         drawerTransitionTimerRef.current = window.setTimeout(cleanup, 360);
-      } else if (nextHeight > 0) {
-        lastOpenDrawerHeightRef.current = nextHeight;
       }
     }
 
@@ -309,7 +311,9 @@ export const WorkspaceShell = memo(function WorkspaceShell({
           <div className="header-tabs-slot">
             <div
               className={`workspace-tabs-layer ${
-                isPracticeActive ? 'workspace-tabs-layer-active' : 'workspace-tabs-layer-inactive'
+                isPracticeActive
+                  ? 'workspace-tabs-layer-active'
+                  : 'workspace-tabs-layer-inactive workspace-tabs-layer-inactive-left'
               }`}
               inert={!isPracticeActive}
               aria-hidden={!isPracticeActive}
@@ -319,7 +323,9 @@ export const WorkspaceShell = memo(function WorkspaceShell({
             <div
               ref={testHeaderTabsRef}
               className={`workspace-tabs-layer ${
-                isTestSection ? 'workspace-tabs-layer-active' : 'workspace-tabs-layer-inactive'
+                isTestSection
+                  ? 'workspace-tabs-layer-active'
+                  : 'workspace-tabs-layer-inactive workspace-tabs-layer-inactive-right'
               }`}
               inert={!isTestSection}
               aria-hidden={!isTestSection}

@@ -4,10 +4,158 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <title>testovac</title>
+    <style>
+      :root {
+        --boot-bg: #dce2eb;
+        --boot-fg: #0f172a;
+        --boot-accent: #2362c7;
+        --boot-track: rgba(15, 23, 42, 0.12);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --boot-bg: #090909;
+          --boot-fg: #ffffff;
+          --boot-accent: #3777dc;
+          --boot-track: rgba(255, 255, 255, 0.12);
+        }
+      }
+      :root[data-theme='dark'] {
+        --boot-bg: #090909;
+        --boot-fg: #ffffff;
+        --boot-accent: #3777dc;
+        --boot-track: rgba(255, 255, 255, 0.12);
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--boot-bg);
+      }
+      .boot-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+        box-sizing: border-box;
+        background: var(--boot-bg);
+        opacity: 1;
+        transform: scale(1);
+        transition:
+          opacity 380ms cubic-bezier(0.22, 0.88, 0.32, 1),
+          transform 420ms cubic-bezier(0.22, 0.88, 0.32, 1);
+      }
+      .boot-overlay-leaving {
+        opacity: 0;
+        transform: scale(1.015);
+        pointer-events: none;
+      }
+      .boot-loader-inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+        transition:
+          opacity 240ms cubic-bezier(0.22, 0.88, 0.32, 1),
+          transform 320ms cubic-bezier(0.22, 0.88, 0.32, 1);
+        animation: boot-enter 320ms cubic-bezier(0.22, 0.88, 0.32, 1) both;
+      }
+      .boot-overlay-leaving .boot-loader-inner {
+        opacity: 0;
+        transform: translate3d(0, -6px, 0) scale(0.97);
+      }
+      .boot-loader-word {
+        font-family: system-ui, -apple-system, sans-serif;
+        font-size: 1.5rem;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        color: var(--boot-fg);
+        opacity: 0.9;
+        animation: boot-breathe 1.6s ease-in-out infinite;
+      }
+      .boot-loader-track {
+        position: relative;
+        width: 7.5rem;
+        height: 3px;
+        border-radius: 9999px;
+        overflow: hidden;
+        background: var(--boot-track);
+      }
+      .boot-loader-bar {
+        position: absolute;
+        inset: 0;
+        width: 42%;
+        border-radius: 9999px;
+        background: var(--boot-accent);
+        animation: boot-slide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      @keyframes boot-enter {
+        from {
+          opacity: 0;
+          transform: translate3d(0, 6px, 0) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+      }
+      @keyframes boot-breathe {
+        0%,
+        100% {
+          opacity: 0.72;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+      @keyframes boot-slide {
+        0% {
+          transform: translate3d(-110%, 0, 0);
+        }
+        100% {
+          transform: translate3d(260%, 0, 0);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-loader,
+        .boot-loader-inner {
+          transition: none;
+        }
+        .boot-loader-inner,
+        .boot-loader-word,
+        .boot-loader-bar {
+          animation: none;
+        }
+        .boot-loader-bar {
+          width: 100%;
+          opacity: 0.5;
+        }
+      }
+    </style>
+    <script>
+      try {
+        var raw = localStorage.getItem('testovac-debug-settings-v2');
+        var t = raw && JSON.parse(raw).theme;
+        if (t === 'dark' || t === 'light') {
+          document.documentElement.dataset.theme = t;
+          document.documentElement.style.colorScheme = t;
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body spellcheck="false">
     <div id="root"></div>
+    <div id="boot-overlay" class="boot-loader" aria-hidden="true">
+      <div class="boot-loader-inner">
+        <span class="boot-loader-word">SITO</span>
+        <div class="boot-loader-track">
+          <span class="boot-loader-bar"></span>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

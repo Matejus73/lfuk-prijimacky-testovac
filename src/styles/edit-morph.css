@@ -15,7 +15,7 @@
     border: 0;
     border-radius: var(--radius-pill);
     background-color: var(--incorrect);
-    color: var(--background);
+    color: var(--white);
     cursor: pointer;
     box-shadow: var(--edit-mark-shadow);
     transform: scale(0.6667);
@@ -50,15 +50,15 @@
 
   .edit-answer-checkbox:checked + .edit-answer-mark {
     background-color: var(--correct);
-    color: var(--background);
+    color: var(--white);
   }
 
   .option-indicator-slot:hover .edit-answer-checkbox:not(:disabled) + .edit-answer-mark {
-    background-color: color-mix(in srgb, var(--incorrect) 82%, var(--white));
+    background-color: color-mix(in srgb, var(--incorrect) 84%, var(--text));
   }
 
   .option-indicator-slot:hover .edit-answer-checkbox:not(:disabled):checked + .edit-answer-mark {
-    background-color: color-mix(in srgb, var(--correct) 82%, var(--white));
+    background-color: color-mix(in srgb, var(--correct) 84%, var(--text));
   }
 
   .question-option-drawer-inner {
@@ -175,7 +175,7 @@
   }
 
   .question-title-morph-editing:focus-within .question-border-label {
-    color: var(--edit);
+    color: var(--edit-text);
   }
 
   .question-title-heading {
@@ -257,7 +257,7 @@
 
   .edit-field-resize-handle-dragging,
   .edit-field-resize-handle-dragging:hover {
-    color: var(--edit);
+    color: var(--edit-text);
     opacity: 1;
   }
 
@@ -402,7 +402,7 @@
   }
 
   .question-option-morph-editing:has(.option-text-morph-editing:focus-within) .option-label-morph {
-    color: var(--edit);
+    color: var(--edit-text);
   }
 
   .option-text-morph {
@@ -462,7 +462,7 @@
     height: 1.25rem;
     flex-shrink: 0;
     padding: 0;
-    border: var(--border-medium) solid color-mix(in srgb, var(--white) 18%, transparent);
+    border: var(--border-medium) solid var(--swatch-border-idle);
     border-radius: var(--radius-pill);
     background-color: var(--flag-circle-color);
     cursor: pointer;
@@ -473,11 +473,11 @@
 
   .edit-flag-circle:hover:not(:disabled) {
     transform: scale(1.12);
-    border-color: color-mix(in srgb, var(--white) 55%, transparent);
+    border-color: var(--swatch-border-hover);
   }
 
   .edit-flag-circle-selected {
-    border-color: var(--white);
+    border-color: var(--swatch-border-selected);
     box-shadow:
       0 0 0 2px var(--surface),
       0 0 0 3.5px var(--flag-circle-color);
@@ -541,10 +541,10 @@
     height: 1.25rem;
     flex-shrink: 0;
     padding: 0;
-    border: var(--border-medium) solid color-mix(in srgb, var(--white) 18%, transparent);
+    border: var(--border-medium) solid var(--swatch-border-idle);
     border-radius: var(--radius-pill);
     background-color: var(--section-btn-color);
-    color: var(--background);
+    color: var(--white);
     cursor: pointer;
     transition: transform var(--duration-fast) var(--ease-fluid),
                 box-shadow var(--duration-fast) var(--ease-fluid),
@@ -565,11 +565,11 @@
 
   .edit-section-circle:hover:not(:disabled) {
     transform: scale(1.12);
-    border-color: color-mix(in srgb, var(--white) 55%, transparent);
+    border-color: var(--swatch-border-hover);
   }
 
   .edit-section-circle-selected {
-    border-color: var(--white);
+    border-color: var(--swatch-border-selected);
     box-shadow:
       0 0 0 2px var(--surface),
       0 0 0 3.5px var(--section-btn-color);
@@ -611,12 +611,12 @@
 
   .edit-section-auto-btn:hover:not(:disabled) {
     transform: scale(1.08);
-    border-color: color-mix(in srgb, var(--white) 55%, transparent);
+    border-color: var(--swatch-border-hover);
     color: var(--text);
   }
 
   .edit-section-auto-selected {
-    border-color: var(--white);
+    border-color: var(--swatch-border-selected);
     color: var(--text);
     box-shadow:
       0 0 0 2px var(--surface),

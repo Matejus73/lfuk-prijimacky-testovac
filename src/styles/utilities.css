@@ -29,6 +29,11 @@
     .card-cutout-fillet-flash,
     .card-top-cutout-content,
     .edit-source-placeholder::after,
+    .skeleton-surface::after,
+    .page-transition-loader-inner,
+    .page-transition-loader-logo,
+    .page-transition-loader-bar,
+    .loading-hairline::after,
     .edit-element-icon,
     .edit-element-icon-field,
     .edit-mark-badge,
@@ -50,22 +55,68 @@
     [data-section-motion],
     .header-tabs-slot[data-section-motion] .subject-tab,
     .workspace-tabs-layer[data-section-motion] .subject-tab,
-    .home-cutout-sieve,
-    .home-cutout-hero-student,
-    .home-scroll-cue-icon {
+    .home-scroll-cue-icon,
+    .home-sieve-assembly,
+    .home-sieve-students-back,
+    .home-sieve-students-front,
+    .home-sieve-dropin,
+    .home-sieve-doctor {
       animation: none !important;
     }
 
-    .home-cutout-sieve {
-      transform: rotate(-10deg) !important;
+    .home-sieve-dropin-1 {
+      opacity: 0.94;
+      transform: translate3d(4px, -5rem, 0) rotate(-10deg);
     }
 
-    .home-cutout-hero-student {
-      transform: rotate(2.5deg) !important;
+    .home-sieve-dropin-2 {
+      opacity: 0.94;
+      transform: translate3d(-4px, -3.75rem, 0) rotate(8deg);
     }
 
-    [data-reveal] {
+    .home-sieve-doctor-1 {
+      opacity: 0.94;
+      transform: translate3d(-8px, 85%, 0) rotate(-8deg);
+    }
+
+    .home-sieve-doctor-2 {
+      opacity: 0.94;
+      transform: translate3d(4px, 128%, 0) rotate(4deg);
+    }
+
+    .home-sieve-doctor-3 {
+      opacity: 0.94;
+      transform: translate3d(12px, 95%, 0) rotate(9deg);
+    }
+
+    .home-sieve-prop-diploma {
+      opacity: 0.94;
+      transform: translate3d(-6px, 165%, 0) rotate(-22deg);
+    }
+
+    [data-reveal],
+    .home-faculty-card,
+    .home-app-devices,
+    .home-app-downloads,
+    .home-compare-row,
+    .home-pricing-ticket,
+    .home-speech-bubble {
       opacity: 1 !important;
+      transform: none !important;
+      animation: none !important;
+    }
+
+    .home-pricing-stamp {
+      animation: none !important;
+      transform: none !important;
+    }
+
+    .home-compare-price-ring path {
+      animation: none !important;
+      stroke-dashoffset: 0 !important;
+    }
+
+    .home-app-hand-thumb {
       transform: none !important;
     }
 
@@ -189,6 +240,7 @@
     .test-btn-morph-slot,
     .test-active-right-btn,
     .test-nav-square,
+    .test-nav-square-answered-bg,
     .test-nav-square::before,
     .test-nav-square::after,
     .test-nav-square-ribbon,
@@ -201,20 +253,45 @@
     .app-topbar-center,
     .sidebar-logo-btn,
     .home-btn,
+    .home-ticket-cta,
     .home-hero-cta,
-    .home-hero-cta-arrow,
+    .home-hero-cta-icon,
     .home-scroll-cue,
     .home-sito-inline,
+    .media-fade-img,
+    .page-transition-stage,
+    .page-reveal-curtain,
+    .page-reveal-curtain-leaving .page-transition-loader-inner,
+    .page-transition-loader,
+    .loading-hairline,
+    .home-ipad-tab,
+    .home-ipad-accuracy-fill,
+    .home-ipad-option,
+    .home-ipad-history-row,
+    .home-modal-backdrop,
+    .home-modal-card,
+    .home-modal-close,
+    .home-app-store-btn,
+    .home-app-web-link,
     .home-footer-link,
-    .home-contact-copy,
-    .home-contact-text-btn,
     .home-footer-sito,
+    .home-compare-row,
+    .home-faculty-card,
+    .home-faculty-cta-icon,
+    .home-inline-cta,
+    .home-pricing-ticket,
+    .home-pricing-cta,
+    .home-pricing-cta-icon,
     .debug-accent-swatch,
     [data-reveal],
     .school-card,
     .question-empty-btn {
       transition-duration: 0ms !important;
       transition-delay: 0ms !important;
+    }
+
+    .home-pricing-cta:hover .home-pricing-cta-icon {
+      transform: none !important;
     }
   }
 }
@@ -248,16 +325,16 @@
   }
 
   .text-emerald-800 {
-    color: var(--correct);
+    color: var(--correct-text);
   }
 
   .text-amber-500 {
-    color: var(--almost);
+    color: var(--almost-text);
   }
 
   .text-rose-700,
   .text-rose-800 {
-    color: var(--incorrect);
+    color: var(--incorrect-text);
   }
 
   .border-gray-200,

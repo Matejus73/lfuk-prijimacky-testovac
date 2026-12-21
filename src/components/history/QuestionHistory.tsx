@@ -34,10 +34,13 @@ import {
   type RevisionFilterOptions,
 } from '../../utils/scoringUtils.ts';
 import {
+  loadStoredHistoryScrollAnchors,
   loadStoredStatsCollapsed,
+  saveStoredHistoryScrollAnchors,
   saveStoredStatsCollapsed,
 } from '../../utils/storageUtils.ts';
 import { schedulePersist } from '../../utils/deferredPersistence.ts';
+import { runSwooshScroll } from '../../utils/scrollSwoosh.ts';
 import { useMotionRef } from '../../utils/useAnimationHelpers.ts';
 import { EdgeLight } from '../common/EdgeLight.tsx';
 import { ChevronDownIcon } from '../common/Icons.tsx';
@@ -168,9 +171,16 @@ const HistoryList = memo(
     scopeResetKey,
   }: HistoryListProps) {
     const containerRef = useRef<HTMLDivElement>(null);
+    const swooshContentRef = useRef<HTMLDivElement>(null);
+    const cancelSwooshRef = useRef<(() => void) | null>(null);
+    const latestOffsetsRef = useRef<Float64Array>(new Float64Array(1));
     const prevScopeResetKeyRef = useRef(scopeResetKey);
+    const prevAutoScrollKeyRef = useRef<string | null>(null);
+    const scrollAnchorsRef = useRef<Record<string, number> | null>(null);
     const [viewportHeight, setViewportHeight] = useState(640);
-    const [scrollTop, setScrollTop] = useState(0);
+    const [scrollTop, setScrollTop] = useState(
+      () => loadStoredHistoryScrollAnchors()[scopeResetKey] ?? 0,
+    );
     const [scrollbarWidth, setScrollbarWidth] = useState(0);
     const [measuredHeights, setMeasuredHeights] = useState<Map<string, number>>(() => new Map());
     const rowObserverRef = useRef<ResizeObserver | null>(null);
@@ -260,15 +270,48 @@ const HistoryList = memo(
     }, [applyMeasuredHeights]);
 
     useLayoutEffect(() => {
+      if (scrollAnchorsRef.current === null) {
+        scrollAnchorsRef.current = loadStoredHistoryScrollAnchors();
+      }
+      const anchors = scrollAnchorsRef.current;
       if (prevScopeResetKeyRef.current !== scopeResetKey) {
         prevScopeResetKeyRef.current = scopeResetKey;
+        cancelSwooshRef.current?.();
+        cancelSwooshRef.current = null;
+        const restoredTop = anchors[scopeResetKey] ?? 0;
         const container = containerRef.current;
         if (container) {
-          container.scrollTop = 0;
+          container.scrollTop = restoredTop;
         }
-        setScrollTop(0);
+        setScrollTop(restoredTop);
+      } else {
+        const container = containerRef.current;
+        const savedTop = anchors[scopeResetKey] ?? 0;
+        if (container && savedTop > 0 && Math.abs(container.scrollTop - savedTop) > 1) {
+          container.scrollTop = savedTop;
+        }
       }
     }, [scopeResetKey]);
+
+    useEffect(() => {
+      const container = containerRef.current;
+      if (!container) return;
+      const stopAutoScroll = () => {
+        if (cancelSwooshRef.current) {
+          cancelSwooshRef.current();
+          cancelSwooshRef.current = null;
+        }
+      };
+      container.addEventListener('wheel', stopAutoScroll, { passive: true });
+      container.addEventListener('touchstart', stopAutoScroll, { passive: true });
+      container.addEventListener('pointerdown', stopAutoScroll, { passive: true });
+      return () => {
+        container.removeEventListener('wheel', stopAutoScroll);
+        container.removeEventListener('touchstart', stopAutoScroll);
+        container.removeEventListener('pointerdown', stopAutoScroll);
+        stopAutoScroll();
+      };
+    }, []);
 
     useEffect(
       () => () => {
@@ -296,9 +339,15 @@ const HistoryList = memo(
         const el = containerRef.current;
         if (!el) return;
         const nextScrollTop = el.scrollTop;
+        const anchors = scrollAnchorsRef.current ?? loadStoredHistoryScrollAnchors();
+        scrollAnchorsRef.current = anchors;
+        anchors[scopeResetKey] = nextScrollTop;
+        schedulePersist('history-scroll-anchors', () =>
+          saveStoredHistoryScrollAnchors(anchors),
+        );
         setScrollTop((prev) => (prev !== nextScrollTop ? nextScrollTop : prev));
       });
-    }, []);
+    }, [scopeResetKey]);
 
     const count = items.length;
     const { offsets, totalHeight } = useMemo(() => {
@@ -313,6 +362,77 @@ const HistoryList = memo(
       }
       return { offsets: nextOffsets, totalHeight: nextOffsets[count] };
     }, [count, expandedHistoryIds, items, measuredHeights]);
+
+    useLayoutEffect(() => {
+      latestOffsetsRef.current = offsets;
+    }, [offsets]);
+
+    useEffect(() => {
+      const nextKey = `${currentSubject}:${currentQuestionId}:${scopeResetKey}`;
+      const isInitialScroll = prevAutoScrollKeyRef.current === null;
+      if (prevAutoScrollKeyRef.current === nextKey) return;
+      prevAutoScrollKeyRef.current = nextKey;
+
+      const container = containerRef.current;
+      if (!container || items.length === 0) return;
+
+      const targetIndex = items.findIndex(
+        (entry) => entry.subject === currentSubject && entry.question.id === currentQuestionId,
+      );
+      if (targetIndex < 0) return;
+
+      const viewHeight = container.clientHeight || viewportHeight;
+      const curOffsets = latestOffsetsRef.current;
+      if (targetIndex >= curOffsets.length - 1) return;
+
+      const itemTop = curOffsets[targetIndex];
+      const itemBottom = curOffsets[targetIndex + 1];
+      const currentScroll = container.scrollTop;
+
+      let scrollEdge: 'top' | 'bottom' | null = null;
+      let initialTargetTop = currentScroll;
+      if (itemTop < currentScroll) {
+        scrollEdge = 'top';
+        initialTargetTop = Math.max(0, itemTop);
+      } else if (itemBottom > currentScroll + viewHeight) {
+        scrollEdge = 'bottom';
+        initialTargetTop = Math.max(0, itemBottom - viewHeight);
+      }
+
+      if (scrollEdge === null || Math.abs(initialTargetTop - currentScroll) <= 1) {
+        return;
+      }
+
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      cancelSwooshRef.current?.();
+      cancelSwooshRef.current = runSwooshScroll({
+        container,
+        contentEl: swooshContentRef.current,
+        viewHeight,
+        instant: isInitialScroll || prefersReducedMotion,
+        getTargetScrollTop: () => {
+          const liveOffsets = latestOffsetsRef.current;
+          if (targetIndex >= liveOffsets.length - 1) return initialTargetTop;
+          return scrollEdge === 'top'
+            ? Math.max(0, liveOffsets[targetIndex])
+            : Math.max(0, liveOffsets[targetIndex + 1] - viewHeight);
+        },
+        onSettled: (nextScrollTop) => {
+          cancelSwooshRef.current = null;
+          const anchors = scrollAnchorsRef.current ?? loadStoredHistoryScrollAnchors();
+          scrollAnchorsRef.current = anchors;
+          anchors[scopeResetKey] = nextScrollTop;
+          schedulePersist('history-scroll-anchors', () =>
+            saveStoredHistoryScrollAnchors(anchors),
+          );
+          setScrollTop((prev) => (prev !== nextScrollTop ? nextScrollTop : prev));
+        },
+      });
+    }, [currentQuestionId, currentSubject, items, offsets, scopeResetKey, viewportHeight]);
 
     const maxScrollTop = Math.max(0, totalHeight - viewportHeight);
     const effectiveScrollTop = Math.min(scrollTop, maxScrollTop);
@@ -344,13 +464,18 @@ const HistoryList = memo(
         className="relative flex min-h-0 flex-1 flex-col"
       >
         <div
+          className={`loading-hairline ${isStaleFilter ? 'loading-hairline-active' : ''}`.trim()}
+          aria-hidden="true"
+        />
+        <div
           ref={containerRef}
           onScroll={handleScroll}
           className={`history-list min-h-0 flex-1 overflow-y-scroll ${
             isStaleFilter ? 'history-list-stale' : ''
           }`.trim()}
         >
-          <div ref={listMotionRef}>
+          <div ref={swooshContentRef}>
+            <div ref={listMotionRef}>
             {topSpacerHeight > 0 && <div style={{ height: topSpacerHeight }} aria-hidden="true" />}
 
             {visibleItems.map((entry, offsetIdx) => {
@@ -397,6 +522,7 @@ const HistoryList = memo(
                     : 'No questions to revise. Search to look up any question.'}
               </p>
             )}
+            </div>
           </div>
         </div>
 
@@ -587,7 +713,7 @@ export const QuestionHistory = memo(function QuestionHistory({
         onToggleRevisionFlagColor={onToggleRevisionFlagColor}
       />
 
-      <div className="relative flex min-h-0 max-h-[70vh] flex-col lg:flex-1 lg:max-h-none">
+      <div className="relative flex min-h-0 max-h-[70dvh] flex-col lg:flex-1 lg:max-h-none">
         <HistoryList
           items={filteredHistoryQuestions}
           searchQuery={deferredSearch}

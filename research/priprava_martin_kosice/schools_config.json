@@ -1,0 +1,149 @@
+{
+  "schemaVersion": "1.0",
+  "generatedAt": "2026-12-14",
+  "schools": [
+    {
+      "id": "lfuk",
+      "shortName": "LFUK",
+      "name": "LFUK Bratislava",
+      "fullName": "Lekárska fakulta Univerzity Komenského v Bratislave",
+      "city": "Bratislava",
+      "country": "SK",
+      "status": "available",
+      "subjects": ["Biology", "Chemistry"],
+      "questionFormat": "multi-select-8-to-4",
+      "examProfile": {
+        "totalQuestions": 200,
+        "questionsPerSubject": { "Biology": 100, "Chemistry": 100 },
+        "durationMinutes": 180,
+        "optionsInBank": 8,
+        "optionsInSimulatedExam": 4,
+        "scoringRule": "lfuk-per-option-plus-minus-1",
+        "maxExamScore": 800,
+        "scioBonusTable": "research/01_lfuk_bratislava/Tabulka_pridelovania_bodov_SCIO.pdf",
+        "weights": "42% Biology + 42% Chemistry + 16% SCIO VSP bonus table"
+      },
+      "examSummary": "100 Bio + 100 Chem · 180 min · 42% + 42% weight"
+    },
+    {
+      "id": "jlfuk",
+      "shortName": "JLF UK",
+      "name": "JLF UK Martin",
+      "fullName": "Jesseniova lekárska fakulta UK v Martine",
+      "city": "Martin",
+      "country": "SK",
+      "status": "ready-to-implement",
+      "admissionProvider": "SCIO NPS / NSZ (Biológia + Chémia + VŠP/OSP)",
+      "academicYear": "2027/2028",
+      "acceptedNpsDates": ["2027-03-20", "2027-04-24", "2027-05-22"],
+      "applicationDeadline": "2027-02-28",
+      "subjects": ["Biology", "Chemistry", "VSP"],
+      "questionFormat": "single-choice-4",
+      "examProfile": {
+        "sections": [
+          {
+            "subject": "Biology",
+            "questions": 40,
+            "durationMinutes": 40,
+            "weightPct": 40,
+            "calculatorAllowed": false,
+            "correctPoints": 1.0,
+            "wrongPenalty": -0.3333333333333333,
+            "unansweredPoints": 0.0,
+            "minRawScore": -13.33,
+            "maxRawScore": 40.0
+          },
+          {
+            "subject": "Chemistry",
+            "questions": 30,
+            "durationMinutes": 40,
+            "weightPct": 40,
+            "calculatorAllowed": true,
+            "correctPoints": 1.0,
+            "wrongPenalty": -0.3333333333333333,
+            "unansweredPoints": 0.0,
+            "minRawScore": -10.0,
+            "maxRawScore": 30.0
+          },
+          {
+            "subject": "VSP",
+            "questions": 66,
+            "subsections": [
+              { "name": "Verbálny oddiel", "questions": 33, "durationMinutes": 35 },
+              { "name": "Analytický oddiel", "questions": 33, "durationMinutes": 50 }
+            ],
+            "durationMinutes": 85,
+            "weightPct": 20,
+            "calculatorAllowed": false,
+            "correctPoints": 1.0,
+            "wrongPenalty": -0.3333333333333333,
+            "unansweredPoints": 0.0,
+            "minRawScore": -22.0,
+            "maxRawScore": 66.0
+          }
+        ],
+        "finalAdmissionScore": {
+          "npsMaxPoints": 100,
+          "formula": "0.40 * percentile(Biology) + 0.40 * percentile(Chemistry) + 0.20 * percentile(VSP)",
+          "bonificationMaxPoints": 8,
+          "bonificationRules": "Olympiáda/SOČ kraj=3b / celoštát=5b + jazyk C1=3b (max 8b spolu)",
+          "dentistryExtraExam": {
+            "name": "Skúška manuálnej zručnosti",
+            "durationMinutes": 180,
+            "maxPoints": 50,
+            "formula": "round(match_percent / 2, 1)"
+          }
+        }
+      },
+      "dataFiles": {
+        "Biology": "research/priprava_martin_kosice/jlfuk_martin/JLFUK_OtazkyBio.json",
+        "Chemistry": "research/priprava_martin_kosice/jlfuk_martin/JLFUK_OtazkyChem.json",
+        "VSP": "research/priprava_martin_kosice/jlfuk_martin/JLFUK_OtazkyVSP.json",
+        "explanations": "research/priprava_martin_kosice/jlfuk_martin/JLFUK_explanations.json",
+        "syllabus": "research/priprava_martin_kosice/jlfuk_martin/JLFUK_syllabus.json"
+      },
+      "examSummary": "SCIO NPS: 40 Bio (40 %) + 30 Chem (40 %) + 66 VŠP (20 %)"
+    },
+    {
+      "id": "upjs",
+      "shortName": "UPJŠ LF",
+      "name": "UPJŠ LF Košice",
+      "fullName": "Lekárska fakulta UPJŠ v Košiciach",
+      "city": "Košice",
+      "country": "SK",
+      "status": "blocked-on-official-1500-book-ready-for-wiring",
+      "academicYear": "2027/2028",
+      "applicationDeadline": "2027-02-28",
+      "examDatesSK": {
+        "term1GeneralMed": "2027-04-16..2027-04-18",
+        "term2GeneralAndDentalMed": "2027-06-07..2027-06-11",
+        "substituteDate": "2027-06-15"
+      },
+      "plannedIntakeSK": {
+        "generalMedicine": 265,
+        "dentalMedicine": 30
+      },
+      "subjects": ["Biology", "Chemistry"],
+      "questionFormat": "multi-select-8-to-4",
+      "examProfile": {
+        "totalQuestions": 200,
+        "questionsPerSubject": { "Biology": 100, "Chemistry": 100 },
+        "durationMinutes": 150,
+        "optionsInBank": 8,
+        "optionsInSimulatedExam": 4,
+        "scoringRule": "lfuk-per-option-plus-minus-1",
+        "maxExamScore": 800,
+        "guaranteedAcceptanceCutoffGeneralMed": 735,
+        "multipleAttemptsPolicy": "Počíta sa lepší výsledok z oboch termínov (všeobecné lekárstvo)."
+      },
+      "dataFiles": {
+        "BiologyStarter": "research/priprava_martin_kosice/upjs_kosice/UPJS_OtazkyBio_starter.json",
+        "ChemistryStarter": "research/priprava_martin_kosice/upjs_kosice/UPJS_OtazkyChem_starter.json",
+        "explanations": "research/priprava_martin_kosice/upjs_kosice/UPJS_explanations.json",
+        "errata2026": "research/priprava_martin_kosice/upjs_kosice/UPJS_errata_2026.json",
+        "syllabus": "research/priprava_martin_kosice/upjs_kosice/UPJS_syllabus.json"
+      },
+      "examSummary": "100 Bio + 100 Chem · 150 min · max 800 b. (735 b. isté prijatie)"
+    }
+  ]
+}

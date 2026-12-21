@@ -223,7 +223,7 @@
   .test-specs-filter-pill-known {
     border-color: color-mix(in srgb, var(--correct) 52%, var(--border));
     background-color: color-mix(in srgb, var(--correct) 14%, var(--surface));
-    color: color-mix(in srgb, var(--correct) 75%, var(--text));
+    color: var(--correct-text);
   }
 
   .test-specs-filter-pill-unknown {
@@ -235,7 +235,7 @@
   .test-specs-filter-pill-unanswered {
     border-color: color-mix(in srgb, var(--highlight) 48%, var(--border));
     background-color: color-mix(in srgb, var(--highlight) 12%, var(--surface));
-    color: color-mix(in srgb, var(--highlight) 78%, var(--text));
+    color: var(--highlight);
   }
 
   .test-specs-filter-pill-forgetting {
@@ -247,7 +247,7 @@
   .test-specs-filter-pill-flag {
     border-color: color-mix(in srgb, var(--flag-circle-color) 52%, var(--border));
     background-color: color-mix(in srgb, var(--flag-circle-color) 14%, var(--surface));
-    color: color-mix(in srgb, var(--flag-circle-color) 85%, var(--text));
+    color: color-mix(in srgb, var(--flag-circle-color) 88%, var(--text));
   }
 
   .test-specs-filter-pill-none {
@@ -492,7 +492,7 @@
   }
 
   .test-scoring-info-list strong.test-score-plus {
-    color: var(--correct);
+    color: var(--correct-text);
   }
 
   .test-scoring-info-list strong.test-score-minus {
@@ -617,7 +617,7 @@
   }
 
   .test-subject-col-muted {
-    opacity: 0.68;
+    opacity: 0.74;
   }
 
   .test-subject-col-muted .test-config-pts-badge {
@@ -647,7 +647,7 @@
   }
 
   .test-filter-label-modified {
-    color: var(--edit);
+    color: var(--edit-text);
   }
 
   .test-filter-reset-btn {
@@ -661,13 +661,18 @@
     color: var(--text-muted);
     font-size: var(--text-xs);
     font-weight: 600;
+    cursor: pointer;
     opacity: 1;
     transform: scale(1);
     transition: border-color var(--duration-fast) var(--ease-fluid),
                 background-color var(--duration-fast) var(--ease-fluid),
                 color var(--duration-fast) var(--ease-fluid),
                 opacity var(--duration-fast) var(--ease-fluid),
-                transform var(--duration-fast) var(--ease-fluid);
+                transform var(--duration-press) var(--ease-press);
+  }
+
+  .test-filter-reset-btn:active:not(.test-filter-reset-btn-hidden) {
+    transform: scale(0.95);
   }
 
   .test-filter-reset-btn-hidden {
@@ -716,11 +721,17 @@
     font-size: var(--text-sm);
     font-weight: 600;
     letter-spacing: var(--tracking-subtle);
-    opacity: 0.72;
+    cursor: pointer;
+    opacity: 0.85;
     transition: border-color var(--duration-fast) var(--ease-fluid),
                 background-color var(--duration-fast) var(--ease-fluid),
                 color var(--duration-fast) var(--ease-fluid),
-                opacity var(--duration-fast) var(--ease-fluid);
+                opacity var(--duration-fast) var(--ease-fluid),
+                transform var(--duration-press) var(--ease-press);
+  }
+
+  .test-filter-chip:active:not(:disabled) {
+    transform: scale(0.96);
   }
 
   .test-filter-chip:hover:not(.test-filter-chip-selected) {
@@ -740,25 +751,25 @@
 
   .test-filter-chip-known.test-filter-chip-selected {
     border-color: color-mix(in srgb, var(--correct) 62%, transparent);
-    background-color: color-mix(in srgb, var(--correct) 18%, var(--surface));
-    color: color-mix(in srgb, var(--correct) 75%, var(--text));
+    background-color: color-mix(in srgb, var(--correct) 16%, var(--surface));
+    color: var(--correct-text);
   }
 
   .test-filter-chip-unknown.test-filter-chip-selected {
     border-color: color-mix(in srgb, var(--revision) 64%, transparent);
-    background-color: color-mix(in srgb, var(--revision) 18%, var(--surface));
+    background-color: color-mix(in srgb, var(--revision) 16%, var(--surface));
     color: var(--incorrect-text);
   }
 
   .test-filter-chip-unanswered.test-filter-chip-selected {
     border-color: color-mix(in srgb, var(--highlight) 58%, transparent);
-    background-color: color-mix(in srgb, var(--highlight) 16%, var(--surface));
-    color: color-mix(in srgb, var(--highlight) 78%, var(--text));
+    background-color: color-mix(in srgb, var(--highlight) 14%, var(--surface));
+    color: var(--highlight);
   }
 
   .test-filter-chip-forgetting.test-filter-chip-selected {
     border-color: color-mix(in srgb, var(--almost) 64%, transparent);
-    background-color: color-mix(in srgb, var(--almost) 18%, var(--surface));
+    background-color: color-mix(in srgb, var(--almost) 16%, var(--surface));
     color: var(--almost-text);
   }
 
@@ -829,7 +840,7 @@
   }
 
   .test-card-time-field-modified .test-header-time-input {
-    color: var(--edit);
+    color: var(--edit-text);
   }
 
   .test-setup-navigation {
@@ -938,7 +949,7 @@
   }
 
   .test-config-panel-muted {
-    opacity: 0.68;
+    opacity: 0.74;
   }
 
   .test-config-panel-header {
@@ -989,7 +1000,7 @@
   }
 
   .test-config-field-modified .test-config-label {
-    color: var(--edit);
+    color: var(--edit-text);
   }
 
   .test-stepper {
@@ -1014,12 +1025,22 @@
     cursor: pointer;
     transition: border-color var(--duration-fast) var(--ease-fluid),
                 background-color var(--duration-fast) var(--ease-fluid),
-                opacity var(--duration-fast) var(--ease-fluid);
+                opacity var(--duration-fast) var(--ease-fluid),
+                transform var(--duration-press) var(--ease-press);
   }
 
   .test-stepper-btn:hover:not(:disabled) {
     border-color: var(--highlight);
     background-color: var(--highlight-subtle);
+  }
+
+  .test-stepper-btn:active:not(:disabled) {
+    transform: scale(0.92);
+  }
+
+  .test-stepper-btn:focus-visible {
+    outline: var(--outline-primary) solid var(--highlight);
+    outline-offset: var(--focus-offset-tight);
   }
 
   .test-stepper-btn:disabled {
@@ -1063,7 +1084,7 @@
 
   .test-number-input-modified {
     border-color: color-mix(in srgb, var(--edit) 72%, var(--border));
-    color: var(--edit);
+    color: var(--edit-text);
   }
 
   .test-number-input-modified:hover:not(:focus) {
@@ -1119,10 +1140,16 @@
     font-weight: 600;
     letter-spacing: var(--tracking-ui);
     white-space: nowrap;
+    cursor: pointer;
     transition: background-color var(--duration-base) var(--ease-fluid),
                 border-color var(--duration-base) var(--ease-fluid),
                 color var(--duration-base) var(--ease-fluid),
-                opacity var(--duration-base) var(--ease-fluid);
+                opacity var(--duration-base) var(--ease-fluid),
+                transform var(--duration-press) var(--ease-press);
+  }
+
+  .test-action-btn:active:not(:disabled) {
+    transform: scale(0.975);
   }
 
   .test-action-btn:disabled {
@@ -1137,12 +1164,14 @@
 
   .test-action-btn-primary {
     border-color: var(--highlight);
-    background-color: var(--highlight-soft);
-    color: var(--text);
+    background-color: var(--highlight);
+    color: var(--highlight-ink, var(--white));
   }
 
   .test-action-btn-primary:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--highlight) 32%, var(--surface));
+    border-color: var(--highlight-hover);
+    background-color: var(--highlight-hover);
+    color: var(--highlight-ink, var(--white));
   }
 
   .test-action-btn-secondary {
@@ -1169,19 +1198,32 @@
     font-size: var(--text-sm);
     font-weight: 600;
     white-space: nowrap;
+    cursor: pointer;
     transition: background-color var(--duration-fast) var(--ease-fluid),
                 border-color var(--duration-fast) var(--ease-fluid),
-                color var(--duration-fast) var(--ease-fluid);
+                color var(--duration-fast) var(--ease-fluid),
+                transform var(--duration-press) var(--ease-press);
+  }
+
+  .test-inline-btn:active:not(:disabled) {
+    transform: scale(0.965);
+  }
+
+  .test-inline-btn:focus-visible {
+    outline: var(--outline-primary) solid var(--highlight);
+    outline-offset: var(--focus-offset-tight);
   }
 
   .test-inline-btn-primary {
     border-color: var(--highlight);
-    background-color: var(--highlight-soft);
-    color: var(--text);
+    background-color: var(--highlight);
+    color: var(--highlight-ink, var(--white));
   }
 
   .test-inline-btn-primary:hover {
-    background-color: color-mix(in srgb, var(--highlight) 32%, var(--surface));
+    border-color: var(--highlight-hover);
+    background-color: var(--highlight-hover);
+    color: var(--highlight-ink, var(--white));
   }
 
   .test-inline-btn-muted {
@@ -1202,7 +1244,7 @@
   }
 
   .test-inline-btn-danger:hover {
-    background-color: color-mix(in srgb, var(--incorrect) 32%, var(--surface));
+    background-color: color-mix(in srgb, var(--incorrect) 22%, var(--surface));
   }
 
   /* Active exam header controls: timer & exit */
@@ -1268,15 +1310,26 @@
     color: var(--text-muted);
     font-size: var(--text-sm);
     font-weight: 600;
+    cursor: pointer;
     transition: border-color var(--duration-fast) var(--ease-fluid),
                 background-color var(--duration-fast) var(--ease-fluid),
-                color var(--duration-fast) var(--ease-fluid);
+                color var(--duration-fast) var(--ease-fluid),
+                transform var(--duration-press) var(--ease-press);
   }
 
   .test-header-exit-btn:hover {
     border-color: var(--highlight);
     background-color: var(--highlight-subtle);
     color: var(--text);
+  }
+
+  .test-header-exit-btn:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  .test-header-exit-btn:focus-visible {
+    outline: var(--outline-primary) solid var(--highlight);
+    outline-offset: var(--focus-offset-tight);
   }
 
   .test-header-finish-btn {
@@ -1287,7 +1340,7 @@
 
   .test-header-finish-btn:hover {
     border-color: var(--highlight);
-    background-color: color-mix(in srgb, var(--highlight) 32%, var(--surface));
+    background-color: color-mix(in srgb, var(--highlight) 24%, var(--surface));
     color: var(--text);
   }
 
@@ -1365,7 +1418,7 @@
 
   .test-meta-badge-flag {
     background-color: var(--edit-soft);
-    color: var(--edit);
+    color: var(--edit-text);
   }
 
   .test-meta-badge-none {
@@ -1386,15 +1439,21 @@
     color: var(--text-muted);
     font-size: var(--text-md);
     font-weight: 600;
+    cursor: pointer;
     transition: border-color var(--duration-base) var(--ease-fluid),
                 background-color var(--duration-base) var(--ease-fluid),
-                color var(--duration-base) var(--ease-fluid);
+                color var(--duration-base) var(--ease-fluid),
+                transform var(--duration-press) var(--ease-press);
   }
 
   .test-none-btn:hover {
     border-color: var(--highlight);
     background-color: var(--highlight-subtle);
     color: var(--text);
+  }
+
+  .test-none-btn:active:not(:disabled) {
+    transform: scale(0.975);
   }
 
   .test-none-btn:focus-visible {
@@ -1416,7 +1475,7 @@
 
   .test-none-btn-submit:hover {
     border-color: var(--highlight);
-    background-color: color-mix(in srgb, var(--highlight) 32%, var(--surface));
+    background-color: color-mix(in srgb, var(--highlight) 24%, var(--surface));
   }
 
   /* Smooth intrinsic-width morph slots for active-test navigation buttons */
@@ -1472,10 +1531,16 @@
     font-weight: 600;
     letter-spacing: var(--tracking-ui);
     white-space: nowrap;
+    cursor: pointer;
     transition: background-color var(--duration-slide) var(--ease-fluid),
                 border-color var(--duration-slide) var(--ease-fluid),
                 color var(--duration-slide) var(--ease-fluid),
-                box-shadow var(--duration-base) var(--ease-fluid);
+                box-shadow var(--duration-base) var(--ease-fluid),
+                transform var(--duration-press) var(--ease-press);
+  }
+
+  .test-active-right-btn:active:not(:disabled) {
+    transform: scale(0.975);
   }
 
   .test-active-right-btn:focus-visible {
@@ -1531,7 +1596,7 @@
 
   .test-nav-grid {
     display: grid;
-    grid-template-columns: repeat(10, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(2.125rem, 1fr));
     gap: var(--space-1);
   }
 
@@ -1582,9 +1647,16 @@
     letter-spacing: var(--tracking-ui);
     font-variant-numeric: tabular-nums;
     line-height: 1;
-    transition: box-shadow var(--duration-fast) var(--ease-fluid),
+    cursor: pointer;
+    transition: background-color var(--duration-base) var(--ease-fluid),
+                box-shadow var(--duration-fast) var(--ease-fluid),
                 outline-color var(--duration-fast) var(--ease-fluid),
-                color var(--duration-fast) var(--ease-fluid);
+                color var(--duration-fast) var(--ease-fluid),
+                transform var(--duration-press) var(--ease-press);
+  }
+
+  .test-nav-square:active:not(:disabled) {
+    transform: scale(0.93);
   }
 
   .test-nav-square::before,
@@ -1625,7 +1697,7 @@
   :root[data-history-fx='off'] .test-nav-square:hover {
     border: 0;
     background: var(--surface);
-    box-shadow: none;
+    box-shadow: var(--shadow-history-flat, none);
     transition: none;
   }
 
@@ -1638,14 +1710,32 @@
     color: var(--text);
   }
 
+  .test-nav-square-answered-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: max(0px, calc(var(--radius-md) - var(--history-border-width)));
+    background-color: color-mix(in srgb, var(--highlight) 22%, var(--surface));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-base) var(--ease-fluid);
+  }
+
+  :root[data-history-fx='off'] .test-nav-square-answered-bg {
+    border-radius: var(--radius-md);
+  }
+
   .test-nav-square-answered {
-    --history-base: color-mix(in srgb, var(--highlight) 28%, var(--surface));
     color: var(--text);
+  }
+
+  .test-nav-square-answered .test-nav-square-answered-bg {
+    opacity: 1;
   }
 
   :root[data-history-fx='off'] .test-nav-square-answered,
   :root[data-history-fx='off'] .test-nav-square-answered:hover {
-    background: color-mix(in srgb, var(--highlight) 28%, var(--surface));
+    box-shadow: var(--shadow-history-flat, none);
   }
 
   .test-nav-square-current {
@@ -1752,7 +1842,16 @@
   .test-dist-bar {
     width: 100%;
     border-radius: calc(var(--radius-sm) - 2px);
-    transition: height var(--duration-bar) var(--ease-fluid);
+    transform-origin: bottom;
+    transform: scaleY(1);
+    transition: height var(--duration-bar) var(--ease-fluid),
+                transform var(--duration-morph) var(--ease-fluid);
+  }
+
+  @starting-style {
+    .test-dist-bar {
+      transform: scaleY(0);
+    }
   }
 
   .test-dist-bar-perfect {
@@ -1780,11 +1879,11 @@
 
   .test-points-pill-perfect {
     background-color: var(--correct-soft);
-    color: var(--correct);
+    color: var(--correct-text);
   }
 
   .test-points-pill-partial {
-    background-color: color-mix(in srgb, var(--almost) 18%, var(--surface));
+    background-color: color-mix(in srgb, var(--almost) 16%, var(--surface));
     color: var(--almost-text);
   }
 
@@ -1809,12 +1908,12 @@
   }
 
   .test-option-delta-plus {
-    background-color: color-mix(in srgb, var(--correct) 20%, var(--surface));
-    color: var(--correct);
+    background-color: color-mix(in srgb, var(--correct) 16%, var(--surface));
+    color: var(--correct-text);
   }
 
   .test-option-delta-minus {
-    background-color: color-mix(in srgb, var(--incorrect) 24%, var(--surface));
+    background-color: color-mix(in srgb, var(--incorrect) 18%, var(--surface));
     color: var(--incorrect-text);
   }
 }

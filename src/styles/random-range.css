@@ -264,7 +264,7 @@
   .random-range-pill:focus-within .random-range-input,
   .random-range-input:focus-visible,
   .random-range-input:focus {
-    color: var(--background);
+    color: var(--highlight-ink, var(--background));
     box-shadow: none;
   }
 
@@ -299,7 +299,7 @@
     border-radius: var(--radius-sm);
     background-color: transparent;
     cursor: pointer;
-    opacity: 0.58;
+    opacity: 0.68;
     transform: scale(0.94);
     transition: transform var(--duration-fast) var(--ease-fluid),
                 opacity var(--duration-fast) var(--ease-fluid),
@@ -315,16 +315,16 @@
   .revision-source-unknown:hover:not(:disabled):not(.revision-source-btn-selected) {
     opacity: 0.96;
     transform: scale(1);
-    color: color-mix(in srgb, var(--flag-red) 80%, var(--text));
-    border-color: color-mix(in srgb, var(--flag-red) 34%, transparent);
+    color: var(--flag-red);
+    border-color: color-mix(in srgb, var(--flag-red) 38%, transparent);
     background-color: color-mix(in srgb, var(--flag-red) 12%, transparent);
   }
 
   .revision-source-unknown.revision-source-btn-selected {
     opacity: 1;
     transform: scale(1);
-    color: color-mix(in srgb, var(--flag-red) 84%, var(--text));
-    border-color: color-mix(in srgb, var(--flag-red) 50%, transparent);
+    color: var(--flag-red);
+    border-color: color-mix(in srgb, var(--flag-red) 55%, transparent);
     background-color: color-mix(in srgb, var(--flag-red) 18%, transparent);
   }
 

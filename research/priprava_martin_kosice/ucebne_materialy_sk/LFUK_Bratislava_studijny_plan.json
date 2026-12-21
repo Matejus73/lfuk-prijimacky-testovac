@@ -1,0 +1,212 @@
+{
+  "school": "LFUK Bratislava",
+  "schoolId": "lfuk",
+  "status": "ready",
+  "note": "Testová banka pre Bratislavu (1000 Bio + 1000 Chem) je už implementovaná v src/data/. Tento študijný plán mapuje témy LFUK Bratislava priamo na overené bezplatné slovenské/české skriptá stiahnuté v research/09_ucebne_materialy/.",
+  "studyPlan": {
+    "Biology": [
+      {
+        "topicId": "lfuk_bio_cell",
+        "topicName": "Bunka, biomembrány, organely, mikroskopia a transport látok",
+        "primaryMaterials": [
+          {
+            "materialId": "mat_lfuk_rep_1",
+            "title": "LFUK Repetitorium a modelové otázky 1",
+            "license": "CC BY-SA 4.0",
+            "chapters": ["Kap. 1: Úvod do mikroskopickej techniky", "Kap. 2: Prokaryotická a eukaryotická bunka", "Kap. 3: Biomembrány a transport", "Kap. 4: Organely eukaryotickej bunky"]
+          },
+          {
+            "materialId": "mat_lfuk_skriptum_1",
+            "title": "LFUK Lekárska biológia a genetika 1",
+            "license": "UK Bratislava (referencia)",
+            "chapters": ["Kap. 1–2: Mikroskopia a Bunka"]
+          },
+          {
+            "materialId": "mat_upjs_lf_biologia",
+            "title": "UPJŠ LF 2025 Lekárska biológia a genetika – skriptum",
+            "license": "UPJŠ (referencia)",
+            "chapters": ["Kap. 1–3: Mikroskopia, preparáty a bunka"]
+          }
+        ]
+      },
+      {
+        "topicId": "lfuk_bio_division",
+        "topicName": "Bunkový cyklus, mitóza, meióza, gametogenéza a bunková smrť",
+        "primaryMaterials": [
+          {
+            "materialId": "mat_lfuk_rep_1",
+            "title": "LFUK Repetitorium a modelové otázky 1",
+            "license": "CC BY-SA 4.0",
+            "chapters": ["Kap. 5: Reprodukcia buniek", "Kap. 7: Bunková smrť"]
+          },
+          {
+            "materialId": "mat_lfuk_skriptum_2",
+            "title": "LFUK Lekárska biológia a genetika 2",
+            "license": "UK Bratislava (referencia)",
+            "chapters": ["Gametogenéza a regulácia bunkového cyklu"]
+          }
+        ]
+      },
+      {
+        "topicId": "lfuk_bio_mol",
+        "topicName": "Molekulárna biológia, vírusy, rekombinácia a biotechnológie",
+        "primaryMaterials": [
+          {
+            "materialId": "mat_lfuk_rep_1",
+            "title": "LFUK Repetitorium a modelové otázky 1",
+            "license": "CC BY-SA 4.0",
+            "chapters": ["Kap. 8: Nukleové kyseliny", "Kap. 9: Replikácia DNA", "Kap. 10: Proteosyntéza", "Kap. 11–12: Metódy a vektory", "Kap. 14: Vírusy"]
+          },
+          {
+            "materialId": "mat_lfuk_nove_trendy",
+            "title": "LFUK Nové trendy v lekárskej biológii a genetike",
+            "license": "CC BY-NC-SA 4.0",
+            "chapters": ["Sekvenovanie nukleových kyselín a molekulárne metódy"]
+          }
+        ]
+      },
+      {
+        "topicId": "lfuk_bio_genetics",
+        "topicName": "Genetika človeka, mendelizmus, cytogenetika, mutácie a populácie",
+        "primaryMaterials": [
+          {
+            "materialId": "mat_lfuk_rep_2",
+            "title": "LFUK Repetitorium a modelové otázky 2",
+            "license": "CC BY-SA 4.0",
+            "chapters": ["Kap. 1: Ľudský genóm", "Kap. 2–4: Metódy, monogénová a multifaktoriálna dedičnosť", "Kap. 6–8: Cytogenetika, aberácie a populačná genetika", "Kap. 10: Mutagenéza a reparácia"]
+          },
+          {
+            "materialId": "mat_upjs_lf_biologia",
+            "title": "UPJŠ LF 2025 Lekárska biológia a genetika – skriptum",
+            "license": "UPJŠ (referencia)",
+            "chapters": ["Kap. 9–15: Mendelove pravidlá, väzba, krvné skupiny AB0/Rh, rodokmene a Hardy-Weinberg"]
+          }
+        ]
+      },
+      {
+        "topicId": "lfuk_bio_human_systematics",
+        "topicName": "Anatómia a fyziológia človeka, základy systematiky a ekológie",
+        "primaryMaterials": [
+          {
+            "materialId": "mat_upjs_anatomicke",
+            "title": "UPJŠ PF 2023 Anatomické termíny človeka",
+            "license": "CC BY 4.0",
+            "chapters": ["Všetky orgánové sústavy človeka + latinské názvoslovie"]
+          },
+          {
+            "materialId": "mat_spu_curricula",
+            "title": "ŠPÚ SR Cieľové požiadavky – Biológia a Ekológia (2019)",
+            "license": "ŠPÚ SR",
+            "chapters": ["Stredoškolské minimum pre botaniku, zoológiu, človeka a ekológiu"]
+          }
+        ]
+      }
+    ],
+    "Chemistry": [
+      {
+        "topicId": "lfuk_chem_general",
+        "topicName": "Všeobecná chémia, názvoslovie, stechiometria, pH a rovnováhy",
+        "primaryMaterials": [
+          {
+            "materialId": "mat_roubal_series",
+            "title": "J. Roubal: Názvosloví a výpočty + Obecná chemie",
+            "license": "Gymnázium Duchcov (nekomerčná referencia)",
+            "chapters": ["Názvoslovie, látkové množstvo, roztoky, acidobázické deje, pH, pufre, kinetika a rovnováhy"]
+          },
+          {
+            "materialId": "mat_upjs_pf_vypocty",
+            "title": "UPJŠ PF 2025 Laboratórna technika a výpočty",
+            "license": "CC BY-NC-ND 4.0",
+            "chapters": ["Koncentrácie roztokov, zmiešavacia rovnica, pufre a výpočty"]
+          },
+          {
+            "materialId": "mat_mudrtest_vypocty",
+            "title": "MUDrTest Výpočty v chémii – vzorce a príklady",
+            "license": "Verejný PDF dokument",
+            "chapters": ["Rýchly vzorcovník pre medické prijímačky"]
+          }
+        ]
+      },
+      {
+        "topicId": "lfuk_chem_inorganic",
+        "topicName": "Anorganická chémia (prvky s, p, d, zlúčeniny a reakcie)",
+        "primaryMaterials": [
+          {
+            "materialId": "mat_roubal_series",
+            "title": "J. Roubal: Anorganická chemie",
+            "license": "Gymnázium Duchcov (nekomerčná referencia)",
+            "chapters": ["Systematická anorganická chémia prvkov a ich zlúčenín"]
+          },
+          {
+            "materialId": "mat_spu_curricula",
+            "title": "ŠPÚ SR Cieľové požiadavky – Chémia (2019)",
+            "license": "ŠPÚ SR",
+            "chapters": ["Okruhy 1–5: Atóm, periodická sústava, názvoslovie, chemická väzba a reakcie"]
+          }
+        ]
+      },
+      {
+        "topicId": "lfuk_chem_organic",
+        "topicName": "Organická chémia (uhľovodíky, deriváty, mechanizmy a izoméria)",
+        "primaryMaterials": [
+          {
+            "materialId": "mat_upjs_pf_org",
+            "title": "UPJŠ PF 2024 Základy organickej chémie",
+            "license": "CC BY-NC-ND 4.0",
+            "chapters": ["Kap. 1–9: Alkány až estery a amidy karboxylových kyselín"]
+          },
+          {
+            "materialId": "mat_upjs_pf_struktura",
+            "title": "UPJŠ PF 2022 Štruktúra a reaktivita – riešené príklady",
+            "license": "CC BY-NC-ND 4.0",
+            "chapters": ["Precvičenie reaktivity a mechanizmov"]
+          },
+          {
+            "materialId": "mat_roubal_series",
+            "title": "J. Roubal: Organická chemie",
+            "license": "Gymnázium Duchcov (nekomerčná referencia)",
+            "chapters": ["Uhľovodíky, deriváty, heterocykly"]
+          }
+        ]
+      },
+      {
+        "topicId": "lfuk_chem_biochem",
+        "topicName": "Biochémia (sacharidy, lipidy, bielkoviny, NK, enzýmy, vitamíny a metabolizmus)",
+        "primaryMaterials": [
+          {
+            "materialId": "mat_upjs_pf_org",
+            "title": "UPJŠ PF 2024 Základy organickej chémie",
+            "license": "CC BY-NC-ND 4.0",
+            "chapters": ["Kap. 10–13: Lipidy, Sacharidy, Aminokyseliny, Nukleové kyseliny"]
+          },
+          {
+            "materialId": "mat_upjs_pf_metab",
+            "title": "UPJŠ PF 2024 Úlohy a výpočty z biochémie a metabolizmu",
+            "license": "CC BY-NC-ND 4.0",
+            "chapters": ["Glykolýza, glukoneogenéza, citrátový cyklus, oxidačná fosforylácia, metabolizmus lipidov a AK"]
+          },
+          {
+            "materialId": "mat_roubal_series",
+            "title": "J. Roubal: Biochemie",
+            "license": "Gymnázium Duchcov (nekomerčná referencia)",
+            "chapters": ["Prírodné látky, enzýmy, vitamíny, hormóny a základy metabolizmu"]
+          }
+        ]
+      }
+    ],
+    "SCIO_VSP_Bonus_16pct": [
+      {
+        "topicId": "lfuk_vsp_bonus",
+        "topicName": "SCIO VŠP/OSP bonus do prijímacieho konania LFUK (16 % váha / bonusové body)",
+        "primaryMaterials": [
+          {
+            "materialId": "mat_scio_reference",
+            "title": "SCIO VŠP kalibračný korpus + LFUK tabuľka prideľovania bodov",
+            "license": "© Scio / LFUK Bratislava",
+            "chapters": ["verbálne aj analytické typy úloh (viď research/01_lfuk_bratislava/Tabulka_pridelovania_bodov_SCIO.pdf)"]
+          }
+        ]
+      }
+    ]
+  }
+}

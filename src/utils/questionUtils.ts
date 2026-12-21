@@ -19,6 +19,18 @@ export const areAnswersEqual = (selectedLabels: string[], correctLabels: string[
   selectedLabels.length === correctLabels.length &&
   selectedLabels.every((label) => correctLabels.includes(label));
 
+/** Returns true when selectedLabels matches the correct options in displayedOptions, including 0 selected when all options are wrong. */
+export const isQuestionAnswerCorrect = (
+  displayedOptions: Pick<Question['options'][number], 'label' | 'is_correct'>[],
+  selectedLabels: string[],
+): boolean => {
+  if (displayedOptions.length === 0) return false;
+  const correctLabels = displayedOptions
+    .filter((option) => option.is_correct)
+    .map((option) => option.label);
+  return areAnswersEqual(selectedLabels, correctLabels);
+};
+
 export const shuffle = <T,>(items: T[]): T[] => {
   const shuffled = [...items];
   for (let index = shuffled.length - 1; index > 0; index -= 1) {

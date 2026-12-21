@@ -2,6 +2,8 @@ import { isExtraFlagColor } from '../constants/flags.ts';
 import {
   ACTIVE_TEST_STORAGE_KEY,
   FLAG_PALETTE_STORAGE_KEY,
+  HISTORY_SCROLL_ANCHORS_STORAGE_KEY,
+  HISTORY_VIEW_STATE_STORAGE_KEY,
   PRACTICE_POSITION_STORAGE_KEY,
   PRACTICE_ALL_SUBJECTS_STORAGE_KEY,
   QUESTIONS_STORAGE_KEY,
@@ -17,6 +19,7 @@ import {
 import { DEFAULT_SCHOOL_ID, getSchoolById } from '../data/schools.ts';
 import type {
   AllStats,
+  HistorySort,
   Question,
   QuestionFlagColor,
   SchoolId,
@@ -193,6 +196,14 @@ export const saveStoredFlagPalette = (colors: QuestionFlagColor[]): void => {
     localStorage.setItem(FLAG_PALETTE_STORAGE_KEY, JSON.stringify(colors));
   } catch {
     // Storage can be unavailable in restricted contexts.
+  }
+};
+
+export const hasStoredPracticePosition = (): boolean => {
+  try {
+    return localStorage.getItem(PRACTICE_POSITION_STORAGE_KEY) !== null;
+  } catch {
+    return false;
   }
 };
 
@@ -422,6 +433,71 @@ export const loadStoredSelectedSchoolId = (): SchoolId => {
 export const saveStoredSelectedSchoolId = (schoolId: SchoolId): void => {
   try {
     localStorage.setItem(SELECTED_SCHOOL_STORAGE_KEY, getSchoolById(schoolId).id);
+  } catch {
+    // Storage can be unavailable in restricted contexts.
+  }
+};
+
+export interface StoredHistoryViewState {
+  searchQuery: string;
+  sortOption: HistorySort;
+}
+
+const VALID_HISTORY_SORTS = new Set<HistorySort>([
+  'ascending',
+  'descending',
+  'least-known',
+  'most-known',
+]);
+
+export const loadStoredHistoryViewState = (): StoredHistoryViewState => {
+  const fallback: StoredHistoryViewState = { searchQuery: '', sortOption: 'ascending' };
+  try {
+    const raw = localStorage.getItem(HISTORY_VIEW_STATE_STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<StoredHistoryViewState> | null;
+    if (!parsed || typeof parsed !== 'object') return fallback;
+    return {
+      searchQuery: typeof parsed.searchQuery === 'string' ? parsed.searchQuery : '',
+      sortOption:
+        parsed.sortOption && VALID_HISTORY_SORTS.has(parsed.sortOption)
+          ? parsed.sortOption
+          : 'ascending',
+    };
+  } catch {
+    return fallback;
+  }
+};
+
+export const saveStoredHistoryViewState = (state: StoredHistoryViewState): void => {
+  try {
+    localStorage.setItem(HISTORY_VIEW_STATE_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Storage can be unavailable in restricted contexts.
+  }
+};
+
+export const loadStoredHistoryScrollAnchors = (): Record<string, number> => {
+  try {
+    const raw = localStorage.getItem(HISTORY_SCROLL_ANCHORS_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, unknown> | null;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const result: Record<string, number> = {};
+    for (const [key, value] of Object.entries(parsed)) {
+      if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
+        result[key] = value;
+      }
+    }
+    return result;
+  } catch {
+    return {};
+  }
+};
+
+export const saveStoredHistoryScrollAnchors = (anchors: Record<string, number>): void => {
+  try {
+    localStorage.setItem(HISTORY_SCROLL_ANCHORS_STORAGE_KEY, JSON.stringify(anchors));
   } catch {
     // Storage can be unavailable in restricted contexts.
   }

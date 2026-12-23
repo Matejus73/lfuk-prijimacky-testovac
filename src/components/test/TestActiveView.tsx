@@ -1,6 +1,7 @@
 import {
   memo,
   type CSSProperties,
+  type RefObject,
   useCallback,
   useEffect,
   useMemo,
@@ -52,12 +53,16 @@ interface TestActiveViewProps {
   onToggleConfirmNone: (itemKey: string) => void;
   onToggleFlag: (itemKey: string) => void;
   onFinishTest: (elapsedSeconds: number, timedOut: boolean) => void;
+  onDiscardTest?: () => void;
 }
 
 const computeElapsedSeconds = (startedAt: number): number =>
   Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
 
-function useElapsedSeconds(startedAt: number): number {
+function useElapsedSeconds(
+  startedAt: number,
+  visibilityRef?: RefObject<HTMLElement | null>,
+): number {
   const [elapsedSeconds, setElapsedSeconds] = useState(() => computeElapsedSeconds(startedAt));
   const [trackedStartedAt, setTrackedStartedAt] = useState(startedAt);
 
@@ -68,6 +73,9 @@ function useElapsedSeconds(startedAt: number): number {
 
   useEffect(() => {
     const sync = () => {
+      if (visibilityRef?.current?.closest('[aria-hidden="true"]')) {
+        return;
+      }
       const next = computeElapsedSeconds(startedAt);
       setElapsedSeconds((prev) => (prev !== next ? next : prev));
     };
@@ -75,7 +83,7 @@ function useElapsedSeconds(startedAt: number): number {
     return () => {
       window.clearInterval(intervalId);
     };
-  }, [startedAt]);
+  }, [startedAt, visibilityRef]);
 
   return elapsedSeconds;
 }
@@ -136,8 +144,9 @@ const TestTimerPill = memo(function TestTimerPill({
 });
 
 const TestElapsedClock = memo(function TestElapsedClock({ startedAt }: { startedAt: number }) {
-  const elapsedSeconds = useElapsedSeconds(startedAt);
-  return <span>{formatDurationClock(elapsedSeconds)}</span>;
+  const spanRef = useRef<HTMLSpanElement>(null);
+  const elapsedSeconds = useElapsedSeconds(startedAt, spanRef);
+  return <span ref={spanRef}>{formatDurationClock(elapsedSeconds)}</span>;
 });
 
 interface NavigatorSquareProps {
@@ -209,6 +218,7 @@ export const TestActiveView = memo(function TestActiveView({
   onToggleConfirmNone,
   onToggleFlag,
   onFinishTest,
+  onDiscardTest,
 }: TestActiveViewProps) {
   const [isConfirmingSubmit, setIsConfirmingSubmit] = useState(false);
 
@@ -311,6 +321,12 @@ export const TestActiveView = memo(function TestActiveView({
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (
+        typeof document !== 'undefined' &&
+        document.querySelector('dialog[open], .settings-modal-window-open')
+      ) {
+        return;
+      }
       const target = event.target as HTMLElement | null;
       if (shouldIgnoreGlobalArrowNav(target)) {
         return;
@@ -328,12 +344,11 @@ export const TestActiveView = memo(function TestActiveView({
         handleNext();
         return;
       }
-      if (
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.isContentEditable)
-      ) {
+      const isTextInput =
+        target?.tagName === 'INPUT' &&
+        (target as HTMLInputElement).type !== 'checkbox' &&
+        (target as HTMLInputElement).type !== 'radio';
+      if (target && (isTextInput || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
         return;
       }
       if (!currentItem) return;
@@ -388,7 +403,43 @@ export const TestActiveView = memo(function TestActiveView({
   const hasUnanswered = unansweredCount > 0;
 
   if (!currentItem || !currentQuestion) {
-    return null;
+    return (
+      <>
+        {hosts.card &&
+          createPortal(
+            <div data-card-morph-body="" className="flex min-h-0 flex-1 flex-col">
+              <div className="question-empty-state">
+                <span className="question-empty-icon" aria-hidden="true">
+                  <AlertTriangleIcon className="h-5 w-5" />
+                </span>
+                <h2 className="question-empty-title">Question unavailable</h2>
+                <p className="question-empty-description">
+                  This test item could not be loaded from the current question bank.
+                </p>
+                <div className="question-empty-actions">
+                  {onDiscardTest && (
+                    <button
+                      type="button"
+                      onClick={onDiscardTest}
+                      className="question-empty-btn question-empty-btn-secondary cursor-pointer"
+                    >
+                      Discard test
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onFinishTest(computeElapsedSeconds(session.startedAt), false)}
+                    className="question-empty-btn question-empty-btn-primary cursor-pointer"
+                  >
+                    Finish &amp; grade
+                  </button>
+                </div>
+              </div>
+            </div>,
+            hosts.card,
+          )}
+      </>
+    );
   }
 
   return (
@@ -464,7 +515,10 @@ export const TestActiveView = memo(function TestActiveView({
             aria-hidden={!isConfirmingSubmit}
           >
             <div className="test-drawer-inner">
-              <div className="test-exit-confirm-bar" role="alert">
+              <div
+                className="test-exit-confirm-bar"
+                role={isConfirmingSubmit ? 'alert' : undefined}
+              >
                 <div className="flex items-center gap-2 text-xs font-medium text-gray-800 tabular-nums">
                   <AlertTriangleIcon className="h-4 w-4 shrink-0 text-amber-500" />
                   <span>

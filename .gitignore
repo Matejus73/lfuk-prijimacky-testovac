@@ -24,6 +24,7 @@ dist-ssr
 *.sw?
 .aider*
 
-# Local research & Python bytecode
+# Local research, study materials & Python bytecode
 research/
+study-materials/
 scripts/__pycache__/

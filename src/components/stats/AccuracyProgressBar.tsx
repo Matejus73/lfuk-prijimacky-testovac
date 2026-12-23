@@ -129,7 +129,7 @@ export const AccuracyProgressBar = memo(function AccuracyProgressBar({
         className={`accuracy-bar-count text-emerald-800 ${
           hasKnows ? 'opacity-100' : 'opacity-70'
         }`}
-        aria-label={`${knowsCount} knows`}
+        aria-label={isTestReview ? `${knowsCount} perfect` : `${knowsCount} knows`}
         data-tooltip={knowsTooltip}
       >
         <CheckIcon className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
@@ -153,7 +153,7 @@ export const AccuracyProgressBar = memo(function AccuracyProgressBar({
         className={`accuracy-bar-count accuracy-bar-count-spaced text-amber-500 ${
           hasAlmost ? 'opacity-100' : 'opacity-70'
         }`}
-        aria-label={`${almostCount} almost knows`}
+        aria-label={isTestReview ? `${almostCount} partial` : `${almostCount} almost knows`}
         data-tooltip={almostTooltip}
       >
         <AlmostIcon className="h-3.5 w-3.5 shrink-0" />
@@ -177,7 +177,7 @@ export const AccuracyProgressBar = memo(function AccuracyProgressBar({
         className={`accuracy-bar-count accuracy-bar-count-spaced text-rose-800 ${
           hasDoesntKnow ? 'opacity-100' : 'opacity-70'
         }`}
-        aria-label={`${doesntKnowCount} doesn't know`}
+        aria-label={isTestReview ? `${doesntKnowCount} negative` : `${doesntKnowCount} doesn't know`}
         data-tooltip={doesntKnowTooltip}
       >
         <CloseIcon className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />

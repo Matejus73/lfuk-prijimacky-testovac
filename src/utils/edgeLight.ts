@@ -288,7 +288,9 @@ export function getDirectionalEdgeLightGeometry(
     };
   }
 
-  const angleDeg = typeof direction === 'number' ? direction : DIRECTION_ANGLES[direction];
+  const rawAngleDeg =
+    typeof direction === 'number' ? direction : DIRECTION_ANGLES[direction];
+  const angleDeg = Number.isFinite(rawAngleDeg) ? rawAngleDeg : 0;
   const rad = (angleDeg * Math.PI) / 180;
   const ux = Math.sin(rad);
   const uy = -Math.cos(rad);

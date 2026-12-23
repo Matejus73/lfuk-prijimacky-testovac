@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   computeTooltipPosition,
   parseTooltipContent,
@@ -63,6 +63,8 @@ const collectTooltipObstacles = (
 
   for (const el of document.querySelectorAll<HTMLElement>(COMBINED_OBSTACLE_SELECTOR)) {
     if (el === anchor) continue;
+    if (el.contains(anchor) || anchor.contains(el)) continue;
+    if (el.closest('[inert], [aria-hidden="true"]')) continue;
     const rect = el.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) continue;
     if (
@@ -73,8 +75,6 @@ const collectTooltipObstacles = (
     ) {
       continue;
     }
-    if (el.contains(anchor) || anchor.contains(el)) continue;
-    if (el.closest('[inert], [aria-hidden="true"]')) continue;
     const weight = el.matches(INTERACTIVE_OBSTACLE_SELECTOR) ? 4 : 1;
     obstacles.push({
       rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height },
@@ -86,6 +86,7 @@ const collectTooltipObstacles = (
 };
 
 export function AppTooltipLayer() {
+  const tooltipId = useId();
   const [active, setActive] = useState<ActiveTooltip | null>(null);
   const [rendered, setRendered] = useState<ActiveTooltip | null>(null);
   const [position, setPosition] = useState<TooltipPositionResult | null>(null);
@@ -139,6 +140,9 @@ export function AppTooltipLayer() {
   const hideTooltip = useCallback(() => {
     clearShowTimer();
     cancelRevealFrames();
+    if (!activeRef.current && !isVisibleRef.current) {
+      return;
+    }
     if (activeRef.current) {
       lastClosedAtRef.current = performance.now();
     }
@@ -265,7 +269,7 @@ export function AppTooltipLayer() {
     document.addEventListener('focusin', handleFocusIn);
     document.addEventListener('focusout', handleFocusOut);
     document.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('scroll', hideTooltip, true);
+    window.addEventListener('scroll', hideTooltip, { capture: true, passive: true });
     window.addEventListener('blur', hideTooltip);
 
     return () => {
@@ -290,6 +294,13 @@ export function AppTooltipLayer() {
     if (!active) return;
     const { anchor } = active;
 
+    const prevDescribedBy = anchor.getAttribute('aria-describedby');
+    const describedTokens = prevDescribedBy ? prevDescribedBy.split(/\s+/).filter(Boolean) : [];
+    if (!describedTokens.includes(tooltipId)) {
+      describedTokens.push(tooltipId);
+      anchor.setAttribute('aria-describedby', describedTokens.join(' '));
+    }
+
     const frameId = window.requestAnimationFrame(() => {
       if (!anchor.isConnected) {
         hideTooltip();
@@ -297,7 +308,12 @@ export function AppTooltipLayer() {
     });
 
     const syncAnchorState = () => {
-      if (!anchor.isConnected) {
+      if (
+        !anchor.isConnected ||
+        anchor.hasAttribute('disabled') ||
+        anchor.getAttribute('aria-hidden') === 'true' ||
+        Boolean(anchor.closest('[inert], [aria-hidden="true"]'))
+      ) {
         hideTooltip();
         return;
       }
@@ -336,8 +352,13 @@ export function AppTooltipLayer() {
       window.cancelAnimationFrame(frameId);
       anchorObserver.disconnect();
       parentObserver?.disconnect();
+      if (prevDescribedBy === null) {
+        anchor.removeAttribute('aria-describedby');
+      } else {
+        anchor.setAttribute('aria-describedby', prevDescribedBy);
+      }
     };
-  }, [active, hideTooltip]);
+  }, [active, hideTooltip, tooltipId]);
 
   useLayoutEffect(() => {
     if (!active) return;
@@ -405,6 +426,7 @@ export function AppTooltipLayer() {
 
   return (
     <div
+      id={tooltipId}
       ref={tooltipRef}
       role="tooltip"
       data-placement={position?.placement ?? rendered.preferredPlacement}

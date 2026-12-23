@@ -2,12 +2,11 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './home.css';
 import { HomeView } from './components/home/HomeView.tsx';
-import { AppTooltipLayer } from './components/common/AppTooltipLayer.tsx';
 import { getSchoolById } from './data/schools.ts';
 import type { AppMode } from './types.ts';
 import { revealAppFromBootOverlay } from './utils/bootOverlay.ts';
-import { applyDebugSettings, loadStoredDebugSettings } from './utils/debugSettings.ts';
-import { loadStoredSelectedSchoolId } from './utils/storageUtils.ts';
+import { applyDebugSettings, loadStoredDebugSettings } from './utils/debugSettingsCore.ts';
+import { loadStoredSelectedSchoolId } from './utils/schoolStorage.ts';
 
 applyDebugSettings(loadStoredDebugSettings());
 
@@ -24,7 +23,6 @@ createRoot(document.getElementById('root')!).render(
     <main className="home-standalone-shell">
       <HomeView activeSchool={activeSchool} onStartMode={handleStartMode} />
     </main>
-    <AppTooltipLayer />
   </StrictMode>,
 );
 

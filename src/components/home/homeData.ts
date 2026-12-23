@@ -15,7 +15,7 @@ export const COMPARE_FEATURES: CompareFeatureRow[] = [
   {
     label: 'Skúška zadarmo bez karty',
     sito: true,
-    courses: 'nevieš do čoho ideš.',
+    courses: 'Nevieš do čoho ideš',
   },
   {
     label: 'Všetky lekárske fakulty v jednom účte',
@@ -30,7 +30,7 @@ export const COMPARE_FEATURES: CompareFeatureRow[] = [
   {
     label: 'Testovač na otázky + cvičné testy',
     sito: true,
-    courses: 'Zastarlý dizajn',
+    courses: 'Zastaralý dizajn',
   },
   {
     label: 'Nová Study Notes app + materiály',

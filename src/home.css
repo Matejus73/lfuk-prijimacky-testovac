@@ -1,5 +1,7 @@
-@import "tailwindcss";
+@import "tailwindcss" source("./components/home");
+@source "./home-main.tsx";
+@source "./components/common/SitoLogo.tsx";
+@source "./components/common/Icons.tsx";
 @import "./styles/base.css";
 @import "./styles/pages.css";
-@import "./styles/tooltip.css";
 @import "./styles/utilities.css";

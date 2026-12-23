@@ -125,8 +125,9 @@ class MemoryStorage implements Storage {
 }
 
 describe('questionUtils', () => {
-  it('areAnswersEqual compares answer sets regardless of order', () => {
+  it('areAnswersEqual compares answer sets regardless of order or duplicates', () => {
     assert.equal(areAnswersEqual(['a', 'c'], ['c', 'a']), true);
+    assert.equal(areAnswersEqual(['a', 'a', 'b'], ['b', 'a']), true);
     assert.equal(areAnswersEqual(['a'], ['a', 'b']), false);
     assert.equal(areAnswersEqual(['a', 'b'], ['a', 'c']), false);
     assert.equal(areAnswersEqual([], []), true);
@@ -732,6 +733,17 @@ describe('scoringUtils', () => {
     );
   });
 
+  it('handles NaN weight safely in recordQuestionAttempt', () => {
+    const next = recordQuestionAttempt(undefined, {
+      isCorrect: true,
+      selectedLabels: ['b'],
+      weight: Number.NaN,
+    });
+    assert.equal(Number.isFinite(next.correct), true);
+    assert.equal(Number.isFinite(next.mastery), true);
+    assert.equal(next.correct, 1);
+  });
+
 });
 
 describe('storageUtils', () => {
@@ -812,8 +824,11 @@ describe('storageUtils', () => {
     assert.deepEqual(loadStoredStats(), emptyStats());
   });
 
-  it('loads and saves questions with validation fallback', () => {
+  it('loads and saves questions with compact v2 overrides and validation fallback', () => {
     assert.deepEqual(loadStoredQuestions(sampleDatasets), sampleDatasets);
+
+    saveStoredQuestions(sampleDatasets, sampleDatasets);
+    assert.equal(memoryStorage.getItem(QUESTIONS_STORAGE_KEY), null);
 
     const modified: Record<Subject, Question[]> = {
       ...sampleDatasets,
@@ -824,11 +839,25 @@ describe('storageUtils', () => {
         },
       ],
     };
-    saveStoredQuestions(modified);
+    saveStoredQuestions(modified, sampleDatasets);
+    const rawCompact = JSON.parse(memoryStorage.getItem(QUESTIONS_STORAGE_KEY) ?? '{}');
+    assert.equal(rawCompact.version, 2);
+    assert.equal(rawCompact.overrides.Biology.BIO_1.question, 'Updated question text?');
+    assert.deepEqual(rawCompact.overrides.Chemistry, {});
     assert.equal(
       loadStoredQuestions(sampleDatasets).Biology[0].question,
       'Updated question text?',
     );
+    assert.equal(
+      loadStoredQuestions(sampleDatasets).Chemistry[0].question,
+      sampleDatasets.Chemistry[0].question,
+    );
+
+    memoryStorage.setItem(
+      QUESTIONS_STORAGE_KEY,
+      JSON.stringify({ Biology: [], Chemistry: [] }),
+    );
+    assert.deepEqual(loadStoredQuestions(sampleDatasets), sampleDatasets);
 
     memoryStorage.setItem(QUESTIONS_STORAGE_KEY, JSON.stringify({ Biology: 'invalid' }));
     assert.deepEqual(loadStoredQuestions(sampleDatasets), sampleDatasets);

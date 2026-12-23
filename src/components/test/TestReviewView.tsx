@@ -3,11 +3,18 @@ import {
   useCallback,
   useDeferredValue,
   useEffect,
+  useId,
   useMemo,
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
-import type { Question, Subject, TestQuestionGrade, TestResultRecord } from '../../types.ts';
+import type {
+  Question,
+  QuestionStudyLinksMap,
+  Subject,
+  TestQuestionGrade,
+  TestResultRecord,
+} from '../../types.ts';
 import {
   blurControlOnArrowNav,
   shouldIgnoreGlobalArrowNav,
@@ -44,6 +51,8 @@ import {
 import { RollingNumber } from '../common/RollingNumber.tsx';
 import type { WorkspaceShellHosts } from '../layout/WorkspaceShell.tsx';
 import { AccuracyProgressBar } from '../stats/AccuracyProgressBar.tsx';
+import type { PdfReaderRequest } from '../study/PdfViewerDialog.tsx';
+import { StudyLinksDrawer } from '../study/StudyLinksDrawer.tsx';
 import { TestSideSearchBar, type TestSideFilterOption } from './TestSideSearchBar.tsx';
 import { TestTabBar } from './TestTabBar.tsx';
 import { VirtualTestSideList } from './VirtualTestSideList.tsx';
@@ -54,6 +63,8 @@ interface TestReviewViewProps {
   questions: Record<Subject, Question[]>;
   questionById?: Record<Subject, Map<string, Question>>;
   onStartNewTest: () => void;
+  studyLinksBySubject?: Partial<Record<Subject, QuestionStudyLinksMap>>;
+  onOpenStudyReader?: (request: PdfReaderRequest) => void;
 }
 
 type ReviewTab = 'summary' | 'review';
@@ -126,6 +137,7 @@ const ReviewHistoryRow = memo(function ReviewHistoryRow({
   onSelect,
   onToggleExpand,
 }: ReviewHistoryRowProps) {
+  const rowBaseId = useId();
   const jumpRef = useCurrentJumpRef<HTMLSpanElement>(isCurrent);
   const { shouldRender: shouldRenderDetails, isVisible: isDrawerOpen } = usePresence(
     isExpanded,
@@ -251,6 +263,7 @@ const ReviewHistoryRow = memo(function ReviewHistoryRow({
                       optionStyle = 'border-emerald-500 bg-emerald-50/50';
                     }
 
+                    const optionTextId = `${rowBaseId}-opt-${option.label}`;
                     return (
                       <div
                         key={option.label}
@@ -261,10 +274,14 @@ const ReviewHistoryRow = memo(function ReviewHistoryRow({
                           checked={wasSelected}
                           disabled
                           readOnly
-                          aria-label={`Answer ${displayLabel}`}
+                          aria-labelledby={optionTextId}
                           className="circle-checkbox mt-[0.1875rem]"
                         />
-                        <span lang="sk" className="min-w-0 flex-1 leading-snug text-gray-800">
+                        <span
+                          id={optionTextId}
+                          lang="sk"
+                          className="min-w-0 flex-1 leading-snug text-gray-800"
+                        >
                           <strong className="mr-1 font-semibold uppercase">{displayLabel})</strong>
                           {option.text}
                         </span>
@@ -293,7 +310,10 @@ export const TestReviewView = memo(function TestReviewView({
   questions,
   questionById,
   onStartNewTest,
+  studyLinksBySubject,
+  onOpenStudyReader,
 }: TestReviewViewProps) {
+  const reviewBaseId = useId();
   const [activeTab, setActiveTab] = useState<ReviewTab>('summary');
   const [tabDirection, setTabDirection] = useState<'next' | 'prev' | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -411,10 +431,20 @@ export const TestReviewView = memo(function TestReviewView({
     [filteredEntries, safeSelectedIndex],
   );
 
+  const distributionBuckets = useMemo(() => {
+    const bucketSet = new Set<string>(SCORE_BUCKETS);
+    for (const key of Object.keys(result.scoreDistribution)) {
+      if (Number.isFinite(Number(key))) {
+        bucketSet.add(key);
+      }
+    }
+    return Array.from(bucketSet).sort((a, b) => Number(b) - Number(a));
+  }, [result.scoreDistribution]);
+
   const handlePrevReview = useCallback(() => {
     if (currentFilteredPos > 0) {
       setSelectedGradeIndex(filteredEntries[currentFilteredPos - 1].index);
-    } else if (safeSelectedIndex > 0) {
+    } else if (currentFilteredPos === -1 && safeSelectedIndex > 0) {
       setSelectedGradeIndex(safeSelectedIndex - 1);
     }
   }, [currentFilteredPos, filteredEntries, safeSelectedIndex]);
@@ -422,7 +452,7 @@ export const TestReviewView = memo(function TestReviewView({
   const handleNextReview = useCallback(() => {
     if (currentFilteredPos >= 0 && currentFilteredPos < filteredEntries.length - 1) {
       setSelectedGradeIndex(filteredEntries[currentFilteredPos + 1].index);
-    } else if (safeSelectedIndex < result.grades.length - 1) {
+    } else if (currentFilteredPos === -1 && safeSelectedIndex < result.grades.length - 1) {
       setSelectedGradeIndex(safeSelectedIndex + 1);
     }
   }, [currentFilteredPos, filteredEntries, result.grades.length, safeSelectedIndex]);
@@ -437,6 +467,12 @@ export const TestReviewView = memo(function TestReviewView({
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (
+        typeof document !== 'undefined' &&
+        document.querySelector('dialog[open], .settings-modal-window-open')
+      ) {
+        return;
+      }
       const target = event.target as HTMLElement | null;
       if (shouldIgnoreGlobalArrowNav(target)) {
         return;
@@ -465,10 +501,12 @@ export const TestReviewView = memo(function TestReviewView({
       }
 
       if (event.key === 'ArrowLeft') {
+        if (isPrevDisabled) return;
         event.preventDefault();
         blurControlOnArrowNav(target);
         handlePrevReview();
       } else if (event.key === 'ArrowRight') {
+        if (isNextDisabled) return;
         event.preventDefault();
         blurControlOnArrowNav(target);
         handleNextReview();
@@ -494,6 +532,8 @@ export const TestReviewView = memo(function TestReviewView({
     handleNextReview,
     handlePrevReview,
     handleSelectTab,
+    isNextDisabled,
+    isPrevDisabled,
     result.grades,
     safeSelectedIndex,
   ]);
@@ -667,7 +707,7 @@ export const TestReviewView = memo(function TestReviewView({
                     </span>
                   </div>
                   <div className="test-dist-grid">
-                    {SCORE_BUCKETS.map((bucket) => {
+                    {distributionBuckets.map((bucket) => {
                       const count = result.scoreDistribution[bucket] ?? 0;
                       const numeric = Number(bucket);
                       const share =
@@ -746,8 +786,9 @@ export const TestReviewView = memo(function TestReviewView({
                         labelToneClass = 'text-rose-700';
                       }
 
+                      const optionTextId = `${reviewBaseId}-opt-${option.label}`;
                       return (
-                        <div key={optIndex} className="mb-2 last:mb-0">
+                        <div key={option.label} className="mb-2 last:mb-0">
                           <div
                             className={`question-option flex items-start gap-2.5 shadow-2xs ${optionStateClass}`}
                           >
@@ -756,13 +797,14 @@ export const TestReviewView = memo(function TestReviewView({
                               checked={wasSelected}
                               disabled
                               readOnly
-                              aria-label={`Answer ${displayLabel}`}
+                              aria-labelledby={optionTextId}
                               className="circle-checkbox mt-[0.1875rem]"
                             />
                             <span className={`shrink-0 font-semibold uppercase ${labelToneClass}`}>
                               {displayLabel})
                             </span>
                             <span
+                              id={optionTextId}
                               lang="sk"
                               className="question-option-text block min-w-0 flex-1 leading-snug text-gray-800"
                             >
@@ -782,6 +824,19 @@ export const TestReviewView = memo(function TestReviewView({
                   </div>
                 </div>
               </div>
+
+              {activeGrade &&
+                onOpenStudyReader &&
+                (studyLinksBySubject?.[activeGrade.subject]?.[activeQuestion.id]?.length ?? 0) > 0 && (
+                  <div className="shrink-0 pb-2.5">
+                    <StudyLinksDrawer
+                      questionId={activeQuestion.id}
+                      links={studyLinksBySubject?.[activeGrade.subject]?.[activeQuestion.id] ?? []}
+                      onOpenReader={onOpenStudyReader}
+                      variant="review"
+                    />
+                  </div>
+                )}
 
               <div className="question-navigation mt-auto flex shrink-0 items-center justify-between gap-2">
                 <button
@@ -936,7 +991,7 @@ export const TestReviewView = memo(function TestReviewView({
             getKey={getReviewEntryKey}
             isItemExpanded={isReviewEntryExpanded}
             listRef={reviewListMotionRef}
-            resetScrollKey={filter}
+            resetScrollKey={`${filter}:${deferredSearchQuery}`}
             isStaleFilter={isStaleSearch}
             emptyState={
               <p className="rounded-lg border border-dashed border-gray-300 px-3 py-6 text-center text-sm text-gray-500">

@@ -76,6 +76,7 @@ export const EdgeLight = memo(function EdgeLight({
   useLayoutEffect(() => {
     const layer = layerRef.current;
     if (!layer || disabled || channel) return;
+    if (mode === 'burst' && burstKey === 0) return;
 
     const updateGeometry = () => {
       const target = targetRef?.current ?? layer.parentElement ?? layer;
@@ -114,21 +115,33 @@ export const EdgeLight = memo(function EdgeLight({
 
     if (mode !== 'static') return undefined;
 
+    let resizeRafId: number | null = null;
+    const scheduleUpdate = () => {
+      if (resizeRafId !== null) return;
+      resizeRafId = window.requestAnimationFrame(() => {
+        resizeRafId = null;
+        updateGeometry();
+      });
+    };
+
     const target = targetRef?.current ?? layer.parentElement ?? layer;
     const sourceEl = sourceRef?.current ?? null;
     const resizeObserver =
-      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateGeometry) : null;
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleUpdate) : null;
     resizeObserver?.observe(target);
     if (sourceEl && sourceEl !== target) {
       resizeObserver?.observe(sourceEl);
     }
-    window.addEventListener('resize', updateGeometry);
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
 
     return () => {
+      if (resizeRafId !== null) {
+        window.cancelAnimationFrame(resizeRafId);
+      }
       resizeObserver?.disconnect();
-      window.removeEventListener('resize', updateGeometry);
+      window.removeEventListener('resize', scheduleUpdate);
     };
-  }, [burstKey, channel, direction, disabled, mode, range, sourceRef, targetRef]);
+  }, [burstKey, channel, color, direction, disabled, intensity, mode, range, rimAlpha, rimWidth, sourceRef, spillAlpha, targetRef]);
 
   const modeClass = disabled
     ? 'edge-light-disabled'
@@ -143,7 +156,7 @@ export const EdgeLight = memo(function EdgeLight({
           : '';
 
   const fallbackDirectional =
-    !channel && !sourceRef
+    !disabled && !channel && !sourceRef
       ? getDirectionalEdgeLightGeometry(direction, 0, 0, range)
       : null;
 

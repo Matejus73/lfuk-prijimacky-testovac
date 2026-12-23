@@ -13,9 +13,20 @@ export function useListboxDropdown({
   const dropdownRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const focusRafRef = useRef<number | null>(null);
+
+  const clearPendingFocusRaf = useCallback(() => {
+    if (focusRafRef.current !== null) {
+      window.cancelAnimationFrame(focusRafRef.current);
+      focusRafRef.current = null;
+    }
+  }, []);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      clearPendingFocusRaf();
+      return;
+    }
 
     const handlePointerDown = (event: PointerEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -26,8 +37,9 @@ export function useListboxDropdown({
     document.addEventListener('pointerdown', handlePointerDown);
     return () => {
       document.removeEventListener('pointerdown', handlePointerDown);
+      clearPendingFocusRaf();
     };
-  }, [isOpen]);
+  }, [clearPendingFocusRaf, isOpen]);
 
   const focusOption = useCallback(
     (index: number) => {
@@ -52,7 +64,9 @@ export function useListboxDropdown({
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
         setIsOpen(true);
-        window.requestAnimationFrame(() => {
+        clearPendingFocusRaf();
+        focusRafRef.current = window.requestAnimationFrame(() => {
+          focusRafRef.current = null;
           focusOption(selectedIndex);
         });
       } else if (event.key === 'Escape' && isOpen) {
@@ -60,7 +74,7 @@ export function useListboxDropdown({
         setIsOpen(false);
       }
     },
-    [focusOption, isOpen, selectedIndex],
+    [clearPendingFocusRaf, focusOption, isOpen, selectedIndex],
   );
 
   const handleOptionKeyDown = useCallback(

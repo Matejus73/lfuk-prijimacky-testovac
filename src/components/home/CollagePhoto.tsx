@@ -1,11 +1,17 @@
-import { memo, useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import {
-  DEBUG_SETTINGS_APPLIED_EVENT,
+  memo,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from 'react';
+import {
   getAppliedPhotoEffects,
-  type DebugSettingsAppliedDetail,
-  type PhotoEffectSettings,
+  subscribeDebugSettingsApplied,
   type PhotoEffectTargetId,
-} from '../../utils/debugSettings.ts';
+} from '../../utils/debugSettingsCore.ts';
 import {
   hasAnyPhotoEffectsActive,
   renderCutoutEffects,
@@ -29,6 +35,7 @@ interface CollagePhotoProps {
   draggable?: boolean;
   skipOutline?: boolean;
   outlineClip?: OutlineClipRect;
+  fetchPriority?: 'high' | 'low';
 }
 
 const HERO_PHOTO_TARGETS = new Set<PhotoEffectTargetId>([
@@ -38,36 +45,20 @@ const HERO_PHOTO_TARGETS = new Set<PhotoEffectTargetId>([
   'logoSifter',
 ]);
 
-function isSamePhotoEffects(a: PhotoEffectSettings, b: PhotoEffectSettings): boolean {
-  if (
-    a.theme !== b.theme ||
-    a.outline !== b.outline ||
-    a.outlineSmoothness !== b.outlineSmoothness ||
-    a.outlineColor !== b.outlineColor ||
-    a.heroOutlineColor !== b.heroOutlineColor ||
-    a.lightHeroOutlineColor !== b.lightHeroOutlineColor ||
-    a.grayscale !== b.grayscale ||
-    a.celShade !== b.celShade ||
-    a.comic !== b.comic ||
-    a.print !== b.print ||
-    a.printSize !== b.printSize
-  ) {
-    return false;
-  }
-  const keys = Object.keys(a.targets) as PhotoEffectTargetId[];
-  for (const key of keys) {
-    if (a.targets[key] !== b.targets[key]) return false;
-  }
-  return true;
-}
-
 function measureUnrotatedWidth(el: Element | null): number {
   if (!el) return 0;
+  if (el instanceof HTMLElement && el.offsetParent === null) {
+    return 0;
+  }
   if (el instanceof HTMLElement && el.offsetWidth > 8) {
     return el.offsetWidth;
   }
   if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
-    const cssWidth = Number.parseFloat(window.getComputedStyle(el).width);
+    const computed = window.getComputedStyle(el);
+    if (computed.display === 'none' || computed.visibility === 'hidden') {
+      return 0;
+    }
+    const cssWidth = Number.parseFloat(computed.width);
     if (Number.isFinite(cssWidth) && cssWidth > 8) {
       return cssWidth;
     }
@@ -86,31 +77,35 @@ export const CollagePhoto = memo(function CollagePhoto({
   draggable = false,
   skipOutline = false,
   outlineClip,
+  fetchPriority,
 }: CollagePhotoProps) {
   const isHeroTarget = HERO_PHOTO_TARGETS.has(targetId);
   const clipId = useId();
   const elementRef = useRef<HTMLImageElement | SVGSVGElement | null>(null);
-  const [effects, setEffects] = useState<PhotoEffectSettings>(() => getAppliedPhotoEffects());
-  const [rendered, setRendered] = useState<RenderedCutoutResult | null>(null);
-  const [isImgLoaded, setIsImgLoaded] = useState(false);
+  const effects = useSyncExternalStore(
+    subscribeDebugSettingsApplied,
+    getAppliedPhotoEffects,
+    getAppliedPhotoEffects,
+  );
+  const [renderedState, setRenderedState] = useState<{
+    src: string;
+    result: RenderedCutoutResult;
+  } | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const [measuredWidth, setMeasuredWidth] = useState<number>(0);
   const [isNearViewport, setIsNearViewport] = useState<boolean>(
     () => isHeroTarget || typeof IntersectionObserver === 'undefined',
   );
 
+  const isImgLoaded = loadedSrc === src;
+  const rendered = renderedState?.src === src ? renderedState.result : null;
+
   useEffect(() => {
-    const handleApplied = (event: Event) => {
-      const detail = (event as CustomEvent<DebugSettingsAppliedDetail>).detail;
-      if (detail?.photoEffects) {
-        setEffects((prev) =>
-          isSamePhotoEffects(prev, detail.photoEffects) ? prev : detail.photoEffects,
-        );
-      }
-    };
-    window.addEventListener(DEBUG_SETTINGS_APPLIED_EVENT, handleApplied);
-    return () => {
-      window.removeEventListener(DEBUG_SETTINGS_APPLIED_EVENT, handleApplied);
-    };
-  }, []);
+    const node = elementRef.current;
+    if (node instanceof HTMLImageElement && node.complete && node.naturalWidth > 0) {
+      setLoadedSrc(src);
+    }
+  }, [src]);
 
   const targetEnabled = effects.targets[targetId];
   const isActive = hasAnyPhotoEffectsActive(effects, targetEnabled, skipOutline);
@@ -142,21 +137,43 @@ export const CollagePhoto = memo(function CollagePhoto({
     };
   }, [isActive, isNearViewport]);
 
+  const hasRendered = rendered !== null;
+
+  // Observe layout width so hidden elements (e.g. hero doctors on mobile) are skipped
+  // and resizes across breakpoints re-measure cleanly.
   useEffect(() => {
-    if (!isActive || !isNearViewport) {
+    if (!isActive || !isNearViewport) return;
+    const node = elementRef.current;
+    if (!node) return;
+
+    const updateWidth = () => {
+      const nextWidth = Math.round(measureUnrotatedWidth(node));
+      setMeasuredWidth((prev) => (Math.abs(prev - nextWidth) > 2 ? nextWidth : prev));
+    };
+
+    updateWidth();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(updateWidth);
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+    };
+  }, [hasRendered, isActive, isImgLoaded, isNearViewport, src]);
+
+  useEffect(() => {
+    if (!isActive || !isNearViewport || measuredWidth <= 8) {
       return;
     }
 
     let cancelled = false;
-    let rafId = 0;
-
-    rafId = window.requestAnimationFrame(() => {
+    const rafId = window.requestAnimationFrame(() => {
       const displayWidth = measureUnrotatedWidth(elementRef.current);
+      if (displayWidth <= 8) return;
 
       renderCutoutEffects(src, effects, displayWidth, skipOutline)
         .then((result) => {
           if (!cancelled) {
-            setRendered(result);
+            setRenderedState({ src, result });
           }
         })
         .catch(() => {
@@ -166,20 +183,15 @@ export const CollagePhoto = memo(function CollagePhoto({
 
     return () => {
       cancelled = true;
-      if (rafId !== 0) {
-        window.cancelAnimationFrame(rafId);
-      }
+      window.cancelAnimationFrame(rafId);
     };
-  }, [effects, isActive, isNearViewport, skipOutline, src]);
+  }, [effects, isActive, isNearViewport, measuredWidth, skipOutline, src]);
 
   if (!isActive || !rendered) {
     return (
       <img
         ref={(node) => {
           elementRef.current = node;
-          if (node && node.complete && node.naturalWidth > 0 && !isImgLoaded) {
-            setIsImgLoaded(true);
-          }
         }}
         src={src}
         alt={alt}
@@ -191,7 +203,8 @@ export const CollagePhoto = memo(function CollagePhoto({
         draggable={draggable}
         loading={isHeroTarget ? 'eager' : 'lazy'}
         decoding="async"
-        onLoad={() => setIsImgLoaded(true)}
+        fetchPriority={fetchPriority}
+        onLoad={() => setLoadedSrc(src)}
       />
     );
   }

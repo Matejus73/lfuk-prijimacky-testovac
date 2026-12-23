@@ -36,7 +36,11 @@ export const flushPendingPersistence = (): void => {
   if (pendingTasks.size === 0) return;
   const keys = Array.from(pendingTasks.keys());
   for (const key of keys) {
-    runEntry(key);
+    try {
+      runEntry(key);
+    } catch {
+      // Continue flushing remaining persistence tasks even if one throws.
+    }
   }
 };
 

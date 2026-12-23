@@ -1,6 +1,6 @@
-import { memo, useEffect, useRef, useState } from 'react';
-import handIpadBackUrl from '../../assets/collage/hand-ipad-back.png';
-import handIpadThumbUrl from '../../assets/collage/hand-ipad-thumb.png';
+import { memo, useEffect, useId, useRef, useState } from 'react';
+import handIpadBackUrl from '../../assets/collage/hand-ipad-back.webp';
+import handIpadThumbUrl from '../../assets/collage/hand-ipad-thumb.webp';
 import {
   getLastClientPoint,
   subscribePointerTracker,
@@ -10,7 +10,7 @@ import {
   getAppliedThumbFollowSettings,
   type DebugSettingsAppliedDetail,
   type ThumbFollowSettings,
-} from '../../utils/debugSettings.ts';
+} from '../../utils/debugSettingsCore.ts';
 import {
   IPAD_THUMB_ANCHOR_RIG_X,
   IPAD_THUMB_ANCHOR_RIG_Y,
@@ -81,11 +81,12 @@ export const AppIpadShowcase = memo(function AppIpadShowcase({
   interactive = false,
   showHand = true,
 }: AppIpadShowcaseProps) {
+  const instanceId = useId();
   const rigRef = useRef<HTMLDivElement | null>(null);
   const thumbPivotRef = useRef<HTMLDivElement | null>(null);
   const thumbLimitsRef = useRef<ThumbFollowSettings>(getAppliedThumbFollowSettings());
   const [subject, setSubject] = useState<IpadSubjectKey>('bio');
-  const [selectedOption, setSelectedOption] = useState<string>('A');
+  const [selectedOptions, setSelectedOptions] = useState<string[]>(['A']);
   const [bookmarked, setBookmarked] = useState(true);
 
   useEffect(() => {
@@ -98,9 +99,17 @@ export const AppIpadShowcase = memo(function AppIpadShowcase({
     let currentAngle = 0;
     let targetAngle = 0;
     let rafId = 0;
+    let pointerRafId = 0;
     let lastTime = 0;
+    let cachedRect: DOMRect | null = null;
     let lastPointer: { x: number; y: number } | null = getLastClientPoint();
     let isRigVisible = typeof IntersectionObserver === 'undefined';
+
+    const setWillChange = (active: boolean) => {
+      const el = thumbPivotRef.current;
+      if (!el) return;
+      el.style.willChange = active ? 'transform' : '';
+    };
 
     const applyTransform = (angle: number) => {
       const el = thumbPivotRef.current;
@@ -121,6 +130,7 @@ export const AppIpadShowcase = memo(function AppIpadShowcase({
       if (Math.abs(diff) < 0.02) {
         currentAngle = targetAngle;
         applyTransform(currentAngle);
+        setWillChange(false);
         rafId = 0;
         lastTime = 0;
         return;
@@ -139,7 +149,12 @@ export const AppIpadShowcase = memo(function AppIpadShowcase({
     const scheduleTick = () => {
       if (rafId !== 0) return;
       lastTime = 0;
+      setWillChange(true);
       rafId = window.requestAnimationFrame(tick);
+    };
+
+    const invalidateRect = () => {
+      cachedRect = null;
     };
 
     const updateTargetFromPointer = (clientX: number, clientY: number) => {
@@ -147,7 +162,10 @@ export const AppIpadShowcase = memo(function AppIpadShowcase({
       const rig = rigRef.current;
       if (!rig) return false;
 
-      const rect = rig.getBoundingClientRect();
+      if (!cachedRect) {
+        cachedRect = rig.getBoundingClientRect();
+      }
+      const rect = cachedRect;
       if (rect.width <= 0 || rect.height <= 0) return false;
 
       const anchorX = rect.left + rect.width * IPAD_THUMB_ANCHOR_RIG_X;
@@ -162,6 +180,16 @@ export const AppIpadShowcase = memo(function AppIpadShowcase({
 
       targetAngle = nextAngle;
       return true;
+    };
+
+    const schedulePointerMeasure = () => {
+      if (pointerRafId !== 0 || !isRigVisible || !lastPointer) return;
+      pointerRafId = window.requestAnimationFrame(() => {
+        pointerRafId = 0;
+        if (lastPointer && updateTargetFromPointer(lastPointer.x, lastPointer.y)) {
+          scheduleTick();
+        }
+      });
     };
 
     const handleDebugApplied = (event: Event) => {
@@ -179,9 +207,7 @@ export const AppIpadShowcase = memo(function AppIpadShowcase({
     const unsubscribePointer = subscribePointerTracker({
       onUpdate: (point) => {
         lastPointer = point;
-        if (updateTargetFromPointer(point.x, point.y)) {
-          scheduleTick();
-        }
+        schedulePointerMeasure();
       },
       onLeave: () => {
         lastPointer = null;
@@ -194,6 +220,7 @@ export const AppIpadShowcase = memo(function AppIpadShowcase({
     });
 
     const rigEl = rigRef.current;
+    const thumbEl = thumbPivotRef.current;
     const visibilityObserver =
       rigEl && typeof IntersectionObserver !== 'undefined'
         ? new IntersectionObserver(
@@ -201,8 +228,9 @@ export const AppIpadShowcase = memo(function AppIpadShowcase({
               const entry = entries[0];
               if (!entry) return;
               isRigVisible = entry.isIntersecting;
-              if (isRigVisible && lastPointer && updateTargetFromPointer(lastPointer.x, lastPointer.y)) {
-                scheduleTick();
+              invalidateRect();
+              if (isRigVisible && lastPointer) {
+                schedulePointerMeasure();
               }
             },
             { rootMargin: '160px 0px' },
@@ -212,32 +240,57 @@ export const AppIpadShowcase = memo(function AppIpadShowcase({
       visibilityObserver.observe(rigEl);
     }
 
-    if (lastPointer && updateTargetFromPointer(lastPointer.x, lastPointer.y)) {
-      scheduleTick();
+    if (isRigVisible && lastPointer) {
+      schedulePointerMeasure();
     }
 
+    window.addEventListener('resize', invalidateRect, { passive: true });
+    window.addEventListener('scroll', invalidateRect, { capture: true, passive: true });
     window.addEventListener(DEBUG_SETTINGS_APPLIED_EVENT, handleDebugApplied);
 
     return () => {
       visibilityObserver?.disconnect();
       unsubscribePointer();
+      window.removeEventListener('resize', invalidateRect);
+      window.removeEventListener('scroll', invalidateRect, true);
       window.removeEventListener(DEBUG_SETTINGS_APPLIED_EVENT, handleDebugApplied);
       if (rafId !== 0) {
         window.cancelAnimationFrame(rafId);
+      }
+      if (pointerRafId !== 0) {
+        window.cancelAnimationFrame(pointerRafId);
+      }
+      if (thumbEl) {
+        thumbEl.style.transform = '';
+        thumbEl.style.willChange = '';
       }
     };
   }, [showHand]);
 
   const scene = interactive ? IPAD_SCENES[subject] : IPAD_SCENES.bio;
+  const isMultiCorrect = scene.options.filter((opt) => opt.correct).length > 1;
+  const tabPanelId = `${instanceId}-panel`;
 
   const handleSubjectSwitch = (nextSubject: IpadSubjectKey) => {
     if (!interactive) return;
     setSubject(nextSubject);
-    setSelectedOption('A');
+    setSelectedOptions(['A']);
+  };
+
+  const handleToggleOption = (key: string) => {
+    if (!interactive) return;
+    if (isMultiCorrect) {
+      setSelectedOptions((prev) =>
+        prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key],
+      );
+    } else {
+      setSelectedOptions([key]);
+    }
   };
 
   const renderIpadFrame = (standalone: boolean) => (
     <div
+      role="region"
       className={`home-ipad-frame ${standalone ? 'home-ipad-frame-standalone' : ''}`.trim()}
       aria-label="Ukážka aplikácie SITO na modernom iPade Pro"
     >
@@ -272,28 +325,44 @@ export const AppIpadShowcase = memo(function AppIpadShowcase({
         </div>
 
         {/* App topbar */}
-        <header className="home-ipad-topbar">
+        <div className="home-ipad-topbar">
           <div className="home-ipad-brand">
             <span className="home-ipad-logo font-sito">SITO</span>
             <span className="home-ipad-school">LF UK</span>
           </div>
-        </header>
+        </div>
 
         {/* App workspace body */}
         <div className="home-ipad-workspace">
           <div className="home-ipad-main">
             {/* Subject tabs */}
             {interactive ? (
-              <div className="home-ipad-tabs" role="tablist" aria-label="Predmety">
+              <div
+                className="home-ipad-tabs"
+                role="tablist"
+                aria-label="Predmety"
+                onKeyDown={(event) => {
+                  if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                    event.preventDefault();
+                    const nextKey: IpadSubjectKey = subject === 'bio' ? 'chem' : 'bio';
+                    handleSubjectSwitch(nextKey);
+                    const nextTab = document.getElementById(`${instanceId}-tab-${nextKey}`);
+                    nextTab?.focus();
+                  }
+                }}
+              >
                 {(['bio', 'chem'] as const).map((subjKey) => {
                   const tabData = IPAD_SCENES[subjKey];
                   const isActive = subject === subjKey;
                   return (
                     <button
                       key={subjKey}
+                      id={`${instanceId}-tab-${subjKey}`}
                       type="button"
                       role="tab"
                       aria-selected={isActive}
+                      aria-controls={tabPanelId}
+                      tabIndex={isActive ? 0 : -1}
                       onClick={() => handleSubjectSwitch(subjKey)}
                       className={`home-ipad-tab cursor-pointer ${
                         isActive ? 'home-ipad-tab-active' : ''
@@ -319,7 +388,12 @@ export const AppIpadShowcase = memo(function AppIpadShowcase({
             )}
 
             {/* Question card */}
-            <div className="home-ipad-card">
+            <div
+              className="home-ipad-card"
+              id={interactive ? tabPanelId : undefined}
+              role={interactive ? 'tabpanel' : undefined}
+              aria-labelledby={interactive ? `${instanceId}-tab-${subject}` : undefined}
+            >
               <div className="home-ipad-card-head">
                 <div className="home-ipad-accuracy">
                   <span className="home-ipad-accuracy-label">Úspešnosť</span>
@@ -335,6 +409,7 @@ export const AppIpadShowcase = memo(function AppIpadShowcase({
                 {interactive ? (
                   <button
                     type="button"
+                    aria-pressed={bookmarked}
                     onClick={() => setBookmarked((prev) => !prev)}
                     className="home-ipad-bookmark cursor-pointer"
                     aria-label={bookmarked ? 'Odstrániť záložku' : 'Pridať záložku'}
@@ -355,21 +430,41 @@ export const AppIpadShowcase = memo(function AppIpadShowcase({
 
               <div className="home-ipad-options">
                 {scene.options.map((option) => {
-                  const isSelected = selectedOption === option.key;
+                  const isSelected = selectedOptions.includes(option.key);
                   const stateClass = isSelected
                     ? option.correct
                       ? 'home-ipad-option-correct'
                       : 'home-ipad-option-wrong'
                     : '';
+                  if (!interactive) {
+                    return (
+                      <div
+                        key={option.key}
+                        className={`home-ipad-option ${stateClass}`.trim()}
+                      >
+                        <span className="home-ipad-option-key">{option.key}</span>
+                        <span className="home-ipad-option-text">{option.text}</span>
+                        {isSelected && option.correct && (
+                          <CheckIcon className="home-ipad-option-check" strokeWidth={2.75} />
+                        )}
+                      </div>
+                    );
+                  }
                   return (
                     <button
                       key={option.key}
                       type="button"
-                      onClick={() => setSelectedOption(option.key)}
+                      aria-pressed={isSelected}
+                      onClick={() => handleToggleOption(option.key)}
                       className={`home-ipad-option cursor-pointer ${stateClass}`.trim()}
                     >
                       <span className="home-ipad-option-key">{option.key}</span>
                       <span className="home-ipad-option-text">{option.text}</span>
+                      {isSelected && (
+                        <span className="sr-only">
+                          {option.correct ? ' — správna odpoveď' : ' — nesprávna odpoveď'}
+                        </span>
+                      )}
                       {isSelected && option.correct && (
                         <CheckIcon className="home-ipad-option-check" strokeWidth={2.75} />
                       )}
@@ -381,7 +476,7 @@ export const AppIpadShowcase = memo(function AppIpadShowcase({
           </div>
 
           {/* Right sidebar: História */}
-          <aside className="home-ipad-side" aria-hidden={!interactive}>
+          <div className="home-ipad-side" aria-hidden={!interactive}>
             <div className="home-ipad-side-card home-ipad-history-card">
               <div className="home-ipad-side-title">História</div>
               <div className="home-ipad-history-list">
@@ -402,7 +497,7 @@ export const AppIpadShowcase = memo(function AppIpadShowcase({
                 ))}
               </div>
             </div>
-          </aside>
+          </div>
         </div>
 
         <div className="home-ipad-homebar" aria-hidden="true" />

@@ -4,7 +4,7 @@ import './index.css';
 import App from './App.tsx';
 import { AppTooltipLayer } from './components/common/AppTooltipLayer.tsx';
 import { revealAppFromBootOverlay } from './utils/bootOverlay.ts';
-import { applyDebugSettings, loadStoredDebugSettings } from './utils/debugSettings.ts';
+import { applyDebugSettings, loadStoredDebugSettings } from './utils/debugSettingsCore.ts';
 
 applyDebugSettings(loadStoredDebugSettings());
 

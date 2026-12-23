@@ -2,6 +2,7 @@ import {
   memo,
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -46,6 +47,7 @@ export const QuestionOptionList = memo(function QuestionOptionList({
   onResizeOptionField,
   isGhost = false,
 }: QuestionOptionListProps) {
+  const baseId = useId();
   const listRef = useRef<HTMLDivElement>(null);
   const scrollRafRef = useRef<number | null>(null);
   const measureRafRef = useRef<number | null>(null);
@@ -174,6 +176,7 @@ export const QuestionOptionList = memo(function QuestionOptionList({
           ? option.label
           : (displayLabelMap.get(option.label) ?? option.label);
         const optionEditDiff = isEditing ? editDiff?.editedOptions[option.label] : undefined;
+        const optionTextId = !isEditing && !isGhost ? `${baseId}-opt-${option.label}` : undefined;
 
         let optionStateClass = 'question-option-interactive';
         let labelToneClass = 'text-gray-700';
@@ -195,7 +198,7 @@ export const QuestionOptionList = memo(function QuestionOptionList({
 
         return (
           <div
-            key={optionIndex}
+            key={option.label}
             className={`question-option-drawer ${
               isRowHidden ? 'question-option-drawer-hidden' : ''
             }`}
@@ -233,7 +236,8 @@ export const QuestionOptionList = memo(function QuestionOptionList({
                         <input
                           type="checkbox"
                           name={`${isGhost ? 'ghost' : 'question'}-option-${option.label}`}
-                          aria-label={`Answer ${displayLabel}`}
+                          aria-label={optionTextId ? undefined : `Answer ${displayLabel}`}
+                          aria-labelledby={optionTextId}
                           disabled={!isGhost && (isEvaluated || isEditing)}
                           checked={isChecked}
                           readOnly={isGhost}
@@ -364,7 +368,11 @@ export const QuestionOptionList = memo(function QuestionOptionList({
                       )}
                     </>
                   ) : (
-                    <span lang="sk" className="question-option-text block min-w-0 leading-snug text-gray-800">
+                    <span
+                      id={optionTextId}
+                      lang="sk"
+                      className="question-option-text block min-w-0 leading-snug text-gray-800"
+                    >
                       {option.text}
                     </span>
                   )}

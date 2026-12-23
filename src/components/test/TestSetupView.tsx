@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   FLAG_COLOR_OPTIONS,
@@ -137,9 +137,24 @@ const HISTORY_SORT_OPTIONS: TestSideFilterOption[] = [
   },
 ];
 
+let TEST_DATE_FORMATTER: Intl.DateTimeFormat | null = null;
+try {
+  TEST_DATE_FORMATTER = new Intl.DateTimeFormat(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+} catch {
+  TEST_DATE_FORMATTER = null;
+}
+
 const formatTestDate = (iso: string): string => {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
+  if (TEST_DATE_FORMATTER) {
+    return TEST_DATE_FORMATTER.format(date);
+  }
   return date.toLocaleString(undefined, {
     month: 'short',
     day: 'numeric',
@@ -168,6 +183,7 @@ interface SubjectConfigPanelProps {
   isFiltered: boolean;
   matchingInRangeCount: number;
   onChange: (next: SubjectTestConfig) => void;
+  onRegisterFlush?: (fn: (() => SubjectTestConfig | null) | null) => void;
 }
 
 function SubjectConfigPanel({
@@ -178,9 +194,54 @@ function SubjectConfigPanel({
   isFiltered,
   matchingInRangeCount,
   onChange,
+  onRegisterFlush,
 }: SubjectConfigPanelProps) {
   const [focusedField, setFocusedField] = useState<'count' | 'start' | 'end' | null>(null);
   const [draft, setDraft] = useState('');
+  const latestDraftStateRef = useRef<{
+    focusedField: 'count' | 'start' | 'end' | null;
+    draft: string;
+    config: SubjectTestConfig;
+    totalAvailable: number;
+  }>({ focusedField, draft, config, totalAvailable });
+
+  useLayoutEffect(() => {
+    latestDraftStateRef.current = { focusedField, draft, config, totalAvailable };
+  }, [config, draft, focusedField, totalAvailable]);
+
+  useEffect(() => {
+    if (!onRegisterFlush) return;
+    const flush = (): SubjectTestConfig | null => {
+      const state = latestDraftStateRef.current;
+      if (!state.focusedField) return null;
+      const parsed = Number.parseInt(state.draft, 10);
+      if (!Number.isFinite(parsed)) return null;
+      if (state.focusedField === 'count') {
+        return normalizeSubjectTestConfig(
+          { ...state.config, count: parsed },
+          state.totalAvailable,
+        );
+      }
+      if (state.focusedField === 'start') {
+        const nextStart = Math.min(Math.max(parsed, 1), state.totalAvailable);
+        const nextEnd = Math.max(state.config.rangeEnd, nextStart);
+        return normalizeSubjectTestConfig(
+          { ...state.config, rangeStart: nextStart, rangeEnd: nextEnd },
+          state.totalAvailable,
+        );
+      }
+      const nextEnd = Math.min(Math.max(parsed, 1), state.totalAvailable);
+      const nextStart = Math.min(state.config.rangeStart, nextEnd);
+      return normalizeSubjectTestConfig(
+        { ...state.config, rangeStart: nextStart, rangeEnd: nextEnd },
+        state.totalAvailable,
+      );
+    };
+    onRegisterFlush(flush);
+    return () => {
+      onRegisterFlush(null);
+    };
+  }, [onRegisterFlush]);
 
   const rangeSize = Math.max(0, config.rangeEnd - config.rangeStart + 1);
   const effectiveCount = isFiltered
@@ -412,6 +473,7 @@ export const TestSetupView = memo(function TestSetupView({
   );
   const [isEditingDuration, setIsEditingDuration] = useState(false);
   const [durationDraft, setDurationDraft] = useState('');
+  const subjectFlushRefs = useRef<Partial<Record<Subject, (() => SubjectTestConfig | null) | null>>>({});
   const [sortOption, setSortOption] = useState<TestHistorySort>('newest');
   const [customConfig, setCustomConfig] = useState<TestConfig>(() =>
     getCachedCustomTestConfig(questionCounts),
@@ -591,7 +653,29 @@ export const TestSetupView = memo(function TestSetupView({
   };
 
   const handleSaveCustomConfig = () => {
-    const nextConfig = normalizeTestConfig(normalizedDraft, questionCounts);
+    let pendingConfig: TestConfig = { ...normalizedDraft };
+    for (const subject of SUBJECTS) {
+      const flushed = subjectFlushRefs.current[subject]?.();
+      if (flushed) {
+        pendingConfig = {
+          ...pendingConfig,
+          [subject]: flushed,
+        };
+      }
+    }
+    if (isEditingDuration) {
+      const parsed = Number.parseInt(durationDraft, 10);
+      if (Number.isFinite(parsed)) {
+        pendingConfig = {
+          ...pendingConfig,
+          durationMinutes: Math.min(
+            Math.max(parsed, MIN_TEST_DURATION_MINUTES),
+            MAX_TEST_DURATION_MINUTES,
+          ),
+        };
+      }
+    }
+    const nextConfig = normalizeTestConfig(pendingConfig, questionCounts);
     setCustomConfig(nextConfig);
     persistCustomTestConfig(questionCounts, nextConfig);
     setSelectedTabId('custom');
@@ -638,7 +722,6 @@ export const TestSetupView = memo(function TestSetupView({
     const cardEl = hosts.cardFrame;
     if (!isActive) {
       shellEl?.classList.remove('test-setup-card-shell');
-      cardEl?.classList.remove('question-card-editing');
       return;
     }
     shellEl?.classList.add('test-setup-card-shell');
@@ -659,6 +742,12 @@ export const TestSetupView = memo(function TestSetupView({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key !== 'Enter') return;
+      if (
+        typeof document !== 'undefined' &&
+        document.querySelector('dialog[open], .settings-modal-window-open')
+      ) {
+        return;
+      }
       const target = event.target as HTMLElement | null;
       if (
         target &&
@@ -1072,6 +1161,9 @@ export const TestSetupView = memo(function TestSetupView({
                         totalAvailable={questionCounts[subject]}
                         isFiltered={isFiltered}
                         matchingInRangeCount={matchingInRangeCounts[subject]}
+                        onRegisterFlush={(fn) => {
+                          subjectFlushRefs.current[subject] = fn;
+                        }}
                         onChange={(nextSubjectConfig) =>
                           setDraftConfig((prev) => ({
                             ...prev,
@@ -1632,7 +1724,7 @@ export const TestSetupView = memo(function TestSetupView({
                               onDeletePastResult(record.id);
                             }}
                             data-tooltip="Delete test"
-                            aria-label="Delete test"
+                            aria-label={`Delete test from ${formatTestDate(record.completedAt) || `#${index + 1}`} (${record.percentage}%)`}
                             className="history-expand-btn mr-2 flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md"
                           >
                             <TrashIcon className="h-3.5 w-3.5" />

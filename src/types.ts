@@ -13,7 +13,7 @@ export interface Question {
 
 export type Subject = 'Biology' | 'Chemistry';
 
-export type AppPage = 'home' | 'schools' | 'workspace';
+export type AppPage = 'home' | 'schools' | 'workspace' | 'library';
 
 export type SchoolId = 'lfuk' | 'jlfuk' | 'upjs' | 'lfmu' | 'lf1uk' | 'lfup';
 
@@ -203,3 +203,53 @@ export interface TestHistorySummary {
   latestPercentage: number | null;
   bySubjectAverage: Record<Subject, number | null>;
 }
+
+export type StudyMaterialCategory =
+  | 'textbook'
+  | 'supplement'
+  | 'textbook-legacy'
+  | 'notes'
+  | 'map'
+  | 'exercises'
+  | 'questions';
+
+export interface StudyMaterialTocEntry {
+  section: string;
+  title: string;
+  pdfPageStart: number;
+  pdfPageEnd?: number;
+  printedPageStart?: number;
+  printedPageEnd?: number;
+}
+
+export interface StudyMaterial {
+  id: string;
+  subject: Subject;
+  category: StudyMaterialCategory;
+  title: string;
+  shortTitle: string;
+  groupLabel: string;
+  relativePath: string;
+  driveId: string;
+  pages: number;
+  sizeBytes: number;
+  isSpread: boolean;
+  pdfPageOffset: number | null;
+  toc: StudyMaterialTocEntry[];
+}
+
+export interface StudyMaterialLink {
+  materialId: string;
+  pdfPageStart: number;
+  pdfPageEnd: number;
+  printedPageStart?: number;
+  printedPageEnd?: number;
+  spreadSide?: 'left' | 'right' | 'both';
+  section: string;
+  startAnchor: string;
+  endAnchor: string;
+  note?: string;
+  role: 'primary' | 'supplementary';
+}
+
+export type QuestionStudyLinksMap = Record<string, StudyMaterialLink[]>;

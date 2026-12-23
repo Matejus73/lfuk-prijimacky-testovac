@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useEffect, useId, useRef } from 'react';
 import type { AppMode, SchoolDefinition } from '../../types.ts';
 import { ArrowUpRightIcon, CloseIcon, CopyIcon } from '../common/Icons.tsx';
 import { CONTACT_EMAIL } from './homeData.ts';
@@ -16,6 +16,57 @@ interface HomeModalsProps {
   onStartMode: (mode: AppMode) => void;
 }
 
+function useModalDialogSync(
+  dialogRef: { current: HTMLDialogElement | null },
+  isOpen: boolean,
+) {
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (isOpen) {
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }, [dialogRef, isOpen]);
+
+  // Progressive light-dismiss fallback when closedby="any" is unavailable (e.g. Safari)
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
+
+    const isOutside = (event: PointerEvent) => {
+      const rect = dialog.getBoundingClientRect();
+      return (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      );
+    };
+
+    let pressedOutside = false;
+    const onPointerDown = (event: PointerEvent) => {
+      pressedOutside = isOutside(event);
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      if (pressedOutside && isOutside(event) && dialog.open) {
+        dialog.close();
+      }
+      pressedOutside = false;
+    };
+
+    dialog.addEventListener('pointerdown', onPointerDown);
+    dialog.addEventListener('pointerup', onPointerUp);
+    return () => {
+      dialog.removeEventListener('pointerdown', onPointerDown);
+      dialog.removeEventListener('pointerup', onPointerUp);
+    };
+  }, [dialogRef]);
+}
+
 export const HomeModals = memo(function HomeModals({
   activeSchool,
   accessModalOpen,
@@ -26,20 +77,26 @@ export const HomeModals = memo(function HomeModals({
   onCopyEmail,
   onStartMode,
 }: HomeModalsProps) {
+  const accessDialogRef = useRef<HTMLDialogElement>(null);
+  const downloadDialogRef = useRef<HTMLDialogElement>(null);
+  const accessTitleId = useId();
+  const downloadTitleId = useId();
+
+  useModalDialogSync(accessDialogRef, accessModalOpen);
+  useModalDialogSync(downloadDialogRef, downloadModalPlatform !== null);
+
   return (
     <>
-      {accessModalOpen && (
-        <div
-          className="home-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="home-access-modal-title"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) {
-              onCloseAccessModal();
-            }
-          }}
-        >
+      <dialog
+        ref={accessDialogRef}
+        {...({ closedby: 'any' } as Record<string, string>)}
+        aria-labelledby={accessTitleId}
+        onClose={() => {
+          if (accessModalOpen) onCloseAccessModal();
+        }}
+        className="home-modal-dialog"
+      >
+        {accessModalOpen && (
           <div className="home-modal-card">
             <div className="home-modal-head">
               <span className="home-tag home-tag-accent">SITO All-in-One · 19,90 €</span>
@@ -53,7 +110,7 @@ export const HomeModals = memo(function HomeModals({
               </button>
             </div>
 
-            <h2 id="home-access-modal-title" className="home-modal-title">
+            <h2 id={accessTitleId} className="home-modal-title">
               Práve spúšťame sezónu 2026/2027.
             </h2>
             <p className="home-lead">
@@ -82,29 +139,31 @@ export const HomeModals = memo(function HomeModals({
                 className="home-btn home-btn-secondary cursor-pointer"
               >
                 <CopyIcon className="h-4 w-4 shrink-0" />
-                <span>{emailCopied ? 'Email skopírovaný' : CONTACT_EMAIL}</span>
+                <span aria-live="polite">
+                  {emailCopied ? 'Email skopírovaný' : CONTACT_EMAIL}
+                </span>
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </dialog>
 
-      {downloadModalPlatform !== null && (
-        <div
-          className="home-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="home-download-modal-title"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) {
-              onCloseDownloadModal();
-            }
-          }}
-        >
+      <dialog
+        ref={downloadDialogRef}
+        {...({ closedby: 'any' } as Record<string, string>)}
+        aria-labelledby={downloadTitleId}
+        onClose={() => {
+          if (downloadModalPlatform !== null) onCloseDownloadModal();
+        }}
+        className="home-modal-dialog"
+      >
+        {downloadModalPlatform !== null && (
           <div className="home-modal-card">
             <div className="home-modal-head">
               <span className="home-tag home-tag-accent">
-                {downloadModalPlatform === 'apple' ? 'Apple · iOS & iPadOS' : 'Android · Mobil & Tablet'}
+                {downloadModalPlatform === 'apple'
+                  ? 'Apple · iOS & iPadOS'
+                  : 'Android · Mobil & Tablet'}
               </span>
               <button
                 type="button"
@@ -116,7 +175,7 @@ export const HomeModals = memo(function HomeModals({
               </button>
             </div>
 
-            <h2 id="home-download-modal-title" className="home-modal-title">
+            <h2 id={downloadTitleId} className="home-modal-title">
               {downloadModalPlatform === 'apple'
                 ? 'App Store verziu dolaďujeme.'
                 : 'Google Play verziu dolaďujeme.'}
@@ -152,8 +211,8 @@ export const HomeModals = memo(function HomeModals({
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </dialog>
     </>
   );
 });

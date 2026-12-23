@@ -56,6 +56,14 @@ describe('keyboardNav', () => {
       true,
     );
     assert.equal(
+      shouldIgnoreGlobalArrowNav(makeMockElement({ tagName: 'BUTTON', insideSelector: 'role="tablist"' }) as unknown as EventTarget),
+      true,
+    );
+    assert.equal(
+      shouldIgnoreGlobalArrowNav(makeMockElement({ tagName: 'BUTTON', insideSelector: 'dialog' }) as unknown as EventTarget),
+      true,
+    );
+    assert.equal(
       shouldIgnoreGlobalArrowNav(makeMockElement({ tagName: 'INPUT', type: 'checkbox' }) as unknown as EventTarget),
       false,
     );
@@ -63,6 +71,25 @@ describe('keyboardNav', () => {
       shouldIgnoreGlobalArrowNav(makeMockElement({ tagName: 'BUTTON' }) as unknown as EventTarget),
       false,
     );
+
+    const originalDocument = globalThis.document;
+    try {
+      Object.defineProperty(globalThis, 'document', {
+        configurable: true,
+        value: {
+          querySelector: (selector: string) => (selector.includes('dialog[open]') ? {} : null),
+        },
+      });
+      assert.equal(
+        shouldIgnoreGlobalArrowNav(makeMockElement({ tagName: 'BUTTON' }) as unknown as EventTarget),
+        true,
+      );
+    } finally {
+      Object.defineProperty(globalThis, 'document', {
+        configurable: true,
+        value: originalDocument,
+      });
+    }
   });
 
   it('blurs buttons and checkboxes on arrow nav so focus-visible does not flash blue', () => {

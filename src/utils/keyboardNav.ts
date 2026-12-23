@@ -1,11 +1,14 @@
 const INTERACTIVE_ARROW_CONTAINER_SELECTOR =
-  '[role="listbox"], [role="menu"], [role="dialog"], [role="radiogroup"]';
+  '[role="listbox"], [role="menu"], [role="dialog"], [role="radiogroup"], [role="tablist"], dialog';
 
 /**
  * Returns true when ArrowLeft/ArrowRight should be left to native control
- * behavior (text inputs, sliders, textareas, contentEditable, dropdown menus).
+ * behavior (text inputs, sliders, textareas, contentEditable, dropdown menus, dialogs).
  */
 export function shouldIgnoreGlobalArrowNav(target: EventTarget | null): boolean {
+  if (typeof document !== 'undefined' && document.querySelector?.('dialog[open]')) {
+    return true;
+  }
   if (!target || typeof target !== 'object') return false;
   const el = target as HTMLElement;
   const tagName = el.tagName;

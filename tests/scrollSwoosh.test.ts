@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { computeSwooshPlan, easeInCubic, easeOutQuint } from '../src/utils/scrollSwoosh.ts';
+import {
+  computeSwooshPlan,
+  easeInCubic,
+  easeOutQuint,
+  runSwooshScroll,
+} from '../src/utils/scrollSwoosh.ts';
 
 describe('scrollSwoosh', () => {
   it('returns none when already at target within 1px', () => {
@@ -43,5 +48,68 @@ describe('scrollSwoosh', () => {
     assert.equal(easeOutQuint(0), 0);
     assert.equal(easeOutQuint(1), 1);
     assert.ok(easeOutQuint(0.5) > 0.9);
+  });
+
+  it('invokes onSettled when plan mode is none', () => {
+    let settledTop: number | null = null;
+    const container = { scrollTop: 120 } as HTMLElement;
+    const cancel = runSwooshScroll({
+      container,
+      viewHeight: 640,
+      getTargetScrollTop: () => 120.4,
+      onSettled: (top) => {
+        settledTop = top;
+      },
+    });
+    cancel();
+    assert.equal(settledTop, 120);
+  });
+
+  it('handles clock skew on the first rAF frame safely', () => {
+    const originalWindow = globalThis.window;
+    const callbacks: Array<(now: number) => void> = [];
+    let nextId = 1;
+    let settledTop: number | null = null;
+    const container = { scrollTop: 0 } as HTMLElement;
+
+    Object.defineProperty(globalThis, 'window', {
+      configurable: true,
+      value: {
+        requestAnimationFrame: (cb: (now: number) => void) => {
+          callbacks.push(cb);
+          return nextId++;
+        },
+        cancelAnimationFrame: () => {},
+      },
+    });
+
+    try {
+      runSwooshScroll({
+        container,
+        viewHeight: 640,
+        getTargetScrollTop: () => 300,
+        onSettled: (top) => {
+          settledTop = top;
+        },
+      });
+      assert.equal(callbacks.length, 1);
+
+      // Even if the first rAF timestamp is far ahead of creation time, it starts at progress 0
+      const firstFrame = callbacks.shift()!;
+      firstFrame(100_000);
+      assert.equal(settledTop, null);
+      assert.equal(container.scrollTop, 0);
+
+      // Advancing past glideDurationMs completes the glide cleanly
+      const secondFrame = callbacks.shift()!;
+      secondFrame(100_400);
+      assert.equal(settledTop, 300);
+      assert.equal(container.scrollTop, 300);
+    } finally {
+      Object.defineProperty(globalThis, 'window', {
+        configurable: true,
+        value: originalWindow,
+      });
+    }
   });
 });

@@ -26,6 +26,11 @@ export const FieldResizeHandle = memo(function FieldResizeHandle({
     () => () => {
       if (rafIdRef.current !== null) {
         window.cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
+      if (dragStateRef.current) {
+        delete dragStateRef.current.box.dataset.resizing;
+        dragStateRef.current = null;
       }
     },
     [],

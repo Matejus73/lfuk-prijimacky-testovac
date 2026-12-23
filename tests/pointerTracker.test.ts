@@ -72,9 +72,12 @@ describe('pointerTracker', () => {
         { x: 412, y: 280 },
       ]);
 
-      // Pointer moves update coordinates
+      // Pointer moves update coordinates and deduplicate immediate fallback mousemove
+      const countBeforeMove = updates.length;
       dispatchWin('pointermove', { pointerType: 'mouse', clientX: 520, clientY: 310 });
+      dispatchWin('mousemove', { clientX: 520, clientY: 310 });
       assert.deepEqual(getLastClientPoint(), { x: 520, y: 310 });
+      assert.equal(updates.length, countBeforeMove + 1);
 
       // Touch pointers clear stored cursor and trigger onLeave
       dispatchWin('pointerdown', { pointerType: 'touch', clientX: 100, clientY: 100 });

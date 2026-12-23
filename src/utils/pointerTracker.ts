@@ -11,6 +11,7 @@ export interface PointerTrackerListener {
 const listeners = new Set<PointerTrackerListener>();
 let lastClientPoint: ClientPoint | null = null;
 let lastTouchTimestamp = 0;
+let lastPointerEventTimestamp = 0;
 let listenersAttached = false;
 
 function notifyUpdate(point: ClientPoint): void {
@@ -32,19 +33,22 @@ function setPoint(x: number, y: number): void {
 }
 
 function handlePointerEvent(event: PointerEvent): void {
+  const now = Date.now();
   if (event.pointerType === 'touch') {
-    lastTouchTimestamp = Date.now();
+    lastTouchTimestamp = now;
     if (lastClientPoint !== null) {
       lastClientPoint = null;
       notifyLeave();
     }
     return;
   }
+  lastPointerEventTimestamp = now;
   setPoint(event.clientX, event.clientY);
 }
 
 function handleMouseMove(event: MouseEvent): void {
-  if (Date.now() - lastTouchTimestamp < 500) return;
+  const now = Date.now();
+  if (now - lastTouchTimestamp < 500 || now - lastPointerEventTimestamp < 50) return;
   setPoint(event.clientX, event.clientY);
 }
 
@@ -114,4 +118,5 @@ export function resetPointerTrackerForTests(): void {
   detachGlobalListeners();
   lastClientPoint = null;
   lastTouchTimestamp = 0;
+  lastPointerEventTimestamp = 0;
 }

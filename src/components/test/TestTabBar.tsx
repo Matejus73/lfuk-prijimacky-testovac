@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from 'react';
+import { memo, useId, type ReactNode } from 'react';
 
 export interface TestTabOption {
   id: string;
@@ -19,8 +19,8 @@ const FILLET_FILL_PATH = 'M 0 0 L 0.5 0 L 0.5 1 A 5.5 5.5 0 0 0 6 6.5 L 6 9 L 0 
 const FILLET_BORDER_PATH = 'M 0.5 0 L 0.5 1 A 5.5 5.5 0 0 0 6 6.5';
 const FILLET_SPECULAR_PATH = 'M 0.5 2 A 5.5 5.5 0 0 0 6 7.5';
 
-function TestTabFillet({ side, tabId }: { side: 'left' | 'right'; tabId: string }) {
-  const gradientId = `test-tab-fillet-spec-${tabId}-${side}`;
+function TestTabFillet({ side }: { side: 'left' | 'right' }) {
+  const gradientId = useId();
 
   return (
     <span className={`subject-tab-fillet subject-tab-fillet-${side}`} aria-hidden="true">
@@ -92,8 +92,8 @@ export const TestTabBar = memo(function TestTabBar({
             key={tab.id}
             className={`subject-tab ${isSelected ? 'subject-tab-active' : 'subject-tab-inactive'}`}
           >
-            <TestTabFillet side="left" tabId={tab.id} />
-            <TestTabFillet side="right" tabId={tab.id} />
+            <TestTabFillet side="left" />
+            <TestTabFillet side="right" />
             <span className="subject-tab-clip">
               <span className="subject-tab-surface">
                 <span className="subject-tab-surface-hover" aria-hidden="true" />

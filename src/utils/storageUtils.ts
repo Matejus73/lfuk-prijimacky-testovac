@@ -9,20 +9,17 @@ import {
   QUESTIONS_STORAGE_KEY,
   REVISION_ADAPTIVE_STORAGE_KEY,
   REVISION_ALL_SUBJECTS_STORAGE_KEY,
-  SELECTED_SCHOOL_STORAGE_KEY,
   STATS_COLLAPSED_STORAGE_KEY,
   STATS_STORAGE_KEY,
   TEST_CONFIG_STORAGE_KEY,
   TEST_HISTORY_STORAGE_KEY,
   CUSTOM_TEST_CONFIG_STORAGE_KEY,
 } from '../constants/storage.ts';
-import { DEFAULT_SCHOOL_ID, getSchoolById } from '../data/schools.ts';
 import type {
   AllStats,
   HistorySort,
   Question,
   QuestionFlagColor,
-  SchoolId,
   StatsByQuestion,
   StoredPracticePosition,
   Subject,
@@ -30,6 +27,7 @@ import type {
   TestResultRecord,
   TestSession,
 } from '../types.ts';
+export { loadStoredSelectedSchoolId, saveStoredSelectedSchoolId } from './schoolStorage.ts';
 import { normalizeQuestionStats } from './scoringUtils.ts';
 import {
   createDefaultCustomTestConfig,
@@ -87,6 +85,40 @@ export const saveStoredStats = (stats: AllStats): void => {
   }
 };
 
+interface QuestionOverridesPayload {
+  version: 2;
+  overrides: Record<Subject, Record<string, Question>>;
+}
+
+const areQuestionsEqual = (a: Question, b: Question): boolean => {
+  if (a.id !== b.id || a.subject !== b.subject || a.question !== b.question) return false;
+  if (a.options.length !== b.options.length) return false;
+  for (let i = 0; i < a.options.length; i += 1) {
+    const optA = a.options[i];
+    const optB = b.options[i];
+    if (
+      optA.label !== optB.label ||
+      optA.text !== optB.text ||
+      optA.is_correct !== optB.is_correct
+    ) {
+      return false;
+    }
+  }
+  return true;
+};
+
+const isValidQuestion = (raw: unknown): raw is Question => {
+  if (!raw || typeof raw !== 'object') return false;
+  const q = raw as Partial<Question>;
+  return (
+    typeof q.id === 'string' &&
+    typeof q.subject === 'string' &&
+    typeof q.question === 'string' &&
+    Array.isArray(q.options) &&
+    q.options.length > 0
+  );
+};
+
 export const loadStoredQuestions = (
   defaults: Record<Subject, Question[]>,
 ): Record<Subject, Question[]> => {
@@ -101,20 +133,83 @@ export const loadStoredQuestions = (
   if (!savedQuestions) return defaults;
 
   try {
-    const parsed = JSON.parse(savedQuestions) as Partial<Record<Subject, Question[]>>;
-    if (!Array.isArray(parsed.Biology) || !Array.isArray(parsed.Chemistry)) return defaults;
+    const parsed = JSON.parse(savedQuestions) as unknown;
+    if (!parsed || typeof parsed !== 'object') return defaults;
+
+    // Compact v2 overrides format
+    const maybeV2 = parsed as Partial<QuestionOverridesPayload>;
+    if (maybeV2.version === 2 && maybeV2.overrides && typeof maybeV2.overrides === 'object') {
+      const mergeSubject = (subject: Subject): Question[] => {
+        const overrides = maybeV2.overrides?.[subject];
+        if (!overrides || typeof overrides !== 'object') return defaults[subject];
+        let changed = false;
+        const merged = defaults[subject].map((question) => {
+          const override = overrides[question.id];
+          if (isValidQuestion(override)) {
+            changed = true;
+            return override;
+          }
+          return question;
+        });
+        return changed ? merged : defaults[subject];
+      };
+      return {
+        Biology: mergeSubject('Biology'),
+        Chemistry: mergeSubject('Chemistry'),
+      };
+    }
+
+    // Legacy full-array format
+    const legacy = parsed as Partial<Record<Subject, Question[]>>;
+    if (
+      !Array.isArray(legacy.Biology) ||
+      !Array.isArray(legacy.Chemistry) ||
+      legacy.Biology.length === 0 ||
+      legacy.Chemistry.length === 0
+    ) {
+      return defaults;
+    }
     return {
-      Biology: parsed.Biology,
-      Chemistry: parsed.Chemistry,
+      Biology: legacy.Biology,
+      Chemistry: legacy.Chemistry,
     };
   } catch {
     return defaults;
   }
 };
 
-export const saveStoredQuestions = (questions: Record<Subject, Question[]>): void => {
+export const saveStoredQuestions = (
+  questions: Record<Subject, Question[]>,
+  defaultDatasets?: Record<Subject, Question[]>,
+): void => {
   try {
-    localStorage.setItem(QUESTIONS_STORAGE_KEY, JSON.stringify(questions));
+    if (!defaultDatasets) {
+      localStorage.setItem(QUESTIONS_STORAGE_KEY, JSON.stringify(questions));
+      return;
+    }
+
+    const overrides: Record<Subject, Record<string, Question>> = {
+      Biology: {},
+      Chemistry: {},
+    };
+    let count = 0;
+    for (const subject of ['Biology', 'Chemistry'] as const) {
+      const defaultById = new Map(defaultDatasets[subject].map((q) => [q.id, q] as const));
+      for (const question of questions[subject]) {
+        const base = defaultById.get(question.id);
+        if (!base || !areQuestionsEqual(question, base)) {
+          overrides[subject][question.id] = question;
+          count += 1;
+        }
+      }
+    }
+
+    if (count === 0) {
+      localStorage.removeItem(QUESTIONS_STORAGE_KEY);
+      return;
+    }
+    const payload: QuestionOverridesPayload = { version: 2, overrides };
+    localStorage.setItem(QUESTIONS_STORAGE_KEY, JSON.stringify(payload));
   } catch {
     // Storage can be unavailable in restricted contexts.
   }
@@ -328,6 +423,22 @@ export const saveStoredCustomTestConfig = (config: TestConfig): void => {
   }
 };
 
+const isValidSubjectTestConfig = (raw: unknown): boolean => {
+  if (!raw || typeof raw !== 'object') return false;
+  const cfg = raw as { count?: unknown; rangeStart?: unknown; rangeEnd?: unknown };
+  return (
+    typeof cfg.count === 'number' &&
+    typeof cfg.rangeStart === 'number' &&
+    typeof cfg.rangeEnd === 'number'
+  );
+};
+
+const isValidTestConfig = (raw: unknown): boolean => {
+  if (!raw || typeof raw !== 'object') return false;
+  const cfg = raw as Partial<TestConfig>;
+  return isValidSubjectTestConfig(cfg.Biology) && isValidSubjectTestConfig(cfg.Chemistry);
+};
+
 const isValidTestResultRecord = (raw: unknown): raw is TestResultRecord => {
   if (!raw || typeof raw !== 'object') return false;
   const record = raw as Partial<TestResultRecord>;
@@ -339,7 +450,8 @@ const isValidTestResultRecord = (raw: unknown): raw is TestResultRecord => {
     typeof record.percentage === 'number' &&
     typeof record.totalQuestions === 'number' &&
     Array.isArray(record.grades) &&
-    Boolean(record.bySubject)
+    Boolean(record.bySubject) &&
+    isValidTestConfig(record.config)
   );
 };
 
@@ -380,8 +492,18 @@ const isValidTestSession = (raw: unknown): raw is TestSession => {
   return (
     typeof session.id === 'string' &&
     typeof session.startedAt === 'number' &&
+    isValidTestConfig(session.config) &&
     Array.isArray(session.items) &&
     session.items.length > 0 &&
+    session.items.every(
+      (item) =>
+        Boolean(item) &&
+        typeof item === 'object' &&
+        typeof item.key === 'string' &&
+        (item.subject === 'Biology' || item.subject === 'Chemistry') &&
+        typeof item.questionId === 'string' &&
+        Array.isArray(item.optionLabels),
+    ) &&
     typeof session.currentIndex === 'number' &&
     Boolean(session.answers && typeof session.answers === 'object') &&
     Array.isArray(session.visitedKeys) &&
@@ -416,23 +538,6 @@ export const saveStoredActiveTest = (session: TestSession | null): void => {
     } else {
       localStorage.setItem(ACTIVE_TEST_STORAGE_KEY, JSON.stringify(session));
     }
-  } catch {
-    // Storage can be unavailable in restricted contexts.
-  }
-};
-
-export const loadStoredSelectedSchoolId = (): SchoolId => {
-  try {
-    const saved = localStorage.getItem(SELECTED_SCHOOL_STORAGE_KEY);
-    return getSchoolById(saved).id;
-  } catch {
-    return DEFAULT_SCHOOL_ID;
-  }
-};
-
-export const saveStoredSelectedSchoolId = (schoolId: SchoolId): void => {
-  try {
-    localStorage.setItem(SELECTED_SCHOOL_STORAGE_KEY, getSchoolById(schoolId).id);
   } catch {
     // Storage can be unavailable in restricted contexts.
   }

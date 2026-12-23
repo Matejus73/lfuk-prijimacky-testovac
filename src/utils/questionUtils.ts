@@ -15,9 +15,15 @@ export const getQuestionStats = (
 
 export const roundStat = (value: number): number => Math.round(value * 100) / 100;
 
-export const areAnswersEqual = (selectedLabels: string[], correctLabels: string[]): boolean =>
-  selectedLabels.length === correctLabels.length &&
-  selectedLabels.every((label) => correctLabels.includes(label));
+export const areAnswersEqual = (selectedLabels: string[], correctLabels: string[]): boolean => {
+  const selectedSet = new Set(selectedLabels);
+  const correctSet = new Set(correctLabels);
+  if (selectedSet.size !== correctSet.size) return false;
+  for (const label of selectedSet) {
+    if (!correctSet.has(label)) return false;
+  }
+  return true;
+};
 
 /** Returns true when selectedLabels matches the correct options in displayedOptions, including 0 selected when all options are wrong. */
 export const isQuestionAnswerCorrect = (

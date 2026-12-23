@@ -1,7 +1,6 @@
-import { memo, useEffect, useRef, useState } from 'react';
-import '../../styles/pages.css';
-import handOkCutoutUrl from '../../assets/collage/hand-ok-cutout.png';
-import sieveHeadCutoutUrl from '../../assets/collage/sieve-head-cutout.png';
+import { memo, useCallback, useEffect, useId, useRef, useState } from 'react';
+import handOkCutoutUrl from '../../assets/collage/hand-ok-cutout.webp';
+import sieveHeadCutoutUrl from '../../assets/collage/sieve-head-cutout.webp';
 import type { AppMode, SchoolDefinition } from '../../types.ts';
 import {
   ArrowRightIcon,
@@ -19,6 +18,7 @@ import {
   FACULTY_DETAILS,
   type FacultyDetail,
   INSTAGRAM_HANDLE,
+  INSTAGRAM_URL,
 } from './homeData.ts';
 import { HomeHeroSection } from './HomeHeroSection.tsx';
 import { type DownloadPlatform, HomeModals } from './HomeModals.tsx';
@@ -36,6 +36,8 @@ export const HomeView = memo(function HomeView({
   onStartMode,
 }: HomeViewProps) {
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+  const appStoreMaskId = useId();
   const [emailCopied, setEmailCopied] = useState(false);
   const [accessModalOpen, setAccessModalOpen] = useState(false);
   const [downloadModalPlatform, setDownloadModalPlatform] = useState<DownloadPlatform | null>(null);
@@ -79,30 +81,73 @@ export const HomeView = memo(function HomeView({
     };
   }, []);
 
-  useEffect(() => {
-    if (!accessModalOpen && downloadModalPlatform === null) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setAccessModalOpen(false);
-        setDownloadModalPlatform(null);
+  useEffect(
+    () => () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
       }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [accessModalOpen, downloadModalPlatform]);
+    },
+    [],
+  );
 
-  const scrollToContent = () => {
+  const handleOpenAccessModal = useCallback(() => {
+    setAccessModalOpen(true);
+  }, []);
+
+  const handleCloseAccessModal = useCallback(() => {
+    setAccessModalOpen(false);
+  }, []);
+
+  const handleCloseDownloadModal = useCallback(() => {
+    setDownloadModalPlatform(null);
+  }, []);
+
+  const scrollToContent = useCallback(() => {
     const el = rootRef.current?.querySelector('#home-schools');
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+  }, []);
 
-  const handleCopyEmail = () => {
+  const handleCopyEmail = useCallback(() => {
+    const markCopied = () => {
+      setEmailCopied(true);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        copyTimerRef.current = null;
+        setEmailCopied(false);
+      }, 1800);
+    };
+
+    const fallbackCopy = () => {
+      if (typeof document === 'undefined') return;
+      const textarea = document.createElement('textarea');
+      textarea.value = CONTACT_EMAIL;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        if (document.execCommand('copy')) {
+          markCopied();
+        }
+      } catch {
+        // Ignore clipboard errors
+      }
+      document.body.removeChild(textarea);
+    };
+
     if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(CONTACT_EMAIL).catch(() => {});
+      navigator.clipboard.writeText(CONTACT_EMAIL).then(markCopied, fallbackCopy);
+      return;
     }
-    setEmailCopied(true);
-    window.setTimeout(() => setEmailCopied(false), 1800);
-  };
+    fallbackCopy();
+  }, []);
 
   const renderFacultyLogo = (facultyId: FacultyDetail['id']) => {
     switch (facultyId) {
@@ -120,7 +165,7 @@ export const HomeView = memo(function HomeView({
       {/* 1. HERO */}
       <HomeHeroSection
         onStartMode={onStartMode}
-        onOpenAccessModal={() => setAccessModalOpen(true)}
+        onOpenAccessModal={handleOpenAccessModal}
         onScrollDown={scrollToContent}
       />
 
@@ -261,12 +306,9 @@ export const HomeView = memo(function HomeView({
             </ul>
 
             <div className="home-app-downloads" aria-label="Stiahnuť aplikáciu SITO">
-              <a
-                href="#stiahnut-apple"
-                onClick={(event) => {
-                  event.preventDefault();
-                  setDownloadModalPlatform('apple');
-                }}
+              <button
+                type="button"
+                onClick={() => setDownloadModalPlatform('apple')}
                 className="home-app-store-btn cursor-pointer"
               >
                 <svg
@@ -276,7 +318,7 @@ export const HomeView = memo(function HomeView({
                   aria-hidden="true"
                 >
                   <defs>
-                    <mask id="home-app-store-mask">
+                    <mask id={appStoreMaskId}>
                       <rect x="0" y="0" width="24" height="24" fill="white" />
                       <line
                         x1="12.9"
@@ -313,21 +355,18 @@ export const HomeView = memo(function HomeView({
                     width="20"
                     height="20"
                     rx="4.75"
-                    mask="url(#home-app-store-mask)"
+                    mask={`url(#${appStoreMaskId})`}
                   />
                 </svg>
                 <span className="home-app-store-text">
                   <span className="home-app-store-eyebrow">Apple</span>
                   <span className="home-app-store-name">App Store</span>
                 </span>
-              </a>
+              </button>
 
-              <a
-                href="#stiahnut-android"
-                onClick={(event) => {
-                  event.preventDefault();
-                  setDownloadModalPlatform('android');
-                }}
+              <button
+                type="button"
+                onClick={() => setDownloadModalPlatform('android')}
                 className="home-app-store-btn cursor-pointer"
               >
                 <svg
@@ -342,7 +381,7 @@ export const HomeView = memo(function HomeView({
                   <span className="home-app-store-eyebrow">Android</span>
                   <span className="home-app-store-name">Google Play</span>
                 </span>
-              </a>
+              </button>
             </div>
 
             <div className="home-app-web-row">
@@ -513,7 +552,7 @@ export const HomeView = memo(function HomeView({
 
         <PricingTickets
           onStartMode={onStartMode}
-          onOpenAccessModal={() => setAccessModalOpen(true)}
+          onOpenAccessModal={handleOpenAccessModal}
         />
       </section>
 
@@ -558,10 +597,15 @@ export const HomeView = memo(function HomeView({
                         <span className="home-speech-contact-label">Mail:</span>
                         <span>{CONTACT_EMAIL}</span>
                       </a>
-                      <span className="home-speech-contact-item">
+                      <a
+                        href={INSTAGRAM_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="home-speech-contact-item home-footer-link"
+                      >
                         <span className="home-speech-contact-label">Instagram:</span>
                         <span>{INSTAGRAM_HANDLE}</span>
-                      </span>
+                      </a>
                     </div>
                   </div>
 
@@ -646,8 +690,8 @@ export const HomeView = memo(function HomeView({
         accessModalOpen={accessModalOpen}
         downloadModalPlatform={downloadModalPlatform}
         emailCopied={emailCopied}
-        onCloseAccessModal={() => setAccessModalOpen(false)}
-        onCloseDownloadModal={() => setDownloadModalPlatform(null)}
+        onCloseAccessModal={handleCloseAccessModal}
+        onCloseDownloadModal={handleCloseDownloadModal}
         onCopyEmail={handleCopyEmail}
         onStartMode={onStartMode}
       />

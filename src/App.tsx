@@ -10,8 +10,8 @@ import {
   useState,
 } from 'react';
 import { QuestionHistory } from './components/history/QuestionHistory.tsx';
-import { DebugMenu } from './components/debug/DebugMenu.tsx';
 import { ModeToggle } from './components/common/ModeToggle.tsx';
+import { SchoolBrandBadge } from './components/common/SchoolBrandBadge.tsx';
 import { SitoLogo } from './components/common/SitoLogo.tsx';
 import {
   PageRevealCurtain,
@@ -20,15 +20,33 @@ import {
 import {
   HomeIcon,
   LearnIcon,
+  LibraryIcon,
   SchoolIcon,
   SettingsIcon,
 } from './components/common/Icons.tsx';
+import type { PdfReaderRequest } from './components/study/PdfViewerDialog.tsx';
 
 const HomeView = lazy(() =>
-  import('./components/home/HomeView.tsx').then((mod) => ({ default: mod.HomeView })),
+  Promise.all([
+    import('./components/home/HomeView.tsx'),
+    import('./styles/pages.css'),
+  ]).then(([mod]) => ({ default: mod.HomeView })),
+);
+const DebugMenu = lazy(() =>
+  import('./components/debug/DebugMenu.tsx').then((mod) => ({ default: mod.DebugMenu })),
+);
+const PdfViewerDialog = lazy(() =>
+  import('./components/study/PdfViewerDialog.tsx').then((mod) => ({
+    default: mod.PdfViewerDialog,
+  })),
 );
 const SchoolsView = lazy(() =>
   import('./components/schools/SchoolsView.tsx').then((mod) => ({ default: mod.SchoolsView })),
+);
+const StudyLibraryView = lazy(() =>
+  import('./components/study/StudyLibraryView.tsx').then((mod) => ({
+    default: mod.StudyLibraryView,
+  })),
 );
 import {
   KeepAliveLayer,
@@ -46,6 +64,8 @@ import { TestSetupView } from './components/test/TestSetupView.tsx';
 import bioData from './data/OtazkyBio.json';
 import chemData from './data/OtazkyChem.json';
 import { SCHOOLS, getSchoolById } from './data/schools.ts';
+import { loadStudyLinksForSubject } from './data/studyMaterials.ts';
+import { fetchLocalStudyAvailability } from './utils/studyMaterialsUtils.ts';
 import { FLAG_SORT_ORDER } from './constants/flags.ts';
 import type {
   AllStats,
@@ -60,6 +80,7 @@ import type {
   Question,
   QuestionFlag,
   QuestionFlagColor,
+  QuestionStudyLinksMap,
   SchoolId,
   Subject,
   TestConfig,
@@ -277,50 +298,6 @@ export default function App() {
       saveStoredFakeStatsBackup(initialProgressState.seedBackup);
     }
   }, [initialProgressState]);
-  const [currentSubject, setCurrentSubject] = useState<Subject>(initialPracticePosition.subject);
-  const [stats, setStats] = useState<AllStats>(() => initialProgressState.stats);
-  const [allOptionOrders, setAllOptionOrders] = useState<Record<string, string[]>>({});
-  const [revisionPinnedKey, setRevisionPinnedKey] = useState<string | null>(null);
-  const [revisionIncludeUnknown, setRevisionIncludeUnknown] = useState(true);
-  const [revisionFlagColors, setRevisionFlagColors] = useState<QuestionFlagColor[]>([]);
-  const [practiceFlagFilter, setPracticeFlagFilter] = useState<PracticeFlagFilter>(
-    EMPTY_PRACTICE_FLAG_FILTER,
-  );
-  const [practiceAllSubjects, setPracticeAllSubjects] = useState<boolean>(() =>
-    loadStoredPracticeAllSubjects(),
-  );
-  const [revisionAllSubjects, setRevisionAllSubjects] = useState<boolean>(() =>
-    loadStoredRevisionAllSubjects(),
-  );
-  const [adaptiveRevision, setAdaptiveRevision] = useState<boolean>(() =>
-    loadStoredRevisionAdaptive(),
-  );
-  const [revisionTrail, setRevisionTrail] = useState<string[]>([]);
-  const [revisionCursor, setRevisionCursor] = useState<number>(0);
-  const [revisionStep, setRevisionStep] = useState<number>(0);
-  const [revisionQueue, setRevisionQueue] = useState<RevisionRequeueItem[]>([]);
-  const [revisionLastSeenByKey, setRevisionLastSeenByKey] = useState<Record<string, number>>({});
-  const [revisedInCurrentGo, setRevisedInCurrentGo] = useState<number>(0);
-
-  const [randomNext, setRandomNext] = useState(false);
-  const [practiceRandomBackStack, setPracticeRandomBackStack] = useState<
-    Array<{ subject: Subject; index: number }>
-  >([]);
-  const [randomRange, setRandomRange] = useState(() => ({
-    start: 1,
-    end: questions[initialPracticePosition.subject].length,
-  }));
-  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [pageCurtain, setPageCurtain] = useState<{ active: boolean; label: string }>({
-    active: false,
-    label: 'Loading page',
-  });
-  const handlePageSuspendChange = useCallback((active: boolean, label?: string) => {
-    setPageCurtain((prev) => ({
-      active,
-      label: label ?? prev.label,
-    }));
-  }, []);
   const [initialUrlMode] = useState<AppMode | null>(() => {
     if (typeof window === 'undefined') return null;
     try {
@@ -333,6 +310,143 @@ export default function App() {
     }
     return null;
   });
+  const [initialActiveTest] = useState<TestSession | null>(() => loadStoredActiveTest());
+  const [currentSubject, setCurrentSubject] = useState<Subject>(initialPracticePosition.subject);
+  const [stats, setStats] = useState<AllStats>(() => initialProgressState.stats);
+  const [allOptionOrders, setAllOptionOrders] = useState<Record<string, string[]>>({});
+  const [revisionPinnedKey, setRevisionPinnedKey] = useState<string | null>(null);
+  const [practiceAllSubjects, setPracticeAllSubjects] = useState<boolean>(() =>
+    loadStoredPracticeAllSubjects(),
+  );
+  const [revisionAllSubjects, setRevisionAllSubjects] = useState<boolean>(() =>
+    loadStoredRevisionAllSubjects(),
+  );
+  const [adaptiveRevision, setAdaptiveRevision] = useState<boolean>(() =>
+    loadStoredRevisionAdaptive(),
+  );
+  const [initialRevisionSeed] = useState(() => {
+    if (initialUrlMode !== 'revision') {
+      return {
+        includeUnknown: true,
+        flagColors: [] as QuestionFlagColor[],
+        trail: [] as string[],
+        step: 0,
+        lastSeenByKey: {} as Record<string, number>,
+      };
+    }
+    const { unknownCount, usedColors } = summarizeRevisionScope(
+      questions,
+      initialProgressState.stats,
+      initialPracticePosition.subject,
+      revisionAllSubjects,
+    );
+    const filter = resolveRevisionFilterForScope(unknownCount, usedColors, true, []);
+    const pool = buildRevisionPool(
+      questions,
+      initialProgressState.stats,
+      initialPracticePosition.subject,
+      revisionAllSubjects,
+      filter,
+      null,
+    );
+    if (pool.length === 0) {
+      return {
+        includeUnknown: filter.includeUnknown,
+        flagColors: filter.flagColors,
+        trail: [] as string[],
+        step: 0,
+        lastSeenByKey: {} as Record<string, number>,
+      };
+    }
+    const chosenKey = pickNextRevisionKey({
+      pool,
+      stats: initialProgressState.stats,
+      currentKey: null,
+      adaptive: adaptiveRevision,
+      queue: [],
+      nextStep: 1,
+    });
+    const chosenEntry = chosenKey ? pool.find((entry) => entry.key === chosenKey) : pool[0];
+    if (!chosenEntry) {
+      return {
+        includeUnknown: filter.includeUnknown,
+        flagColors: filter.flagColors,
+        trail: [] as string[],
+        step: 0,
+        lastSeenByKey: {} as Record<string, number>,
+      };
+    }
+    return {
+      includeUnknown: filter.includeUnknown,
+      flagColors: filter.flagColors,
+      trail: [chosenEntry.key],
+      step: 1,
+      lastSeenByKey: { [chosenEntry.key]: 1 },
+    };
+  });
+  const [revisionIncludeUnknown, setRevisionIncludeUnknown] = useState(
+    initialRevisionSeed.includeUnknown,
+  );
+  const [revisionFlagColors, setRevisionFlagColors] = useState<QuestionFlagColor[]>(
+    initialRevisionSeed.flagColors,
+  );
+  const [practiceFlagFilter, setPracticeFlagFilter] = useState<PracticeFlagFilter>(
+    EMPTY_PRACTICE_FLAG_FILTER,
+  );
+  const [revisionTrail, setRevisionTrail] = useState<string[]>(initialRevisionSeed.trail);
+  const [revisionCursor, setRevisionCursor] = useState<number>(0);
+  const [revisionStep, setRevisionStep] = useState<number>(initialRevisionSeed.step);
+  const [revisionQueue, setRevisionQueue] = useState<RevisionRequeueItem[]>([]);
+  const [revisionLastSeenByKey, setRevisionLastSeenByKey] = useState<Record<string, number>>(
+    initialRevisionSeed.lastSeenByKey,
+  );
+  const [revisedInCurrentGo, setRevisedInCurrentGo] = useState<number>(0);
+
+  const [randomNext, setRandomNext] = useState(false);
+  const [practiceRandomBackStack, setPracticeRandomBackStack] = useState<
+    Array<{ subject: Subject; index: number }>
+  >([]);
+  const [randomRange, setRandomRange] = useState(() => ({
+    start: 1,
+    end: questions[initialPracticePosition.subject].length,
+  }));
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [hasOpenedSettings, setHasOpenedSettings] = useState(false);
+  const [studyLinksBySubject, setStudyLinksBySubject] = useState<
+    Partial<Record<Subject, QuestionStudyLinksMap>>
+  >({});
+  const loadedStudySubjectsRef = useRef<Set<Subject>>(new Set());
+  const inFlightStudySubjectsRef = useRef<Set<Subject>>(new Set());
+  const [localStudyIds, setLocalStudyIds] = useState<Set<string> | null>(null);
+  const [pdfReaderRequest, setPdfReaderRequest] = useState<PdfReaderRequest | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void fetchLocalStudyAvailability().then((ids) => {
+      if (active) setLocalStudyIds(ids);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleOpenStudyReader = useCallback((request: PdfReaderRequest) => {
+    setPdfReaderRequest(request);
+  }, []);
+
+  const handleCloseStudyReader = useCallback(() => {
+    setPdfReaderRequest(null);
+  }, []);
+  const [pageCurtain, setPageCurtain] = useState<{ active: boolean; label: string }>({
+    active: false,
+    label: 'Loading page',
+  });
+  const handlePageSuspendChange = useCallback((active: boolean, label?: string) => {
+    setPageCurtain((prev) => ({
+      active,
+      label: label ?? prev.label,
+    }));
+  }, []);
   const [activePage, setActivePage] = useState<AppPage>(() =>
     initialUrlMode !== null || hasStoredPracticePosition() ? 'workspace' : 'home',
   );
@@ -357,9 +471,13 @@ export default function App() {
     [questions.Biology, questions.Chemistry],
   );
   const [appMode, setAppMode] = useState<AppMode>(() => initialUrlMode ?? 'practice');
-  const [lastNonTestMode, setLastNonTestMode] = useState<'practice' | 'revision'>('practice');
-  const [hasVisitedTest, setHasVisitedTest] = useState(false);
-  const [testPhase, setTestPhase] = useState<TestPhase>('setup');
+  const [lastNonTestMode, setLastNonTestMode] = useState<'practice' | 'revision'>(() =>
+    initialUrlMode === 'revision' ? 'revision' : 'practice',
+  );
+  const [hasVisitedTest, setHasVisitedTest] = useState(() => initialUrlMode === 'test');
+  const [testPhase, setTestPhase] = useState<TestPhase>(() =>
+    initialUrlMode === 'test' && initialActiveTest ? 'running' : 'setup',
+  );
   const [isStatsCollapsed, setIsStatsCollapsed] = useState<boolean>(() =>
     loadStoredStatsCollapsed(),
   );
@@ -386,8 +504,8 @@ export default function App() {
     () => initialDebugSettings.releaseVersion,
   );
   const fakeStatsSeedRef = useRef(1337);
-  const [activeTestSession, setActiveTestSession] = useState<TestSession | null>(() =>
-    loadStoredActiveTest(),
+  const [activeTestSession, setActiveTestSession] = useState<TestSession | null>(
+    initialActiveTest,
   );
   const [reviewingResult, setReviewingResult] = useState<TestResultRecord | null>(null);
 
@@ -495,29 +613,42 @@ export default function App() {
     ],
   );
 
-  const revisionPoolWithPin = useMemo<RevisionEntry[]>(
-    () =>
-      isRevisionSelected && revisionPinnedKey
-        ? buildRevisionPool(
-            questions,
-            stats,
-            currentSubject,
-            isRevisionAllSubjects,
-            effectiveRevisionFilter,
-            revisionPinnedKey,
-          )
-        : revisionPool,
-    [
-      currentSubject,
-      effectiveRevisionFilter,
-      isRevisionAllSubjects,
-      isRevisionSelected,
-      questions,
-      revisionPinnedKey,
-      revisionPool,
-      stats,
-    ],
-  );
+  const revisionPoolWithPin = useMemo<RevisionEntry[]>(() => {
+    if (!isRevisionSelected || !revisionPinnedKey) {
+      return revisionPool;
+    }
+    if (revisionPool.some((entry) => entry.key === revisionPinnedKey)) {
+      return revisionPool;
+    }
+    const parsed = parseRevisionKey(revisionPinnedKey);
+    if (!parsed) {
+      return revisionPool;
+    }
+    if (!isRevisionAllSubjects && parsed.subject !== currentSubject) {
+      return revisionPool;
+    }
+    const subjectList = questions[parsed.subject];
+    const index = subjectList.findIndex((question) => question.id === parsed.questionId);
+    if (index < 0) {
+      return revisionPool;
+    }
+    return [
+      ...revisionPool,
+      {
+        key: revisionPinnedKey,
+        subject: parsed.subject,
+        index,
+        question: subjectList[index],
+      },
+    ];
+  }, [
+    currentSubject,
+    isRevisionAllSubjects,
+    isRevisionSelected,
+    questions,
+    revisionPinnedKey,
+    revisionPool,
+  ]);
 
   const isRevisionEmpty = isRevisionSelected && revisionPoolWithPin.length === 0;
 
@@ -559,6 +690,42 @@ export default function App() {
   const activeCardSubject: Subject =
     isRevisionSelected && activeRevisionEntry ? activeRevisionEntry.subject : currentSubject;
 
+  useEffect(() => {
+    if (activePage !== 'workspace') return;
+    const subjectsToLoad: Subject[] =
+      isAllSubjectsActive || isReviewingTest
+        ? ['Biology', 'Chemistry']
+        : !isTestMode
+          ? [activeCardSubject]
+          : [];
+    if (subjectsToLoad.length === 0) return;
+
+    let active = true;
+    for (const subj of subjectsToLoad) {
+      if (loadedStudySubjectsRef.current.has(subj) || inFlightStudySubjectsRef.current.has(subj)) {
+        continue;
+      }
+      inFlightStudySubjectsRef.current.add(subj);
+      void loadStudyLinksForSubject(subj)
+        .then((data) => {
+          inFlightStudySubjectsRef.current.delete(subj);
+          if (Object.keys(data).length > 0) {
+            loadedStudySubjectsRef.current.add(subj);
+          }
+          if (!active) return;
+          if (Object.keys(data).length > 0) {
+            setStudyLinksBySubject((prev) => (prev[subj] ? prev : { ...prev, [subj]: data }));
+          }
+        })
+        .catch(() => {
+          inFlightStudySubjectsRef.current.delete(subj);
+        });
+    }
+    return () => {
+      active = false;
+    };
+  }, [activeCardSubject, activePage, isAllSubjectsActive, isReviewingTest, isTestMode]);
+
   const [selectedLabels, setSelectedLabels] = useState<string[]>([]);
   const [isEvaluated, setIsEvaluated] = useState<boolean>(false);
   const [questionNavDirection, setQuestionNavDirection] = useState<MotionDirection>('fade');
@@ -573,7 +740,14 @@ export default function App() {
   const [initialHistoryViewState] = useState(() => loadStoredHistoryViewState());
   const [historySearch, setHistorySearch] = useState(initialHistoryViewState.searchQuery);
   const [historySort, setHistorySort] = useState<HistorySort>(initialHistoryViewState.sortOption);
+  const prevHistoryViewStateRef = useRef({
+    searchQuery: initialHistoryViewState.searchQuery,
+    sortOption: initialHistoryViewState.sortOption,
+  });
   useEffect(() => {
+    const prev = prevHistoryViewStateRef.current;
+    if (prev.searchQuery === historySearch && prev.sortOption === historySort) return;
+    prevHistoryViewStateRef.current = { searchQuery: historySearch, sortOption: historySort };
     schedulePersist('history-view-state', () =>
       saveStoredHistoryViewState({ searchQuery: historySearch, sortOption: historySort }),
     );
@@ -672,13 +846,11 @@ export default function App() {
             includeAllSubjects: practiceAllSubjects,
             rangeStart: randomRangeStart,
             rangeEnd: randomRangeEnd,
-            currentKey: currentQuestionKey,
             stats,
             flagFilter: effectivePracticeFlagFilter,
           })
         : [],
     [
-      currentQuestionKey,
       currentSubject,
       effectiveNonTestMode,
       effectivePracticeFlagFilter,
@@ -688,6 +860,27 @@ export default function App() {
       randomRangeEnd,
       randomRangeStart,
       stats,
+    ],
+  );
+
+  const practiceNextEntry = useMemo(
+    () =>
+      !isRevisionSelected && !randomNext
+        ? pickAdjacentPracticeEntry(practiceOrderedEntries, currentQuestionKey, 'next')
+        : null,
+    [currentQuestionKey, isRevisionSelected, practiceOrderedEntries, randomNext],
+  );
+  const practicePrevEntry = useMemo(
+    () =>
+      !isRevisionSelected && (!randomNext || practiceRandomBackStack.length === 0)
+        ? pickAdjacentPracticeEntry(practiceOrderedEntries, currentQuestionKey, 'prev')
+        : null,
+    [
+      currentQuestionKey,
+      isRevisionSelected,
+      practiceOrderedEntries,
+      practiceRandomBackStack.length,
+      randomNext,
     ],
   );
 
@@ -915,89 +1108,79 @@ export default function App() {
     };
   }, [activePage, hasHeaderControls, hasVisitedTest, workspaceSection]);
 
-  // Persist state updates to localStorage off active animation frames
-  const didMountStatsRef = useRef(false);
+  // Persist state updates to localStorage off active animation frames (StrictMode-safe via prev-value refs)
+  const prevStatsRef = useRef(stats);
   useEffect(() => {
-    if (!didMountStatsRef.current) {
-      didMountStatsRef.current = true;
-      return;
-    }
+    if (prevStatsRef.current === stats) return;
+    prevStatsRef.current = stats;
     schedulePersist('stats', () => saveStoredStats(stripUnassignedFlags(stats)), 180);
   }, [stats]);
 
-  const didMountQuestionsRef = useRef(false);
+  const prevQuestionsRef = useRef(questions);
   useEffect(() => {
-    if (!didMountQuestionsRef.current) {
-      didMountQuestionsRef.current = true;
-      return;
-    }
-    schedulePersist('questions', () => saveStoredQuestions(questions), 260);
+    if (prevQuestionsRef.current === questions) return;
+    prevQuestionsRef.current = questions;
+    schedulePersist('questions', () => saveStoredQuestions(questions, datasets), 260);
   }, [questions]);
 
-  const didMountPracticeAllSubjectsRef = useRef(false);
+  const prevPracticeAllSubjectsRef = useRef(practiceAllSubjects);
   useEffect(() => {
-    if (!didMountPracticeAllSubjectsRef.current) {
-      didMountPracticeAllSubjectsRef.current = true;
-      return;
-    }
+    if (prevPracticeAllSubjectsRef.current === practiceAllSubjects) return;
+    prevPracticeAllSubjectsRef.current = practiceAllSubjects;
     schedulePersist('practice-all-subjects', () =>
       saveStoredPracticeAllSubjects(practiceAllSubjects),
     );
   }, [practiceAllSubjects]);
 
-  const didMountRevisionAllSubjectsRef = useRef(false);
+  const prevRevisionAllSubjectsRef = useRef(revisionAllSubjects);
   useEffect(() => {
-    if (!didMountRevisionAllSubjectsRef.current) {
-      didMountRevisionAllSubjectsRef.current = true;
-      return;
-    }
+    if (prevRevisionAllSubjectsRef.current === revisionAllSubjects) return;
+    prevRevisionAllSubjectsRef.current = revisionAllSubjects;
     schedulePersist('revision-all-subjects', () =>
       saveStoredRevisionAllSubjects(revisionAllSubjects),
     );
   }, [revisionAllSubjects]);
 
-  const didMountRevisionAdaptiveRef = useRef(false);
+  const prevRevisionAdaptiveRef = useRef(adaptiveRevision);
   useEffect(() => {
-    if (!didMountRevisionAdaptiveRef.current) {
-      didMountRevisionAdaptiveRef.current = true;
-      return;
-    }
+    if (prevRevisionAdaptiveRef.current === adaptiveRevision) return;
+    prevRevisionAdaptiveRef.current = adaptiveRevision;
     schedulePersist('revision-adaptive', () => saveStoredRevisionAdaptive(adaptiveRevision));
   }, [adaptiveRevision]);
 
+  const prevPracticePositionRef = useRef<string>(
+    `${initialPracticePosition.subject}:${questions[initialPracticePosition.subject][initialPracticePosition.index]?.id ?? ''}`,
+  );
   useEffect(() => {
-    if (activePage !== 'workspace' || isTestMode || !currentQuestion?.id) {
+    if (activePage !== 'workspace' || isTestMode || isRevisionSelected || !currentQuestion?.id) {
       return;
     }
+    const positionKey = `${activeCardSubject}:${currentQuestion.id}`;
+    if (prevPracticePositionRef.current === positionKey) return;
+    prevPracticePositionRef.current = positionKey;
     schedulePersist('practice-position', () =>
       saveStoredPracticePosition(activeCardSubject, currentQuestion.id),
     );
-  }, [activeCardSubject, activePage, currentQuestion?.id, isTestMode]);
+  }, [activeCardSubject, activePage, currentQuestion?.id, isRevisionSelected, isTestMode]);
 
-  const didMountTestConfigRef = useRef(false);
+  const prevTestConfigRef = useRef(testConfig);
   useEffect(() => {
-    if (!didMountTestConfigRef.current) {
-      didMountTestConfigRef.current = true;
-      return;
-    }
+    if (prevTestConfigRef.current === testConfig) return;
+    prevTestConfigRef.current = testConfig;
     schedulePersist('test-config', () => saveStoredTestConfig(testConfig));
   }, [testConfig]);
 
-  const didMountTestHistoryRef = useRef(false);
+  const prevTestHistoryRef = useRef(testHistory);
   useEffect(() => {
-    if (!didMountTestHistoryRef.current) {
-      didMountTestHistoryRef.current = true;
-      return;
-    }
+    if (prevTestHistoryRef.current === testHistory) return;
+    prevTestHistoryRef.current = testHistory;
     schedulePersist('test-history', () => saveStoredTestHistory(testHistory), 220);
   }, [testHistory]);
 
-  const didMountActiveTestRef = useRef(false);
+  const prevActiveTestRef = useRef(activeTestSession);
   useEffect(() => {
-    if (!didMountActiveTestRef.current) {
-      didMountActiveTestRef.current = true;
-      return;
-    }
+    if (prevActiveTestRef.current === activeTestSession) return;
+    prevActiveTestRef.current = activeTestSession;
     schedulePersist('active-test', () => saveStoredActiveTest(activeTestSession), 180);
   }, [activeTestSession]);
 
@@ -1271,10 +1454,16 @@ export default function App() {
     setTestPhase('review');
   }, []);
 
-  const handleDeletePastResult = useCallback((id: string) => {
-    setTestHistory((prev) => prev.filter((item) => item.id !== id));
-    setReviewingResult((prev) => (prev?.id === id ? null : prev));
-  }, []);
+  const handleDeletePastResult = useCallback(
+    (id: string) => {
+      setTestHistory((prev) => prev.filter((item) => item.id !== id));
+      if (reviewingResult?.id === id) {
+        setReviewingResult(null);
+        setTestPhase('setup');
+      }
+    },
+    [reviewingResult],
+  );
 
   const handleStartNewTestFromReview = useCallback(() => {
     setReviewingResult(null);
@@ -1402,7 +1591,7 @@ export default function App() {
       if (nextMode === 'test') {
         setHasVisitedTest(true);
         setAppMode('test');
-        setTestPhase(activeTestSession ? 'running' : 'setup');
+        setTestPhase(activeTestSession ? 'running' : reviewingResult ? 'review' : 'setup');
         return;
       }
 
@@ -1423,6 +1612,7 @@ export default function App() {
       prepareQuestionOptions,
       questions,
       restoreQuestion,
+      reviewingResult,
       revisionAllSubjects,
       revisionFlagColors,
       revisionIncludeUnknown,
@@ -1660,7 +1850,11 @@ export default function App() {
     }
 
     if (randomNext) {
-      const picked = pickRandomPracticeCandidate(practiceRandomCandidates);
+      const picked = pickRandomPracticeCandidate(
+        practiceRandomCandidates,
+        Math.random,
+        currentQuestionKey,
+      );
       if (!picked) return;
       setPracticeRandomBackStack((prev) => [
         ...prev.slice(-(MAX_REVISION_TRAIL - 1)),
@@ -1673,15 +1867,10 @@ export default function App() {
       return;
     }
 
-    const nextEntry = pickAdjacentPracticeEntry(
-      practiceOrderedEntries,
-      currentQuestionKey,
-      'next',
-    );
-    if (!nextEntry) return;
-    prepareQuestionOptions(nextEntry.subject, nextEntry.question);
-    setCurrentSubject(nextEntry.subject);
-    setPracticeIndex(nextEntry.index);
+    if (!practiceNextEntry) return;
+    prepareQuestionOptions(practiceNextEntry.subject, practiceNextEntry.question);
+    setCurrentSubject(practiceNextEntry.subject);
+    setPracticeIndex(practiceNextEntry.index);
     clearTransientQuestionState();
   }, [
     activeRevisionEntry?.key,
@@ -1693,7 +1882,7 @@ export default function App() {
     effectiveRevisionRandomPool,
     getQuestionFromKey,
     isRevisionSelected,
-    practiceOrderedEntries,
+    practiceNextEntry,
     practiceRandomCandidates,
     prepareQuestionOptions,
     randomNext,
@@ -1738,23 +1927,17 @@ export default function App() {
       }
     }
 
-    const prevEntry = pickAdjacentPracticeEntry(
-      practiceOrderedEntries,
-      currentQuestionKey,
-      'prev',
-    );
-    if (!prevEntry) return;
-    prepareQuestionOptions(prevEntry.subject, prevEntry.question);
-    setCurrentSubject(prevEntry.subject);
-    setPracticeIndex(prevEntry.index);
+    if (!practicePrevEntry) return;
+    prepareQuestionOptions(practicePrevEntry.subject, practicePrevEntry.question);
+    setCurrentSubject(practicePrevEntry.subject);
+    setPracticeIndex(practicePrevEntry.index);
     clearTransientQuestionState();
   }, [
     clearTransientQuestionState,
-    currentQuestionKey,
     effectiveRevisionFilter,
     getQuestionFromKey,
     isRevisionSelected,
-    practiceOrderedEntries,
+    practicePrevEntry,
     practiceRandomBackStack,
     prepareQuestionOptions,
     questions,
@@ -1765,7 +1948,11 @@ export default function App() {
   ]);
 
   const handleCheckAnswer = useCallback(() => {
-    const scoreWeight = displayedOptions.length / currentQuestion.options.length;
+    if (isEvaluated) return;
+    const scoreWeight =
+      currentQuestion.options.length > 0
+        ? displayedOptions.length / currentQuestion.options.length
+        : 1;
     const isCorrect = isQuestionAnswerCorrect(displayedOptions, selectedLabels);
 
     const previousQuestionStats = getQuestionStats(
@@ -1814,6 +2001,7 @@ export default function App() {
     currentQuestion.options.length,
     displayedOptions,
     effectiveRevisionFilter,
+    isEvaluated,
     isRevisionSelected,
     revisionPool.length,
     revisionStep,
@@ -2140,6 +2328,11 @@ export default function App() {
             practiceAllSubjects,
           ),
         );
+      } else if (
+        isRevisionSelected &&
+        !matchesRevisionFilter(nextQuestionStats, effectiveRevisionFilter)
+      ) {
+        setRevisionPinnedKey(currentQuestionKey);
       }
       setStats((previousStats) => {
         const prevSubj = previousStats[activeCardSubject];
@@ -2163,7 +2356,9 @@ export default function App() {
     [
       activeCardSubject,
       currentQuestion.id,
+      currentQuestionKey,
       currentSubject,
+      effectiveRevisionFilter,
       isRevisionSelected,
       practiceAllSubjects,
       practiceFlagFilter,
@@ -2189,6 +2384,7 @@ export default function App() {
           setRevisionTrail(nextTrail);
           setRevisionCursor(nextTrail.length - 1);
           setRevisionStep(nextStep);
+          setRevisionQueue((prev) => clearRetryFromQueue(prev, targetKey));
           setRevisionLastSeenByKey((prev) => ({ ...prev, [targetKey]: nextStep }));
         } else {
           setLastNonTestMode('practice');
@@ -2246,27 +2442,6 @@ export default function App() {
     [activeCardSubject, combinedKnowledgeSummary, isAllSubjectsActive, questions, stats],
   );
 
-  const practiceNextEntry = useMemo(
-    () =>
-      !isRevisionSelected && !randomNext
-        ? pickAdjacentPracticeEntry(practiceOrderedEntries, currentQuestionKey, 'next')
-        : null,
-    [currentQuestionKey, isRevisionSelected, practiceOrderedEntries, randomNext],
-  );
-  const practicePrevEntry = useMemo(
-    () =>
-      !isRevisionSelected && (!randomNext || practiceRandomBackStack.length === 0)
-        ? pickAdjacentPracticeEntry(practiceOrderedEntries, currentQuestionKey, 'prev')
-        : null,
-    [
-      currentQuestionKey,
-      isRevisionSelected,
-      practiceOrderedEntries,
-      practiceRandomBackStack.length,
-      randomNext,
-    ],
-  );
-
   const isPrevDisabled = isRevisionSelected
     ? revisionCursor <= 0
     : randomNext && practiceRandomBackStack.length > 0
@@ -2276,7 +2451,7 @@ export default function App() {
     ? revisionCursor >= revisionTrail.length - 1 &&
       !effectiveRevisionRandomPool.some((entry) => entry.key !== activeRevisionEntry?.key)
     : randomNext
-      ? practiceRandomCandidates.length === 0
+      ? !practiceRandomCandidates.some((entry) => entry.key !== currentQuestionKey)
       : !practiceNextEntry;
 
   const revisionEmptyState = useMemo<QuestionCardEmptyState | null>(() => {
@@ -2327,6 +2502,7 @@ export default function App() {
       isTestMode ||
       isEditing ||
       isSettingsOpen ||
+      Boolean(pdfReaderRequest) ||
       Boolean(revisionEmptyState)
     ) {
       return;
@@ -2385,6 +2561,7 @@ export default function App() {
     isPrevDisabled,
     isSettingsOpen,
     isTestMode,
+    pdfReaderRequest,
     revisionEmptyState,
   ]);
 
@@ -2410,6 +2587,7 @@ export default function App() {
     (hosts: WorkspaceShellHosts) =>
       isRunningTest && activeTestSession ? (
         <TestActiveView
+          key={activeTestSession.id}
           hosts={hosts}
           session={activeTestSession}
           questions={questions}
@@ -2419,14 +2597,18 @@ export default function App() {
           onToggleConfirmNone={handleToggleTestConfirmNone}
           onToggleFlag={handleToggleTestFlag}
           onFinishTest={handleFinishTest}
+          onDiscardTest={handleDiscardActiveTest}
         />
       ) : isReviewingTest && reviewingResult ? (
         <TestReviewView
+          key={reviewingResult.id}
           hosts={hosts}
           result={reviewingResult}
           questions={questions}
           questionById={questionById}
           onStartNewTest={handleStartNewTestFromReview}
+          studyLinksBySubject={studyLinksBySubject}
+          onOpenStudyReader={handleOpenStudyReader}
         />
       ) : (
         <KeepAliveLayer isActive={workspaceSection === 'test-setup'}>
@@ -2460,6 +2642,7 @@ export default function App() {
       handleStartNewTestFromReview,
       handleStartTest,
       handleToggleTestConfirmNone,
+      handleOpenStudyReader,
       handleToggleTestFlag,
       handleToggleTestOption,
       isReviewingTest,
@@ -2469,6 +2652,7 @@ export default function App() {
       questions,
       reviewingResult,
       stats,
+      studyLinksBySubject,
       testConfig,
       testHistory,
       testSummary,
@@ -2498,14 +2682,18 @@ export default function App() {
         clearStoredFakeStatsBackup();
         setStats(restoredStats);
         setTestHistory(restoredHistory);
-        setReviewingResult((current) =>
-          current && !restoredHistory.some((item) => item.id === current.id) ? null : current,
-        );
+        if (
+          reviewingResult &&
+          !restoredHistory.some((item) => item.id === reviewingResult.id)
+        ) {
+          setReviewingResult(null);
+          setTestPhase('setup');
+        }
         setFakeStatsEnabled(false);
       }
       setRevisionPinnedKey(null);
     },
-    [questions, stats, testHistory],
+    [questions, reviewingResult, stats, testHistory],
   );
 
   const handleReseedFakeStats = useCallback(() => {
@@ -2524,6 +2712,7 @@ export default function App() {
       setReleaseVersionEnabled(enabled);
       if (enabled) {
         closeEditMode();
+        setActivePage('workspace');
       }
     },
     [closeEditMode],
@@ -2571,25 +2760,35 @@ export default function App() {
     [handleModeChange],
   );
 
+  const handleToggleSettings = useCallback(() => {
+    setIsSettingsOpen((prev) => {
+      const next = !prev;
+      if (next) setHasOpenedSettings(true);
+      return next;
+    });
+  }, []);
+
   const settingsButton = () => (
     <button
       type="button"
-      onClick={() => setIsSettingsOpen((prev) => !prev)}
+      onClick={handleToggleSettings}
       aria-expanded={isSettingsOpen}
       aria-haspopup="dialog"
       className={`topbar-icon-btn sidebar-nav-btn cursor-pointer ${
         isSettingsOpen ? 'topbar-icon-btn-active' : ''
       }`.trim()}
       aria-label="Settings"
+      data-tooltip="Settings"
+      data-tooltip-placement="right"
     >
       <SettingsIcon className="h-4 w-4" />
-      <span className="sidebar-nav-label">Settings</span>
     </button>
   );
 
   return (
     <div className="app-frame flex min-h-screen w-full bg-slate-100 lg:h-[100dvh] lg:overflow-hidden">
-      <aside className="app-sidebar" aria-label="Left sidebar">
+      {!releaseVersionEnabled && (
+        <aside className="app-sidebar" aria-label="Left sidebar">
         <div className="sidebar-top">
           <button
             type="button"
@@ -2603,7 +2802,7 @@ export default function App() {
           >
             <SitoLogo
               className="sidebar-corner-logo"
-              ariaLabel="SITO"
+              ariaHidden
             />
           </button>
         </div>
@@ -2652,19 +2851,55 @@ export default function App() {
               <span className="sidebar-nav-live-dot" aria-hidden="true" />
             )}
           </button>
+
+          <button
+            type="button"
+            onClick={() => handleOpenPage('library')}
+            aria-current={activePage === 'library' ? 'page' : undefined}
+            className={`topbar-icon-btn sidebar-nav-btn cursor-pointer ${
+              activePage === 'library' ? 'topbar-icon-btn-active' : ''
+            }`.trim()}
+            aria-label="Books"
+          >
+            <LibraryIcon className="h-4 w-4" />
+            <span className="sidebar-nav-label">Books</span>
+          </button>
         </nav>
 
         <div className="sidebar-footer">{settingsButton()}</div>
       </aside>
+      )}
       <div className="app-main-col relative flex min-h-0 min-w-0 flex-1 flex-col">
         {activePage === 'workspace' && (
           <header className="app-topbar" aria-label="Top bar">
-            <div className="app-topbar-left" />
+            <div className="app-topbar-left">
+              {releaseVersionEnabled ? (
+                <div className="topbar-sito-brand">
+                  <SitoLogo className="topbar-sito-logo" ariaLabel="SITO" />
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleOpenPage('home')}
+                  className="topbar-sito-brand cursor-pointer"
+                  aria-label="SITO Home"
+                  data-tooltip="SITO · Home"
+                  data-tooltip-placement="bottom"
+                >
+                  <SitoLogo className="topbar-sito-logo" ariaHidden />
+                </button>
+              )}
+            </div>
             <div className="app-topbar-center app-topbar-center-visible">
               <ModeToggle
                 mode={appMode}
                 onChange={handleModeChange}
                 hasActiveTest={Boolean(activeTestSession)}
+              />
+              <SchoolBrandBadge
+                school={activeSchool}
+                schools={SCHOOLS}
+                onSelectSchool={handleSelectSchool}
               />
             </div>
             <div className="app-topbar-actions" />
@@ -2704,6 +2939,19 @@ export default function App() {
                   activeSchoolAnsweredQuestions={combinedKnowledgeSummary.answeredCount}
                   onSelectSchool={handleSelectSchool}
                   onLaunchMode={handleStartWorkspaceMode}
+                />
+              </Suspense>
+            </div>
+          ) : activePage === 'library' ? (
+            <div key="page-library" className="page-transition-stage">
+              <Suspense
+                fallback={
+                  <PageSuspendSignal label="Loading library" onChange={handlePageSuspendChange} />
+                }
+              >
+                <StudyLibraryView
+                  availableIds={localStudyIds}
+                  onOpenReader={handleOpenStudyReader}
                 />
               </Suspense>
             </div>
@@ -2773,6 +3021,8 @@ export default function App() {
                 navigationDirection={questionNavDirection}
                 isRevisionMode={isRevisionSelected}
                 isReleaseVersion={releaseVersionEnabled}
+                studyLinks={studyLinksBySubject[activeCardSubject]?.[currentQuestion.id]}
+                onOpenStudyReader={handleOpenStudyReader}
               />
             }
             statsTop={
@@ -2852,15 +3102,45 @@ export default function App() {
         </main>
         <PageRevealCurtain active={pageCurtain.active} label={pageCurtain.label} />
       </div>
-      <DebugMenu
-        isOpen={isSettingsOpen}
-        onClose={handleCloseSettings}
-        fakeStatsEnabled={fakeStatsEnabled}
-        onToggleFakeStats={handleToggleFakeStats}
-        onReseedFakeStats={handleReseedFakeStats}
-        releaseVersionEnabled={releaseVersionEnabled}
-        onToggleReleaseVersion={handleToggleReleaseVersion}
-      />
+      {releaseVersionEnabled && (
+        <button
+          type="button"
+          onClick={handleToggleSettings}
+          aria-expanded={isSettingsOpen}
+          aria-haspopup="dialog"
+          className={`floating-settings-btn cursor-pointer ${
+            isSettingsOpen ? 'floating-settings-btn-active' : ''
+          }`.trim()}
+          aria-label="Settings"
+          data-tooltip="Settings"
+          data-tooltip-placement="right"
+        >
+          <SettingsIcon className="h-4 w-4" />
+        </button>
+      )}
+      {hasOpenedSettings && (
+        <Suspense fallback={null}>
+          <DebugMenu
+            isOpen={isSettingsOpen}
+            onClose={handleCloseSettings}
+            fakeStatsEnabled={fakeStatsEnabled}
+            onToggleFakeStats={handleToggleFakeStats}
+            onReseedFakeStats={handleReseedFakeStats}
+            releaseVersionEnabled={releaseVersionEnabled}
+            onToggleReleaseVersion={handleToggleReleaseVersion}
+          />
+        </Suspense>
+      )}
+      {pdfReaderRequest && (
+        <Suspense fallback={null}>
+          <PdfViewerDialog
+            request={pdfReaderRequest}
+            availableIds={localStudyIds}
+            onClose={handleCloseStudyReader}
+            onSelectRequest={handleOpenStudyReader}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

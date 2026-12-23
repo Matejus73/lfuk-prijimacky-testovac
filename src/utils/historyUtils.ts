@@ -185,7 +185,7 @@ export const getPracticeRandomCandidates = ({
   includeAllSubjects: boolean;
   rangeStart: number;
   rangeEnd: number;
-  currentKey: string;
+  currentKey?: string;
   stats?: AllStats;
   flagFilter?: PracticeFlagFilter;
 }): PracticeRandomCandidate[] => {
@@ -200,7 +200,7 @@ export const getPracticeRandomCandidates = ({
     for (let index = startIdx; index <= clampedEnd; index += 1) {
       const question = subjectQuestions[index];
       const key = makeRevisionKey(subject, question.id);
-      if (key === currentKey) continue;
+      if (currentKey && key === currentKey) continue;
       if (
         stats &&
         isPracticeFlagFilterActive(flagFilter) &&
@@ -218,11 +218,15 @@ export const getPracticeRandomCandidates = ({
 export const pickRandomPracticeCandidate = (
   candidates: PracticeRandomCandidate[],
   randomFn: () => number = Math.random,
+  excludeKey?: string,
 ): PracticeRandomCandidate | null => {
-  if (candidates.length === 0) return null;
+  const pool = excludeKey
+    ? candidates.filter((candidate) => candidate.key !== excludeKey)
+    : candidates;
+  if (pool.length === 0) return null;
   const pickedIndex = Math.min(
-    candidates.length - 1,
-    Math.max(0, Math.floor(randomFn() * candidates.length)),
+    pool.length - 1,
+    Math.max(0, Math.floor(randomFn() * pool.length)),
   );
-  return candidates[pickedIndex] ?? null;
+  return pool[pickedIndex] ?? null;
 };

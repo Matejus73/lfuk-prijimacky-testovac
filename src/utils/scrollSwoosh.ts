@@ -121,14 +121,17 @@ export function runSwooshScroll({
   const plan = computeSwooshPlan(container.scrollTop, initialTarget, viewHeight);
   if (plan.mode === 'none') {
     resetContentStyles();
+    onSettled?.(container.scrollTop);
     return () => {};
   }
 
   let cancelled = false;
   let rafId: number | null = null;
   let phase: 'exit' | 'glide' = plan.mode === 'swoosh' ? 'exit' : 'glide';
-  let phaseStartTime = performance.now();
+  let phaseStartTime: number | null = null;
   let glideStartTop = plan.approachStartTop;
+  let activeDirection = plan.direction;
+  let activeApproachTranslatePx = plan.approachTranslatePx;
 
   const cancel = () => {
     if (cancelled) return;
@@ -146,13 +149,16 @@ export function runSwooshScroll({
 
   const tick = (now: number) => {
     if (cancelled) return;
+    if (phaseStartTime === null) {
+      phaseStartTime = now;
+    }
 
     if (phase === 'exit') {
-      const elapsed = now - phaseStartTime;
+      const elapsed = Math.max(0, now - phaseStartTime);
       const t = clamp(elapsed / plan.exitDurationMs, 0, 1);
       const eased = easeInCubic(t);
       if (contentEl) {
-        const y = -plan.direction * plan.exitOffsetPx * eased;
+        const y = -activeDirection * plan.exitOffsetPx * eased;
         contentEl.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
         contentEl.style.opacity = (1 - 0.78 * eased).toFixed(3);
       }
@@ -162,11 +168,15 @@ export function runSwooshScroll({
         const latestTarget = Math.max(0, getTargetScrollTop());
         const latestPlan = computeSwooshPlan(container.scrollTop, latestTarget, viewHeight);
         glideStartTop = latestPlan.mode === 'swoosh' ? latestPlan.approachStartTop : latestTarget;
+        if (latestPlan.mode === 'swoosh') {
+          activeDirection = latestPlan.direction;
+          activeApproachTranslatePx = latestPlan.approachTranslatePx;
+        }
         container.scrollTop = glideStartTop;
         phase = 'glide';
         phaseStartTime = now;
         if (contentEl) {
-          contentEl.style.transform = `translate3d(0, ${(plan.direction * plan.approachTranslatePx).toFixed(1)}px, 0)`;
+          contentEl.style.transform = `translate3d(0, ${(activeDirection * activeApproachTranslatePx).toFixed(1)}px, 0)`;
           contentEl.style.opacity = '0.28';
         }
       }
@@ -175,7 +185,7 @@ export function runSwooshScroll({
       return;
     }
 
-    const elapsed = now - phaseStartTime;
+    const elapsed = Math.max(0, now - phaseStartTime);
     const t = clamp(elapsed / plan.glideDurationMs, 0, 1);
     const eased = easeOutQuint(t);
     const latestTarget = Math.max(0, getTargetScrollTop());
@@ -183,7 +193,7 @@ export function runSwooshScroll({
     container.scrollTop = nextScrollTop;
 
     if (plan.mode === 'swoosh' && contentEl) {
-      const settleY = plan.direction * plan.approachTranslatePx * (1 - eased);
+      const settleY = activeDirection * activeApproachTranslatePx * (1 - eased);
       contentEl.style.transform =
         Math.abs(settleY) < 0.2 ? '' : `translate3d(0, ${settleY.toFixed(1)}px, 0)`;
       contentEl.style.opacity = t >= 1 ? '' : (0.28 + 0.72 * eased).toFixed(3);

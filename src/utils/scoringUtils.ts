@@ -335,7 +335,8 @@ export const recordQuestionAttempt = (
     isRevision?: boolean;
   },
 ): QuestionStats => {
-  const weight = Math.min(Math.max(params.weight ?? 1, 0), 1);
+  const rawWeight = params.weight;
+  const weight = Number.isFinite(rawWeight) ? Math.min(Math.max(rawWeight as number, 0), 1) : 1;
   const prevAttempts = previous?.attempts ?? 0;
   const baseMastery = prevAttempts > 0 ? clampMastery(previous?.mastery ?? INITIAL_MASTERY) : INITIAL_MASTERY;
 

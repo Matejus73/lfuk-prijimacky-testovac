@@ -188,6 +188,7 @@ const HistoryList = memo(
     const rafMeasureRef = useRef<number | null>(null);
     const scrollRafRef = useRef<number | null>(null);
     const pendingUpdatesRef = useRef<Map<string, number>>(new Map());
+    const lastContainerWidthRef = useRef(0);
 
     const applyMeasuredHeights = useCallback((updates: Array<[string, number]>) => {
       setMeasuredHeights((prev) => {
@@ -212,8 +213,19 @@ const HistoryList = memo(
       if (!container || typeof ResizeObserver === 'undefined') return;
 
       const updateViewport = () => {
+        const nextWidth = container.clientWidth;
         const nextHeight = container.clientHeight;
-        const nextScrollbarWidth = Math.max(0, container.offsetWidth - container.clientWidth);
+        const nextScrollbarWidth = Math.max(0, container.offsetWidth - nextWidth);
+        if (nextWidth > 0) {
+          if (
+            lastContainerWidthRef.current > 0 &&
+            Math.abs(lastContainerWidthRef.current - nextWidth) > 4
+          ) {
+            pendingUpdatesRef.current.clear();
+            setMeasuredHeights(new Map());
+          }
+          lastContainerWidthRef.current = nextWidth;
+        }
         if (nextHeight > 0) {
           setViewportHeight((prev) => (Math.abs(prev - nextHeight) > 1 ? nextHeight : prev));
         }
@@ -339,12 +351,19 @@ const HistoryList = memo(
         const el = containerRef.current;
         if (!el) return;
         const nextScrollTop = el.scrollTop;
-        const anchors = scrollAnchorsRef.current ?? loadStoredHistoryScrollAnchors();
-        scrollAnchorsRef.current = anchors;
-        anchors[scopeResetKey] = nextScrollTop;
-        schedulePersist('history-scroll-anchors', () =>
-          saveStoredHistoryScrollAnchors(anchors),
-        );
+        if (cancelSwooshRef.current === null) {
+          const anchors = scrollAnchorsRef.current ?? loadStoredHistoryScrollAnchors();
+          scrollAnchorsRef.current = anchors;
+          const prevAnchor = anchors[scopeResetKey] ?? 0;
+          const isUnsettledInitialZero =
+            nextScrollTop === 0 && prevAnchor > 0 && el.scrollHeight <= el.clientHeight + 1;
+          if (!isUnsettledInitialZero) {
+            anchors[scopeResetKey] = nextScrollTop;
+            schedulePersist('history-scroll-anchors', () =>
+              saveStoredHistoryScrollAnchors(anchors),
+            );
+          }
+        }
         setScrollTop((prev) => (prev !== nextScrollTop ? nextScrollTop : prev));
       });
     }, [scopeResetKey]);
@@ -371,7 +390,6 @@ const HistoryList = memo(
       const nextKey = `${currentSubject}:${currentQuestionId}:${scopeResetKey}`;
       const isInitialScroll = prevAutoScrollKeyRef.current === null;
       if (prevAutoScrollKeyRef.current === nextKey) return;
-      prevAutoScrollKeyRef.current = nextKey;
 
       const container = containerRef.current;
       if (!container || items.length === 0) return;
@@ -384,6 +402,8 @@ const HistoryList = memo(
       const viewHeight = container.clientHeight || viewportHeight;
       const curOffsets = latestOffsetsRef.current;
       if (targetIndex >= curOffsets.length - 1) return;
+
+      prevAutoScrollKeyRef.current = nextKey;
 
       const itemTop = curOffsets[targetIndex];
       const itemBottom = curOffsets[targetIndex + 1];
@@ -551,7 +571,9 @@ const HistoryList = memo(
     prev.isStaleFilter === next.isStaleFilter &&
     prev.isPracticeFlagFiltered === next.isPracticeFlagFiltered &&
     prev.listMotionRef === next.listMotionRef &&
-    prev.scopeResetKey === next.scopeResetKey,
+    prev.scopeResetKey === next.scopeResetKey &&
+    prev.onSelectQuestion === next.onSelectQuestion &&
+    prev.onToggleExpandHistory === next.onToggleExpandHistory,
 );
 
 export const QuestionHistory = memo(function QuestionHistory({

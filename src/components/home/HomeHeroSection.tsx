@@ -1,9 +1,9 @@
 import { memo } from 'react';
-import doctorGirlPointingUrl from '../../assets/collage/doctor-girl-pointing.png';
-import doctorHandGripUrl from '../../assets/collage/doctor-hand-grip.png';
-import doctorHoldingTicketUrl from '../../assets/collage/doctor-holding-ticket.png';
-import sitoStrainerBackUrl from '../../assets/collage/sito-strainer-back.png';
-import sitoStrainerRimUrl from '../../assets/collage/sito-strainer-rim.png';
+import doctorGirlPointingUrl from '../../assets/collage/doctor-girl-pointing.webp';
+import doctorHandGripUrl from '../../assets/collage/doctor-hand-grip.webp';
+import doctorHoldingTicketUrl from '../../assets/collage/doctor-holding-ticket.webp';
+import sitoStrainerBackUrl from '../../assets/collage/sito-strainer-back.webp';
+import sitoStrainerRimUrl from '../../assets/collage/sito-strainer-rim.webp';
 import type { AppMode } from '../../types.ts';
 import {
   ArrowUpRightIcon,
@@ -37,6 +37,7 @@ export const HomeHeroSection = memo(function HomeHeroSection({
             alt=""
             className="home-hero-doctor-pointer"
             draggable={false}
+            fetchPriority="high"
           />
 
           <CollagePhoto
@@ -45,6 +46,7 @@ export const HomeHeroSection = memo(function HomeHeroSection({
             alt=""
             className="home-hero-doctor-holder"
             draggable={false}
+            fetchPriority="high"
           />
 
           <svg
@@ -100,7 +102,7 @@ export const HomeHeroSection = memo(function HomeHeroSection({
               <SitoLogo
                 className="home-hero-logo home-hero-logo-back"
                 glyphSlice="prefix"
-                ariaLabel="SITO Logo"
+                ariaLabel="SITO"
               />
               <CollagePhoto
                 targetId="logoSifter"
@@ -159,6 +161,7 @@ export const HomeHeroSection = memo(function HomeHeroSection({
                 className="home-ticket-hand-grip"
                 ariaHidden
                 draggable={false}
+                fetchPriority="high"
               />
 
               <div className="home-ticket-body home-ticket-body-top">

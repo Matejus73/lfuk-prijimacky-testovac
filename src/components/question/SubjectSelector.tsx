@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useId, useState } from 'react';
 import type { QuestionFlag, Subject } from '../../types.ts';
 import { EdgeLight } from '../common/EdgeLight.tsx';
 import { BookmarkRibbonIcon } from '../common/Icons.tsx';
@@ -21,16 +21,14 @@ const FILLET_SPECULAR_PATH = 'M 0.5 2 A 5.5 5.5 0 0 0 6 7.5';
 
 function TabFillet({
   side,
-  subject,
   copyPulseKey,
   isSelected,
 }: {
   side: 'left' | 'right';
-  subject: Subject;
   copyPulseKey: number;
   isSelected: boolean;
 }) {
-  const gradientId = `tab-fillet-spec-${subject.toLowerCase()}-${side}`;
+  const gradientId = useId();
 
   return (
     <span className={`subject-tab-fillet subject-tab-fillet-${side}`} aria-hidden="true">
@@ -148,13 +146,11 @@ export const SubjectSelector = memo(function SubjectSelector({
           >
             <TabFillet
               side="left"
-              subject={subject}
               copyPulseKey={copyPulseKey}
               isSelected={isTabVisuallySelected}
             />
             <TabFillet
               side="right"
-              subject={subject}
               copyPulseKey={copyPulseKey}
               isSelected={isTabVisuallySelected}
             />

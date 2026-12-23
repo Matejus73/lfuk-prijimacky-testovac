@@ -26,13 +26,23 @@ export function revealAppFromBootOverlay(): void {
     window.requestAnimationFrame(() => {
       overlay.classList.add('boot-overlay-leaving');
       let done = false;
+      let fallbackTimer: number | null = null;
+      const handleTransitionEnd = (event: TransitionEvent) => {
+        if (event.target !== overlay || event.propertyName !== 'opacity') return;
+        finish();
+      };
       const finish = () => {
         if (done) return;
         done = true;
+        if (fallbackTimer !== null) {
+          window.clearTimeout(fallbackTimer);
+          fallbackTimer = null;
+        }
+        overlay.removeEventListener('transitionend', handleTransitionEnd);
         removeOverlay();
       };
-      overlay.addEventListener('transitionend', finish, { once: true });
-      window.setTimeout(finish, 480);
+      overlay.addEventListener('transitionend', handleTransitionEnd);
+      fallbackTimer = window.setTimeout(finish, 480);
     });
   });
 }

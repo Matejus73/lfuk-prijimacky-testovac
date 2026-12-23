@@ -1,0 +1,3738 @@
+[
+  {
+    "id": "bio-1",
+    "subject": "Biology",
+    "category": "textbook",
+    "title": "Biológia 1 – Biológia bunky a rastlín",
+    "shortTitle": "Biológia 1",
+    "groupLabel": "SPN",
+    "relativePath": "biologia/učebnice/Biológia 1.pdf",
+    "driveId": "1TXuA4f8JedwUf-66JgHaXrVDYgf_D9JN",
+    "pages": 89,
+    "sizeBytes": 44316626,
+    "isSpread": false,
+    "pdfPageOffset": 1,
+    "toc": [
+      {
+        "section": "1.",
+        "title": "Úvod do biológie",
+        "pdfPageStart": 6,
+        "pdfPageEnd": 9,
+        "printedPageStart": 5,
+        "printedPageEnd": 8
+      },
+      {
+        "section": "1.1",
+        "title": "Biológia ako veda a predmet jej skúmania",
+        "pdfPageStart": 6,
+        "pdfPageEnd": 6,
+        "printedPageStart": 5,
+        "printedPageEnd": 5
+      },
+      {
+        "section": "1.2",
+        "title": "Dejiny biológie a jej významní predstavitelia",
+        "pdfPageStart": 6,
+        "pdfPageEnd": 9,
+        "printedPageStart": 5,
+        "printedPageEnd": 8
+      },
+      {
+        "section": "1.3",
+        "title": "Metódy štúdia živej prírody",
+        "pdfPageStart": 9,
+        "pdfPageEnd": 9,
+        "printedPageStart": 8,
+        "printedPageEnd": 8
+      },
+      {
+        "section": "2.",
+        "title": "Všeobecné vlastnosti živých sústav",
+        "pdfPageStart": 10,
+        "pdfPageEnd": 13,
+        "printedPageStart": 9,
+        "printedPageEnd": 12
+      },
+      {
+        "section": "2.1",
+        "title": "Príroda - jednota živého a neživého",
+        "pdfPageStart": 10,
+        "pdfPageEnd": 10,
+        "printedPageStart": 9,
+        "printedPageEnd": 9
+      },
+      {
+        "section": "2.2",
+        "title": "Všeobecné vlastnosti živých sústav",
+        "pdfPageStart": 11,
+        "pdfPageEnd": 12,
+        "printedPageStart": 10,
+        "printedPageEnd": 11
+      },
+      {
+        "section": "2.3",
+        "title": "Organizácia živých systémov",
+        "pdfPageStart": 12,
+        "pdfPageEnd": 13,
+        "printedPageStart": 11,
+        "printedPageEnd": 12
+      },
+      {
+        "section": "3.",
+        "title": "Biológia bunky",
+        "pdfPageStart": 14,
+        "pdfPageEnd": 34,
+        "printedPageStart": 13,
+        "printedPageEnd": 33
+      },
+      {
+        "section": "3.1",
+        "title": "Bunka",
+        "pdfPageStart": 14,
+        "pdfPageEnd": 14,
+        "printedPageStart": 13,
+        "printedPageEnd": 13
+      },
+      {
+        "section": "3.2.1",
+        "title": "Chemické zloženie bunky",
+        "pdfPageStart": 15,
+        "pdfPageEnd": 17,
+        "printedPageStart": 14,
+        "printedPageEnd": 16
+      },
+      {
+        "section": "3.2.2",
+        "title": "Štruktúra bunky",
+        "pdfPageStart": 18,
+        "pdfPageEnd": 23,
+        "printedPageStart": 17,
+        "printedPageEnd": 22
+      },
+      {
+        "section": "3.2.3",
+        "title": "Rozmnožovanie bunky a bunkový cyklus",
+        "pdfPageStart": 23,
+        "pdfPageEnd": 29,
+        "printedPageStart": 22,
+        "printedPageEnd": 28
+      },
+      {
+        "section": "3.2.4",
+        "title": "Diferenciácia buniek",
+        "pdfPageStart": 30,
+        "pdfPageEnd": 30,
+        "printedPageStart": 29,
+        "printedPageEnd": 29
+      },
+      {
+        "section": "3.2.5",
+        "title": "Príjem a výdaj látok bunkou",
+        "pdfPageStart": 30,
+        "pdfPageEnd": 32,
+        "printedPageStart": 29,
+        "printedPageEnd": 31
+      },
+      {
+        "section": "3.2.6",
+        "title": "Prenos energie v bunke",
+        "pdfPageStart": 33,
+        "pdfPageEnd": 34,
+        "printedPageStart": 32,
+        "printedPageEnd": 33
+      },
+      {
+        "section": "4.",
+        "title": "Nebunkové a prokaryotické organizmy",
+        "pdfPageStart": 35,
+        "pdfPageEnd": 40,
+        "printedPageStart": 34,
+        "printedPageEnd": 39
+      },
+      {
+        "section": "4.1",
+        "title": "Vírusy - nebunkové organizmy",
+        "pdfPageStart": 35,
+        "pdfPageEnd": 36,
+        "printedPageStart": 34,
+        "printedPageEnd": 35
+      },
+      {
+        "section": "4.2",
+        "title": "Baktérie",
+        "pdfPageStart": 36,
+        "pdfPageEnd": 39,
+        "printedPageStart": 35,
+        "printedPageEnd": 38
+      },
+      {
+        "section": "4.3",
+        "title": "Archeóny",
+        "pdfPageStart": 39,
+        "pdfPageEnd": 40,
+        "printedPageStart": 38,
+        "printedPageEnd": 39
+      },
+      {
+        "section": "5.",
+        "title": "Biológia rastlín",
+        "pdfPageStart": 41,
+        "pdfPageEnd": 89,
+        "printedPageStart": 40,
+        "printedPageEnd": 88
+      },
+      {
+        "section": "5.1",
+        "title": "Stavba rastlinnej bunky",
+        "pdfPageStart": 41,
+        "pdfPageEnd": 42,
+        "printedPageStart": 40,
+        "printedPageEnd": 41
+      },
+      {
+        "section": "5.2",
+        "title": "Rastlinné pletivá",
+        "pdfPageStart": 42,
+        "pdfPageEnd": 45,
+        "printedPageStart": 41,
+        "printedPageEnd": 44
+      },
+      {
+        "section": "5.3",
+        "title": "Rastlinné orgány",
+        "pdfPageStart": 46,
+        "pdfPageEnd": 60,
+        "printedPageStart": 45,
+        "printedPageEnd": 59
+      },
+      {
+        "section": "5.4",
+        "title": "Základy fyziológie rastlín",
+        "pdfPageStart": 61,
+        "pdfPageEnd": 89,
+        "printedPageStart": 60,
+        "printedPageEnd": 88
+      },
+      {
+        "section": "5.4.4",
+        "title": "Chemosyntéza a fotosyntéza",
+        "pdfPageStart": 64,
+        "pdfPageEnd": 68,
+        "printedPageStart": 63,
+        "printedPageEnd": 67
+      },
+      {
+        "section": "5.4.5",
+        "title": "Dýchanie rastlín",
+        "pdfPageStart": 69,
+        "pdfPageEnd": 72,
+        "printedPageStart": 68,
+        "printedPageEnd": 71
+      },
+      {
+        "section": "5.4.6",
+        "title": "Voda a život rastliny",
+        "pdfPageStart": 73,
+        "pdfPageEnd": 75,
+        "printedPageStart": 72,
+        "printedPageEnd": 74
+      },
+      {
+        "section": "5.4.7",
+        "title": "Minerálna výživa",
+        "pdfPageStart": 76,
+        "pdfPageEnd": 77,
+        "printedPageStart": 75,
+        "printedPageEnd": 76
+      },
+      {
+        "section": "5.4.8",
+        "title": "Rozmnožovanie rastlín",
+        "pdfPageStart": 78,
+        "pdfPageEnd": 79,
+        "printedPageStart": 77,
+        "printedPageEnd": 78
+      },
+      {
+        "section": "5.4.9",
+        "title": "Rodozmena",
+        "pdfPageStart": 80,
+        "pdfPageEnd": 81,
+        "printedPageStart": 79,
+        "printedPageEnd": 80
+      },
+      {
+        "section": "5.4.10",
+        "title": "Rast a vývin rastlín",
+        "pdfPageStart": 82,
+        "pdfPageEnd": 89,
+        "printedPageStart": 81,
+        "printedPageEnd": 88
+      }
+    ]
+  },
+  {
+    "id": "bio-2",
+    "subject": "Biology",
+    "category": "textbook",
+    "title": "Biológia 2 – Systém rastlín, huby a ekológia",
+    "shortTitle": "Biológia 2",
+    "groupLabel": "SPN",
+    "relativePath": "biologia/učebnice/Biológia 2.pdf",
+    "driveId": "1BxdqbG2KdKv9IDdvT4qi0VNyiwEdWgGf",
+    "pages": 82,
+    "sizeBytes": 34590314,
+    "isSpread": false,
+    "pdfPageOffset": -2,
+    "toc": [
+      {
+        "section": "1.",
+        "title": "Systém rastlín",
+        "pdfPageStart": 3,
+        "pdfPageEnd": 16,
+        "printedPageStart": 5,
+        "printedPageEnd": 18
+      },
+      {
+        "section": "1.1",
+        "title": "Nižšie rastliny - stielkaté (Thallobionta)",
+        "pdfPageStart": 4,
+        "pdfPageEnd": 16,
+        "printedPageStart": 6,
+        "printedPageEnd": 18
+      },
+      {
+        "section": "2.",
+        "title": "Vyššie rastliny - Cormobionta",
+        "pdfPageStart": 17,
+        "pdfPageEnd": 61,
+        "printedPageStart": 19,
+        "printedPageEnd": 63
+      },
+      {
+        "section": "2.1",
+        "title": "Vznik a vývoj vyšších rastlín",
+        "pdfPageStart": 17,
+        "pdfPageEnd": 19,
+        "printedPageStart": 19,
+        "printedPageEnd": 21
+      },
+      {
+        "section": "2.2.1",
+        "title": "Výtrusné cievnaté rastliny (Sporophyta)",
+        "pdfPageStart": 21,
+        "pdfPageEnd": 29,
+        "printedPageStart": 23,
+        "printedPageEnd": 31
+      },
+      {
+        "section": "2.2.2",
+        "title": "Semenné rastliny (Spermathophyta)",
+        "pdfPageStart": 30,
+        "pdfPageEnd": 61,
+        "printedPageStart": 32,
+        "printedPageEnd": 63
+      },
+      {
+        "section": "3.",
+        "title": "Huby (Fungi)",
+        "pdfPageStart": 62,
+        "pdfPageEnd": 73,
+        "printedPageStart": 64,
+        "printedPageEnd": 75
+      },
+      {
+        "section": "3.1",
+        "title": "Systém húb (Eumycota)",
+        "pdfPageStart": 64,
+        "pdfPageEnd": 71,
+        "printedPageStart": 66,
+        "printedPageEnd": 73
+      },
+      {
+        "section": "3.2",
+        "title": "Lišajníky (Lichenes)",
+        "pdfPageStart": 72,
+        "pdfPageEnd": 73,
+        "printedPageStart": 74,
+        "printedPageEnd": 75
+      },
+      {
+        "section": "4.",
+        "title": "Ekológia rastlín",
+        "pdfPageStart": 74,
+        "pdfPageEnd": 81,
+        "printedPageStart": 76,
+        "printedPageEnd": 83
+      },
+      {
+        "section": "4.1",
+        "title": "Rastliny a prostredie",
+        "pdfPageStart": 74,
+        "pdfPageEnd": 74,
+        "printedPageStart": 76,
+        "printedPageEnd": 76
+      },
+      {
+        "section": "4.2",
+        "title": "Nároky rastlín na prostredie",
+        "pdfPageStart": 75,
+        "pdfPageEnd": 75,
+        "printedPageStart": 77,
+        "printedPageEnd": 77
+      },
+      {
+        "section": "4.3",
+        "title": "Rastlinné populácie",
+        "pdfPageStart": 76,
+        "pdfPageEnd": 76,
+        "printedPageStart": 78,
+        "printedPageEnd": 78
+      },
+      {
+        "section": "4.4",
+        "title": "Rastlinné spoločenstvá",
+        "pdfPageStart": 77,
+        "pdfPageEnd": 79,
+        "printedPageStart": 79,
+        "printedPageEnd": 81
+      },
+      {
+        "section": "4.5",
+        "title": "Ekosystém a význam rastlín v ekosystéme",
+        "pdfPageStart": 80,
+        "pdfPageEnd": 80,
+        "printedPageStart": 82,
+        "printedPageEnd": 82
+      },
+      {
+        "section": "4.6",
+        "title": "Ochrana prírody a chránené rastliny",
+        "pdfPageStart": 80,
+        "pdfPageEnd": 81,
+        "printedPageStart": 82,
+        "printedPageEnd": 83
+      }
+    ]
+  },
+  {
+    "id": "bio-3",
+    "subject": "Biology",
+    "category": "textbook",
+    "title": "Biológia 3 – Biológia živočíchov",
+    "shortTitle": "Biológia 3",
+    "groupLabel": "SPN",
+    "relativePath": "biologia/učebnice/Biológia 3.pdf",
+    "driveId": "1fxqkyqsCVonUywsD9DF_ABplSJzn70aI",
+    "pages": 89,
+    "sizeBytes": 147763815,
+    "isSpread": false,
+    "pdfPageOffset": 1,
+    "toc": [
+      {
+        "section": "1.",
+        "title": "Úvod do biológie živočíchov",
+        "pdfPageStart": 6,
+        "pdfPageEnd": 6,
+        "printedPageStart": 5,
+        "printedPageEnd": 5
+      },
+      {
+        "section": "2.",
+        "title": "Živočíšna bunka a tkanivá",
+        "pdfPageStart": 6,
+        "pdfPageEnd": 11,
+        "printedPageStart": 5,
+        "printedPageEnd": 10
+      },
+      {
+        "section": "2.1",
+        "title": "Stavba živočíšnej bunky",
+        "pdfPageStart": 6,
+        "pdfPageEnd": 7,
+        "printedPageStart": 5,
+        "printedPageEnd": 6
+      },
+      {
+        "section": "2.2",
+        "title": "Živočíšne tkanivá",
+        "pdfPageStart": 8,
+        "pdfPageEnd": 11,
+        "printedPageStart": 7,
+        "printedPageEnd": 10
+      },
+      {
+        "section": "3.",
+        "title": "Rozmnožovanie a ontogenéza živočíchov",
+        "pdfPageStart": 12,
+        "pdfPageEnd": 18,
+        "printedPageStart": 11,
+        "printedPageEnd": 17
+      },
+      {
+        "section": "3.1",
+        "title": "Pohlavné a nepohlavné rozmnožovanie",
+        "pdfPageStart": 12,
+        "pdfPageEnd": 14,
+        "printedPageStart": 11,
+        "printedPageEnd": 13
+      },
+      {
+        "section": "3.2",
+        "title": "Zárodočný vývin živočíchov - embryogenéza",
+        "pdfPageStart": 15,
+        "pdfPageEnd": 18,
+        "printedPageStart": 14,
+        "printedPageEnd": 17
+      },
+      {
+        "section": "4.",
+        "title": "Orgány, sústavy orgánov a ich funkcie",
+        "pdfPageStart": 19,
+        "pdfPageEnd": 75,
+        "printedPageStart": 18,
+        "printedPageEnd": 74
+      },
+      {
+        "section": "4.1",
+        "title": "Krycia sústava - pokryv tela",
+        "pdfPageStart": 19,
+        "pdfPageEnd": 21,
+        "printedPageStart": 18,
+        "printedPageEnd": 20
+      },
+      {
+        "section": "4.2",
+        "title": "Oporná a pohybová sústava",
+        "pdfPageStart": 22,
+        "pdfPageEnd": 26,
+        "printedPageStart": 21,
+        "printedPageEnd": 25
+      },
+      {
+        "section": "4.3",
+        "title": "Tráviaca sústava",
+        "pdfPageStart": 26,
+        "pdfPageEnd": 31,
+        "printedPageStart": 25,
+        "printedPageEnd": 30
+      },
+      {
+        "section": "4.4",
+        "title": "Dýchacia sústava",
+        "pdfPageStart": 32,
+        "pdfPageEnd": 36,
+        "printedPageStart": 31,
+        "printedPageEnd": 35
+      },
+      {
+        "section": "4.5",
+        "title": "Telové tekutiny",
+        "pdfPageStart": 37,
+        "pdfPageEnd": 45,
+        "printedPageStart": 36,
+        "printedPageEnd": 44
+      },
+      {
+        "section": "4.6",
+        "title": "Obehové sústavy",
+        "pdfPageStart": 46,
+        "pdfPageEnd": 50,
+        "printedPageStart": 45,
+        "printedPageEnd": 49
+      },
+      {
+        "section": "4.7",
+        "title": "Vylučovacia sústava",
+        "pdfPageStart": 50,
+        "pdfPageEnd": 53,
+        "printedPageStart": 49,
+        "printedPageEnd": 52
+      },
+      {
+        "section": "4.8.1",
+        "title": "Nervová regulácia",
+        "pdfPageStart": 54,
+        "pdfPageEnd": 62,
+        "printedPageStart": 53,
+        "printedPageEnd": 61
+      },
+      {
+        "section": "4.8.2",
+        "title": "Hormonálna regulácia",
+        "pdfPageStart": 63,
+        "pdfPageEnd": 64,
+        "printedPageStart": 62,
+        "printedPageEnd": 63
+      },
+      {
+        "section": "4.8.3",
+        "title": "Obranné mechanizmy a imunita",
+        "pdfPageStart": 65,
+        "pdfPageEnd": 67,
+        "printedPageStart": 64,
+        "printedPageEnd": 66
+      },
+      {
+        "section": "4.9",
+        "title": "Regulácia teploty tela živočíchov",
+        "pdfPageStart": 68,
+        "pdfPageEnd": 68,
+        "printedPageStart": 67,
+        "printedPageEnd": 67
+      },
+      {
+        "section": "4.10",
+        "title": "Orgány zmyslového vnímania",
+        "pdfPageStart": 69,
+        "pdfPageEnd": 75,
+        "printedPageStart": 68,
+        "printedPageEnd": 74
+      },
+      {
+        "section": "5.",
+        "title": "Etológia - správanie živočíchov",
+        "pdfPageStart": 76,
+        "pdfPageEnd": 84,
+        "printedPageStart": 75,
+        "printedPageEnd": 83
+      }
+    ]
+  },
+  {
+    "id": "bio-4",
+    "subject": "Biology",
+    "category": "textbook",
+    "title": "Biológia 4 – Klasifikácia, živočíchy a ekológia",
+    "shortTitle": "Biológia 4",
+    "groupLabel": "SPN",
+    "relativePath": "biologia/učebnice/Biológia 4.pdf",
+    "driveId": "1S7JKmR3isjEZbu4X1VBKS1TASfm75Fj1",
+    "pages": 85,
+    "sizeBytes": 92526251,
+    "isSpread": false,
+    "pdfPageOffset": -2,
+    "toc": [
+      {
+        "section": "1.",
+        "title": "Úvod do klasifikácie organizmov",
+        "pdfPageStart": 3,
+        "pdfPageEnd": 6,
+        "printedPageStart": 5,
+        "printedPageEnd": 8
+      },
+      {
+        "section": "2.",
+        "title": "Ríša: Jednobunkovce - Protista",
+        "pdfPageStart": 7,
+        "pdfPageEnd": 12,
+        "printedPageStart": 9,
+        "printedPageEnd": 14
+      },
+      {
+        "section": "2.1",
+        "title": "Meňavkobičíkovce (Sarcomastigophora)",
+        "pdfPageStart": 7,
+        "pdfPageEnd": 9,
+        "printedPageStart": 9,
+        "printedPageEnd": 11
+      },
+      {
+        "section": "2.2",
+        "title": "Výtrusovce (Apicomplexa)",
+        "pdfPageStart": 10,
+        "pdfPageEnd": 10,
+        "printedPageStart": 12,
+        "printedPageEnd": 12
+      },
+      {
+        "section": "2.3",
+        "title": "Nálevníky (Ciliophora)",
+        "pdfPageStart": 11,
+        "pdfPageEnd": 12,
+        "printedPageStart": 13,
+        "printedPageEnd": 14
+      },
+      {
+        "section": "3.",
+        "title": "Ríša: Živočíchy - Animalia",
+        "pdfPageStart": 13,
+        "pdfPageEnd": 67,
+        "printedPageStart": 15,
+        "printedPageEnd": 69
+      },
+      {
+        "section": "3.1",
+        "title": "Dvojlistovce - Diblastica",
+        "pdfPageStart": 14,
+        "pdfPageEnd": 18,
+        "printedPageStart": 16,
+        "printedPageEnd": 20
+      },
+      {
+        "section": "3.2",
+        "title": "Trojlistovce - Triblastica",
+        "pdfPageStart": 18,
+        "pdfPageEnd": 19,
+        "printedPageStart": 20,
+        "printedPageEnd": 21
+      },
+      {
+        "section": "3.3",
+        "title": "Prvoústovce - Protostomia",
+        "pdfPageStart": 20,
+        "pdfPageEnd": 42,
+        "printedPageStart": 22,
+        "printedPageEnd": 44
+      },
+      {
+        "section": "3.4",
+        "title": "Druhoústovce - Deuterostomia",
+        "pdfPageStart": 43,
+        "pdfPageEnd": 67,
+        "printedPageStart": 45,
+        "printedPageEnd": 69
+      },
+      {
+        "section": "4.",
+        "title": "Pôvod a vývoj živočíchov",
+        "pdfPageStart": 68,
+        "pdfPageEnd": 73,
+        "printedPageStart": 70,
+        "printedPageEnd": 75
+      },
+      {
+        "section": "5.",
+        "title": "Ekológia živočíchov",
+        "pdfPageStart": 74,
+        "pdfPageEnd": 83,
+        "printedPageStart": 76,
+        "printedPageEnd": 85
+      },
+      {
+        "section": "5.1",
+        "title": "Jedinec, druh - autekológia",
+        "pdfPageStart": 74,
+        "pdfPageEnd": 75,
+        "printedPageStart": 76,
+        "printedPageEnd": 77
+      },
+      {
+        "section": "5.2",
+        "title": "Populácia - demekológia",
+        "pdfPageStart": 75,
+        "pdfPageEnd": 77,
+        "printedPageStart": 77,
+        "printedPageEnd": 79
+      },
+      {
+        "section": "5.3",
+        "title": "Spoločenstvo - synekológia",
+        "pdfPageStart": 78,
+        "pdfPageEnd": 78,
+        "printedPageStart": 80,
+        "printedPageEnd": 80
+      },
+      {
+        "section": "5.4",
+        "title": "Ekosystém",
+        "pdfPageStart": 79,
+        "pdfPageEnd": 81,
+        "printedPageStart": 81,
+        "printedPageEnd": 83
+      },
+      {
+        "section": "5.5",
+        "title": "Ekológia a životné prostredie",
+        "pdfPageStart": 82,
+        "pdfPageEnd": 82,
+        "printedPageStart": 84,
+        "printedPageEnd": 84
+      },
+      {
+        "section": "5.6",
+        "title": "Ochrana prírody",
+        "pdfPageStart": 83,
+        "pdfPageEnd": 83,
+        "printedPageStart": 85,
+        "printedPageEnd": 85
+      }
+    ]
+  },
+  {
+    "id": "bio-5",
+    "subject": "Biology",
+    "category": "textbook",
+    "title": "Biológia 5 – Genetika",
+    "shortTitle": "Biológia 5",
+    "groupLabel": "SPN",
+    "relativePath": "biologia/učebnice/Biológia 5.pdf",
+    "driveId": "1ZDcnNEhvSAhSHTVzZJVt1wPcTEVR4qoc",
+    "pages": 74,
+    "sizeBytes": 114446330,
+    "isSpread": false,
+    "pdfPageOffset": 1,
+    "toc": [
+      {
+        "section": "1.",
+        "title": "Úvod do genetiky",
+        "pdfPageStart": 6,
+        "pdfPageEnd": 7,
+        "printedPageStart": 5,
+        "printedPageEnd": 6
+      },
+      {
+        "section": "2.",
+        "title": "Molekulové základy genetiky",
+        "pdfPageStart": 8,
+        "pdfPageEnd": 16,
+        "printedPageStart": 7,
+        "printedPageEnd": 15
+      },
+      {
+        "section": "2.1",
+        "title": "Štruktúra a funkcia nukleových kyselín",
+        "pdfPageStart": 8,
+        "pdfPageEnd": 10,
+        "printedPageStart": 7,
+        "printedPageEnd": 9
+      },
+      {
+        "section": "2.2",
+        "title": "Replikácia - syntéza DNA",
+        "pdfPageStart": 11,
+        "pdfPageEnd": 12,
+        "printedPageStart": 10,
+        "printedPageEnd": 11
+      },
+      {
+        "section": "2.3",
+        "title": "Genetický kód",
+        "pdfPageStart": 13,
+        "pdfPageEnd": 13,
+        "printedPageStart": 12,
+        "printedPageEnd": 12
+      },
+      {
+        "section": "2.4",
+        "title": "Funkcie génu na molekulovej úrovni",
+        "pdfPageStart": 13,
+        "pdfPageEnd": 13,
+        "printedPageStart": 12,
+        "printedPageEnd": 12
+      },
+      {
+        "section": "2.5",
+        "title": "Expresia génu (transkripcia, translácia)",
+        "pdfPageStart": 14,
+        "pdfPageEnd": 16,
+        "printedPageStart": 13,
+        "printedPageEnd": 15
+      },
+      {
+        "section": "3.",
+        "title": "Genetika prokaryotov",
+        "pdfPageStart": 17,
+        "pdfPageEnd": 19,
+        "printedPageStart": 16,
+        "printedPageEnd": 18
+      },
+      {
+        "section": "3.1",
+        "title": "Operóny",
+        "pdfPageStart": 18,
+        "pdfPageEnd": 18,
+        "printedPageStart": 17,
+        "printedPageEnd": 17
+      },
+      {
+        "section": "3.2",
+        "title": "Plazmidy",
+        "pdfPageStart": 19,
+        "pdfPageEnd": 19,
+        "printedPageStart": 18,
+        "printedPageEnd": 18
+      },
+      {
+        "section": "4.",
+        "title": "Bunkové základy dedičnosti",
+        "pdfPageStart": 20,
+        "pdfPageEnd": 24,
+        "printedPageStart": 19,
+        "printedPageEnd": 23
+      },
+      {
+        "section": "4.3",
+        "title": "Morfológia chromozómov",
+        "pdfPageStart": 20,
+        "pdfPageEnd": 22,
+        "printedPageStart": 19,
+        "printedPageEnd": 21
+      },
+      {
+        "section": "4.2",
+        "title": "Počet chromozómov",
+        "pdfPageStart": 20,
+        "pdfPageEnd": 20,
+        "printedPageStart": 19,
+        "printedPageEnd": 19
+      },
+      {
+        "section": "4.4",
+        "title": "Reprodukcia buniek eukaryotov (mitóza, meióza)",
+        "pdfPageStart": 23,
+        "pdfPageEnd": 24,
+        "printedPageStart": 22,
+        "printedPageEnd": 23
+      },
+      {
+        "section": "5.",
+        "title": "Mendelove zákony",
+        "pdfPageStart": 25,
+        "pdfPageEnd": 33,
+        "printedPageStart": 24,
+        "printedPageEnd": 32
+      },
+      {
+        "section": "5.2",
+        "title": "Monohybridné kríženie",
+        "pdfPageStart": 27,
+        "pdfPageEnd": 28,
+        "printedPageStart": 26,
+        "printedPageEnd": 27
+      },
+      {
+        "section": "5.3",
+        "title": "Dihybridné kríženie",
+        "pdfPageStart": 29,
+        "pdfPageEnd": 30,
+        "printedPageStart": 28,
+        "printedPageEnd": 29
+      },
+      {
+        "section": "5.4",
+        "title": "Spätné kríženie",
+        "pdfPageStart": 31,
+        "pdfPageEnd": 31,
+        "printedPageStart": 30,
+        "printedPageEnd": 30
+      },
+      {
+        "section": "5.6",
+        "title": "Kodominancia (krvné skupiny AB0)",
+        "pdfPageStart": 32,
+        "pdfPageEnd": 33,
+        "printedPageStart": 31,
+        "printedPageEnd": 32
+      },
+      {
+        "section": "5.5",
+        "title": "Neúplná dominancia",
+        "pdfPageStart": 32,
+        "pdfPageEnd": 32,
+        "printedPageStart": 31,
+        "printedPageEnd": 31
+      },
+      {
+        "section": "5.7",
+        "title": "Platnosť Mendelových zákonov",
+        "pdfPageStart": 33,
+        "pdfPageEnd": 33,
+        "printedPageStart": 32,
+        "printedPageEnd": 32
+      },
+      {
+        "section": "6.",
+        "title": "Dedičnosť a pohlavie",
+        "pdfPageStart": 34,
+        "pdfPageEnd": 39,
+        "printedPageStart": 33,
+        "printedPageEnd": 38
+      },
+      {
+        "section": "6.4",
+        "title": "Dedičnosť viazaná na pohlavie",
+        "pdfPageStart": 35,
+        "pdfPageEnd": 39,
+        "printedPageStart": 34,
+        "printedPageEnd": 38
+      },
+      {
+        "section": "7.",
+        "title": "Väzba génov",
+        "pdfPageStart": 40,
+        "pdfPageEnd": 43,
+        "printedPageStart": 39,
+        "printedPageEnd": 42
+      },
+      {
+        "section": "8.",
+        "title": "Mimojadrová dedičnosť",
+        "pdfPageStart": 43,
+        "pdfPageEnd": 45,
+        "printedPageStart": 42,
+        "printedPageEnd": 44
+      },
+      {
+        "section": "9.",
+        "title": "Mutácie",
+        "pdfPageStart": 45,
+        "pdfPageEnd": 52,
+        "printedPageStart": 44,
+        "printedPageEnd": 51
+      },
+      {
+        "section": "9.5",
+        "title": "Génové mutácie",
+        "pdfPageStart": 47,
+        "pdfPageEnd": 48,
+        "printedPageStart": 46,
+        "printedPageEnd": 47
+      },
+      {
+        "section": "9.6",
+        "title": "Chromozómové mutácie",
+        "pdfPageStart": 49,
+        "pdfPageEnd": 49,
+        "printedPageStart": 48,
+        "printedPageEnd": 48
+      },
+      {
+        "section": "9.7",
+        "title": "Genómové mutácie",
+        "pdfPageStart": 50,
+        "pdfPageEnd": 52,
+        "printedPageStart": 49,
+        "printedPageEnd": 51
+      },
+      {
+        "section": "10.",
+        "title": "Dedičnosť kvantitatívnych znakov",
+        "pdfPageStart": 53,
+        "pdfPageEnd": 56,
+        "printedPageStart": 52,
+        "printedPageEnd": 55
+      },
+      {
+        "section": "11.",
+        "title": "Populačná genetika",
+        "pdfPageStart": 57,
+        "pdfPageEnd": 62,
+        "printedPageStart": 56,
+        "printedPageEnd": 61
+      },
+      {
+        "section": "11.5",
+        "title": "Hardy-Weinbergov zákon",
+        "pdfPageStart": 59,
+        "pdfPageEnd": 61,
+        "printedPageStart": 58,
+        "printedPageEnd": 60
+      },
+      {
+        "section": "12.",
+        "title": "Genetika človeka",
+        "pdfPageStart": 63,
+        "pdfPageEnd": 69,
+        "printedPageStart": 62,
+        "printedPageEnd": 68
+      },
+      {
+        "section": "12.1",
+        "title": "Metódy genetiky človeka",
+        "pdfPageStart": 63,
+        "pdfPageEnd": 67,
+        "printedPageStart": 62,
+        "printedPageEnd": 66
+      },
+      {
+        "section": "12.2",
+        "title": "Genetické poradenstvo a prenatálna diagnostika",
+        "pdfPageStart": 68,
+        "pdfPageEnd": 68,
+        "printedPageStart": 67,
+        "printedPageEnd": 67
+      },
+      {
+        "section": "12.3",
+        "title": "Dedičnosť normálnych znakov",
+        "pdfPageStart": 69,
+        "pdfPageEnd": 69,
+        "printedPageStart": 68,
+        "printedPageEnd": 68
+      },
+      {
+        "section": "13.",
+        "title": "Génové manipulácie a ich praktické využitie",
+        "pdfPageStart": 70,
+        "pdfPageEnd": 74,
+        "printedPageStart": 69,
+        "printedPageEnd": 73
+      }
+    ]
+  },
+  {
+    "id": "bio-6",
+    "subject": "Biology",
+    "category": "textbook",
+    "title": "Biológia 6 – Biológia človeka a evolúcia",
+    "shortTitle": "Biológia 6",
+    "groupLabel": "SPN",
+    "relativePath": "biologia/učebnice/Biológia 6.pdf",
+    "driveId": "1_MSD73eYMaE9PTIR4ZURyBm3p1A83gvW",
+    "pages": 103,
+    "sizeBytes": 31576661,
+    "isSpread": false,
+    "pdfPageOffset": -1,
+    "toc": [
+      {
+        "section": "1.",
+        "title": "Úvod do biológie človeka",
+        "pdfPageStart": 4,
+        "pdfPageEnd": 4,
+        "printedPageStart": 5,
+        "printedPageEnd": 5
+      },
+      {
+        "section": "2.1",
+        "title": "Oporná a pohybová sústava",
+        "pdfPageStart": 5,
+        "pdfPageEnd": 16,
+        "printedPageStart": 6,
+        "printedPageEnd": 17
+      },
+      {
+        "section": "2.2",
+        "title": "Tráviaca sústava a výživa",
+        "pdfPageStart": 17,
+        "pdfPageEnd": 26,
+        "printedPageStart": 18,
+        "printedPageEnd": 27
+      },
+      {
+        "section": "2.2.5",
+        "title": "Minerálne látky a vitamíny",
+        "pdfPageStart": 24,
+        "pdfPageEnd": 26,
+        "printedPageStart": 25,
+        "printedPageEnd": 27
+      },
+      {
+        "section": "2.3",
+        "title": "Dýchacia sústava",
+        "pdfPageStart": 27,
+        "pdfPageEnd": 29,
+        "printedPageStart": 28,
+        "printedPageEnd": 30
+      },
+      {
+        "section": "2.4",
+        "title": "Telové tekutiny",
+        "pdfPageStart": 30,
+        "pdfPageEnd": 37,
+        "printedPageStart": 31,
+        "printedPageEnd": 38
+      },
+      {
+        "section": "2.4.3",
+        "title": "Krvné skupiny",
+        "pdfPageStart": 33,
+        "pdfPageEnd": 34,
+        "printedPageStart": 34,
+        "printedPageEnd": 35
+      },
+      {
+        "section": "2.5",
+        "title": "Srdce a cievna sústava",
+        "pdfPageStart": 37,
+        "pdfPageEnd": 41,
+        "printedPageStart": 38,
+        "printedPageEnd": 42
+      },
+      {
+        "section": "2.6",
+        "title": "Vylučovacia sústava",
+        "pdfPageStart": 42,
+        "pdfPageEnd": 44,
+        "printedPageStart": 43,
+        "printedPageEnd": 45
+      },
+      {
+        "section": "2.6.5",
+        "title": "Koža (cutis, derma)",
+        "pdfPageStart": 44,
+        "pdfPageEnd": 45,
+        "printedPageStart": 45,
+        "printedPageEnd": 46
+      },
+      {
+        "section": "2.7.1",
+        "title": "Hormonálna regulácia",
+        "pdfPageStart": 46,
+        "pdfPageEnd": 52,
+        "printedPageStart": 47,
+        "printedPageEnd": 53
+      },
+      {
+        "section": "2.7.2",
+        "title": "Nervová regulácia",
+        "pdfPageStart": 52,
+        "pdfPageEnd": 59,
+        "printedPageStart": 53,
+        "printedPageEnd": 60
+      },
+      {
+        "section": "2.7.3",
+        "title": "Zmyslové orgány",
+        "pdfPageStart": 60,
+        "pdfPageEnd": 64,
+        "printedPageStart": 61,
+        "printedPageEnd": 65
+      },
+      {
+        "section": "2.7.4",
+        "title": "Imunitný systém",
+        "pdfPageStart": 65,
+        "pdfPageEnd": 68,
+        "printedPageStart": 66,
+        "printedPageEnd": 69
+      },
+      {
+        "section": "3.",
+        "title": "Reprodukcia a ontogenetický vývin človeka",
+        "pdfPageStart": 69,
+        "pdfPageEnd": 78,
+        "printedPageStart": 70,
+        "printedPageEnd": 79
+      },
+      {
+        "section": "4.",
+        "title": "Človek a zdravý životný štýl",
+        "pdfPageStart": 79,
+        "pdfPageEnd": 81,
+        "printedPageStart": 80,
+        "printedPageEnd": 82
+      },
+      {
+        "section": "5.",
+        "title": "Evolúcia organizmov - všeobecné zákonitosti",
+        "pdfPageStart": 82,
+        "pdfPageEnd": 89,
+        "printedPageStart": 83,
+        "printedPageEnd": 90
+      },
+      {
+        "section": "6.",
+        "title": "Vznik života na Zemi",
+        "pdfPageStart": 90,
+        "pdfPageEnd": 93,
+        "printedPageStart": 91,
+        "printedPageEnd": 94
+      },
+      {
+        "section": "7.",
+        "title": "Pôvod a vývoj človeka",
+        "pdfPageStart": 94,
+        "pdfPageEnd": 99,
+        "printedPageStart": 95,
+        "printedPageEnd": 100
+      }
+    ]
+  },
+  {
+    "id": "bio-1-old",
+    "subject": "Biology",
+    "category": "textbook-legacy",
+    "title": "Biológia 1 (staršie vydanie)",
+    "shortTitle": "Biológia 1 (st.)",
+    "groupLabel": "Staršie vydanie",
+    "relativePath": "biologia/učebnice/učebnice (1-3) - staršie/Biológia 1.pdf",
+    "driveId": "1bfdKi4ehneCJqfithMx7RhLEzwkVhgIW",
+    "pages": 212,
+    "sizeBytes": 76137517,
+    "isSpread": false,
+    "pdfPageOffset": null,
+    "toc": [
+      {
+        "section": "1.",
+        "title": "Úvod – biologické vedy a história",
+        "pdfPageStart": 2,
+        "pdfPageEnd": 9
+      },
+      {
+        "section": "2.",
+        "title": "Všeobecná charakteristika živých sústav",
+        "pdfPageStart": 10,
+        "pdfPageEnd": 22
+      },
+      {
+        "section": "3.",
+        "title": "Chemické zloženie a štruktúra bunky",
+        "pdfPageStart": 23,
+        "pdfPageEnd": 41
+      },
+      {
+        "section": "4.",
+        "title": "Pletivá, tkanivá a životné funkcie organizmov",
+        "pdfPageStart": 42,
+        "pdfPageEnd": 55
+      },
+      {
+        "section": "5.",
+        "title": "Prehľad prirodzeného systému organizmov",
+        "pdfPageStart": 56,
+        "pdfPageEnd": 172
+      },
+      {
+        "section": "LC",
+        "title": "Praktické cvičenia",
+        "pdfPageStart": 173,
+        "pdfPageEnd": 212
+      }
+    ]
+  },
+  {
+    "id": "bio-2-old",
+    "subject": "Biology",
+    "category": "textbook-legacy",
+    "title": "Biológia 2 (staršie vydanie)",
+    "shortTitle": "Biológia 2 (st.)",
+    "groupLabel": "Staršie vydanie",
+    "relativePath": "biologia/učebnice/učebnice (1-3) - staršie/Biológia 2.pdf",
+    "driveId": "1Rboq0MXoTPMA235i8gzw3Md9IqXLKvR8",
+    "pages": 285,
+    "sizeBytes": 93117109,
+    "isSpread": false,
+    "pdfPageOffset": -5,
+    "toc": [
+      {
+        "section": "1.",
+        "title": "Životné funkcie na úrovni bunky",
+        "pdfPageStart": 2,
+        "pdfPageEnd": 37,
+        "printedPageStart": 7,
+        "printedPageEnd": 42
+      },
+      {
+        "section": "1.1",
+        "title": "Bunkový metabolizmus a enzýmová katalýza",
+        "pdfPageStart": 4,
+        "pdfPageEnd": 7,
+        "printedPageStart": 9,
+        "printedPageEnd": 12
+      },
+      {
+        "section": "1.2",
+        "title": "Príjem a výdaj látok bunkou, osmotické javy",
+        "pdfPageStart": 8,
+        "pdfPageEnd": 14,
+        "printedPageStart": 13,
+        "printedPageEnd": 19
+      },
+      {
+        "section": "1.3",
+        "title": "Premena energie v bunke (glykolýza, fosforylácia, ATP)",
+        "pdfPageStart": 15,
+        "pdfPageEnd": 21,
+        "printedPageStart": 20,
+        "printedPageEnd": 26
+      },
+      {
+        "section": "1.4",
+        "title": "Syntéza DNA, RNA a bielkovín",
+        "pdfPageStart": 22,
+        "pdfPageEnd": 30,
+        "printedPageStart": 27,
+        "printedPageEnd": 35
+      },
+      {
+        "section": "1.5",
+        "title": "Bunkový cyklus, meióza a diferenciácia buniek",
+        "pdfPageStart": 31,
+        "pdfPageEnd": 37,
+        "printedPageStart": 36,
+        "printedPageEnd": 42
+      },
+      {
+        "section": "2.",
+        "title": "Životné funkcie rastlín (voda, výživa, fotosyntéza)",
+        "pdfPageStart": 38,
+        "pdfPageEnd": 75,
+        "printedPageStart": 43,
+        "printedPageEnd": 80
+      },
+      {
+        "section": "3.",
+        "title": "Životné funkcie živočíchov a človeka",
+        "pdfPageStart": 76,
+        "pdfPageEnd": 160
+      },
+      {
+        "section": "4.",
+        "title": "Genetika",
+        "pdfPageStart": 161,
+        "pdfPageEnd": 235
+      },
+      {
+        "section": "LC",
+        "title": "Praktické cvičenia a register",
+        "pdfPageStart": 236,
+        "pdfPageEnd": 284
+      }
+    ]
+  },
+  {
+    "id": "bio-3-old",
+    "subject": "Biology",
+    "category": "textbook-legacy",
+    "title": "Biológia 3 (staršie vydanie)",
+    "shortTitle": "Biológia 3 (st.)",
+    "groupLabel": "Staršie vydanie",
+    "relativePath": "biologia/učebnice/učebnice (1-3) - staršie/Biológia 3.pdf",
+    "driveId": "1hxEDSXffI4eZVk3YyXwa6QLHvLqLUeeb",
+    "pages": 289,
+    "sizeBytes": 388216219,
+    "isSpread": false,
+    "pdfPageOffset": null,
+    "toc": [
+      {
+        "section": "1.",
+        "title": "Geologický a biologický vývoj Zeme, vznik života",
+        "pdfPageStart": 2,
+        "pdfPageEnd": 46
+      },
+      {
+        "section": "2.",
+        "title": "Biológia človeka (sústavy orgánov a regulácia)",
+        "pdfPageStart": 47,
+        "pdfPageEnd": 141
+      },
+      {
+        "section": "3.",
+        "title": "Ekológia a ochrana životného prostredia",
+        "pdfPageStart": 142,
+        "pdfPageEnd": 205
+      },
+      {
+        "section": "4.",
+        "title": "Význam biológie pre rozvoj vedy, techniky a prax",
+        "pdfPageStart": 206,
+        "pdfPageEnd": 275
+      }
+    ]
+  },
+  {
+    "id": "bio-rp-01-45c938",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "1. Bunka - poznámky",
+    "shortTitle": "1. Bunka - poznámky",
+    "groupLabel": "1. Bunka",
+    "relativePath": "biologia/RP/1. Bunka/1. Bunka - poznámky.pdf",
+    "driveId": "1RrmBX5CMZ31XOoYC56kYvd24HMaCc3vB",
+    "pages": 8,
+    "sizeBytes": 4912180,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-01-b48063",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "1. Bunka - poznámky (nové)",
+    "shortTitle": "1. Bunka - poznámky (nové)",
+    "groupLabel": "1. Bunka",
+    "relativePath": "biologia/RP/1. Bunka/1. Bunka - poznámky (nové).pdf",
+    "driveId": "1Eq-1CDFIIQ9cZF7RJUmRuUJ4uWis0Vdj",
+    "pages": 5,
+    "sizeBytes": 510195,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-02-818d31",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "2. Fyziológia bunky - poznámky",
+    "shortTitle": "2. Fyziológia bunky - poznámky",
+    "groupLabel": "2. Fyziológia bunky",
+    "relativePath": "biologia/RP/2. Fyziológia bunky/2. Fyziológia bunky - poznámky.pdf",
+    "driveId": "1DyYuXSe99HFvF6YCdyljsU6KqlXEywUI",
+    "pages": 7,
+    "sizeBytes": 771701,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-02-a7c837",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "2. Fyziológia bunky - poznámky (nové)",
+    "shortTitle": "2. Fyziológia bunky - poznámky (nové)",
+    "groupLabel": "2. Fyziológia bunky",
+    "relativePath": "biologia/RP/2. Fyziológia bunky/2. Fyziológia bunky - poznámky (nové).pdf",
+    "driveId": "1vaT3Qdh4gP9keLWp7Mud7P0gnidr-fF_",
+    "pages": 8,
+    "sizeBytes": 1450147,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-03-20f7fb",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "3. Vírusy a prokaryoty - poznámky",
+    "shortTitle": "3. Vírusy a prokaryoty - poznámky",
+    "groupLabel": "3. Vírusy a prokaryoty",
+    "relativePath": "biologia/RP/3. Vírusy a prokaryoty/3. Vírusy a prokaryoty - poznámky.pdf",
+    "driveId": "14oagkpOuavOX4l4UuR2XP4PNJ0MkKFtN",
+    "pages": 5,
+    "sizeBytes": 2380122,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-03-de9549",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "3. Vírusy a prokaryoty - poznámky (nové)",
+    "shortTitle": "3. Vírusy a prokaryoty - poznámky (nové)",
+    "groupLabel": "3. Vírusy a prokaryoty",
+    "relativePath": "biologia/RP/3. Vírusy a prokaryoty/3. Vírusy a prokaryoty - poznámky (nové).pdf",
+    "driveId": "1-A8bfqmKHABsVuJBz2PLplSolP2YzUbX",
+    "pages": 7,
+    "sizeBytes": 1234442,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-04-a3fbc8",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "4. Genetika - základné pojmy poznámky (nové)",
+    "shortTitle": "4. Genetika - základné pojmy poznámky (n…",
+    "groupLabel": "4. Genetika - základné pojmy",
+    "relativePath": "biologia/RP/4. Genetika - základné pojmy/4. Genetika - základné pojmy poznámky (nové).pdf",
+    "driveId": "114XiiHl_goftJyJhxQMPVSnvqcVictLD",
+    "pages": 5,
+    "sizeBytes": 7518407,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-05-f833e3",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "5. Genetika - dedičnosť mnohobunkových organizmov - poznámky (nové)",
+    "shortTitle": "5. Genetika - dedičnosť mnohobunkových o…",
+    "groupLabel": "5. Genetika - dedičnosť mnohobunkových organizmov",
+    "relativePath": "biologia/RP/5. Genetika - dedičnosť mnohobunkových organizmov/5. Genetika - dedičnosť mnohobunkových organizmov - poznámky (nové).pdf",
+    "driveId": "16eY30E20IXg6r7EDi8n9f90e0sOXAXQe",
+    "pages": 6,
+    "sizeBytes": 595856,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-06-ecaac2",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "6. Genetika - genetická premenlivosť - populačná genetika - poznámky (nové)",
+    "shortTitle": "6. Genetika - genetická premenlivosť - p…",
+    "groupLabel": "6. Genetika - genetická premenlivosť - populačná genetika",
+    "relativePath": "biologia/RP/6. Genetika - genetická premenlivosť - populačná genetika/6. Genetika - genetická premenlivosť - populačná genetika - poznámky (nové).pdf",
+    "driveId": "1eApwbvasGZDcxET_jhTBjK3i5nPUxT1y",
+    "pages": 5,
+    "sizeBytes": 708657,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-10-7da71f",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "10. Dýchacia sústava živočíchov a človeka - poznámky",
+    "shortTitle": "10. Dýchacia sústava živočíchov a človek…",
+    "groupLabel": "10. Dýchacia sústava",
+    "relativePath": "biologia/RP/10. Dýchacia sústava/10. Dýchacia sústava živočíchov a človeka - poznámky.pdf",
+    "driveId": "1_YQzo9bckLM46pCjjKpVbblOOVEzlqn8",
+    "pages": 6,
+    "sizeBytes": 2640928,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-11-5e2a6c",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "11. Vylučovacia sústava - poznámky",
+    "shortTitle": "11. Vylučovacia sústava - poznámky",
+    "groupLabel": "11. Vylúčovacia sústava",
+    "relativePath": "biologia/RP/11. Vylúčovacia sústava/11. Vylučovacia sústava - poznámky.pdf",
+    "driveId": "1Q9kLPqLYoPFsZd3GU5Seo1zC5VEpR_S9",
+    "pages": 6,
+    "sizeBytes": 1551282,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-12-7d06de",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "12. Telové tekutiny - poznámky",
+    "shortTitle": "12. Telové tekutiny - poznámky",
+    "groupLabel": "12. Telové tekutiny",
+    "relativePath": "biologia/RP/12. Telové tekutiny/12. Telové tekutiny - poznámky.pdf",
+    "driveId": "1lU-iub6r8SSHJkTfKg3hNXf1MgDyY9vo",
+    "pages": 6,
+    "sizeBytes": 1658928,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-13-d14eaa",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "13. Obehová sústava - poznámky",
+    "shortTitle": "13. Obehová sústava - poznámky",
+    "groupLabel": "13. Obehová sústava",
+    "relativePath": "biologia/RP/13. Obehová sústava/13. Obehová sústava - poznámky.pdf",
+    "driveId": "1ezm1I0HzV1lrubBRzjltf7OCwvqPPJac",
+    "pages": 4,
+    "sizeBytes": 917060,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-14-198bff",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "14. Hormonálna regulácia, termoregulácia - poznámky",
+    "shortTitle": "14. Hormonálna regulácia, termoregulácia…",
+    "groupLabel": "14. Hormonálna regulácia",
+    "relativePath": "biologia/RP/14. Hormonálna regulácia/14. Hormonálna regulácia, termoregulácia - poznámky.pdf",
+    "driveId": "1o2vfk7uCt3zLAW7qFOuDPTy5MUvGe_9n",
+    "pages": 4,
+    "sizeBytes": 1649219,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-15-dce0b5",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "15. Nervová sústava - poznámky",
+    "shortTitle": "15. Nervová sústava - poznámky",
+    "groupLabel": "15. Nervová sústava",
+    "relativePath": "biologia/RP/15. Nervová sústava/15. Nervová sústava - poznámky.pdf",
+    "driveId": "1aMf7G_hA2wDTl868P04sePzLHHrlHCQW",
+    "pages": 6,
+    "sizeBytes": 4746990,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-16-f2f869",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "16. Zmyslové orgány - poznámky",
+    "shortTitle": "16. Zmyslové orgány - poznámky",
+    "groupLabel": "16. Zmyslové orgány",
+    "relativePath": "biologia/RP/16. Zmyslové orgány/16. Zmyslové orgány - poznámky.pdf",
+    "driveId": "129tCTekL5KPIezl7aDX4HzxO9ZG7Um89",
+    "pages": 4,
+    "sizeBytes": 1062703,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-17-c8dbaa",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "17. Rozmnožovacia sústava - poznámky",
+    "shortTitle": "17. Rozmnožovacia sústava - poznámky",
+    "groupLabel": "17. Rozmnožovacia sústava",
+    "relativePath": "biologia/RP/17. Rozmnožovacia sústava/17. Rozmnožovacia sústava - poznámky.pdf",
+    "driveId": "1pxCrgFR0etoXdHd0xJDLZ2mq4mXP3IFX",
+    "pages": 5,
+    "sizeBytes": 1624878,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-18-026e4d",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "Systém rastlín - poznámky (staré)",
+    "shortTitle": "Systém rastlín - poznámky (staré)",
+    "groupLabel": "18. Systém rastlín",
+    "relativePath": "biologia/RP/18. Systém rastlín/Systém rastlín - poznámky (staré).pdf",
+    "driveId": "1DpQ6GueRb3fgrW8fX1Dz3aJx5mhs_v3G",
+    "pages": 11,
+    "sizeBytes": 1367805,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-18-674487",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "Nižšie rastliny - poznámky (staré)",
+    "shortTitle": "Nižšie rastliny - poznámky (staré)",
+    "groupLabel": "18. Systém rastlín",
+    "relativePath": "biologia/RP/18. Systém rastlín/Nižšie rastliny - poznámky (staré).pdf",
+    "driveId": "1DqLyIDJEn2JV03BNX1D4-bSHvZx8I6xd",
+    "pages": 3,
+    "sizeBytes": 189193,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-18-b1bedf",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "Vyššie rastliny - poznámky (staré)",
+    "shortTitle": "Vyššie rastliny - poznámky (staré)",
+    "groupLabel": "18. Systém rastlín",
+    "relativePath": "biologia/RP/18. Systém rastlín/Vyššie rastliny - poznámky (staré).pdf",
+    "driveId": "1YCW1OrYuCWPYwpNkFqFNkpDh4xP5w84O",
+    "pages": 5,
+    "sizeBytes": 417711,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-18-d5fd77",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "Systém rastlín - poznámky (nové)",
+    "shortTitle": "Systém rastlín - poznámky (nové)",
+    "groupLabel": "18. Systém rastlín",
+    "relativePath": "biologia/RP/18. Systém rastlín/Systém rastlín - poznámky (nové).pdf",
+    "driveId": "1OSbnYkkAPqZJGqGiZCcJOnjd5ydYZ8rx",
+    "pages": 8,
+    "sizeBytes": 2885339,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-19-90cc52",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "2. Jednobunkovce a mnohobunkovce- hubky, pŕhlivce, nepŕhlivce - poznámky",
+    "shortTitle": "2. Jednobunkovce a mnohobunkovce- hubky,…",
+    "groupLabel": "19. Systém živočíchov",
+    "relativePath": "biologia/RP/19. Systém živočíchov/2. Jednobunkovce a mnohobunkovce- hubky, pŕhlivce, nepŕhlivce - poznámky.pdf",
+    "driveId": "15od_CoBEYqtS78NWn3iVNBJ4b0pTeXnX",
+    "pages": 4,
+    "sizeBytes": 1510660,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-19-bd3029",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "2. Prvoústovce- ploskavce, okrúhlovce, mäkkýše, obrúčkavce, článkonožce - poznámky",
+    "shortTitle": "2. Prvoústovce- ploskavce, okrúhlovce, m…",
+    "groupLabel": "19. Systém živočíchov",
+    "relativePath": "biologia/RP/19. Systém živočíchov/2. Prvoústovce- ploskavce, okrúhlovce, mäkkýše, obrúčkavce, článkonožce - poznámky.pdf",
+    "driveId": "1s2l-wqEU-8dMqw_EgGqM94ygX8vjsUKT",
+    "pages": 7,
+    "sizeBytes": 1220791,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-19-d2be09",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "Poznámky k prezentácii",
+    "shortTitle": "Poznámky k prezentácii",
+    "groupLabel": "19. Systém živočíchov",
+    "relativePath": "biologia/RP/19. Systém živočíchov/Systém - mapa/Poznámky k prezentácii.pdf",
+    "driveId": "1pkzO7IQD1Im1UMoU3P0LUG5-kl_D0DS3",
+    "pages": 1,
+    "sizeBytes": 166293,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-19-e0a734",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "2. Druhoústovce - poznámky",
+    "shortTitle": "2. Druhoústovce - poznámky",
+    "groupLabel": "19. Systém živočíchov",
+    "relativePath": "biologia/RP/19. Systém živočíchov/2. Druhoústovce - poznámky.pdf",
+    "driveId": "1Kgpjnl9CgocSDHPd4Yg5g2WL91PGVB8b",
+    "pages": 5,
+    "sizeBytes": 1737150,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-20-a0c894",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "20. Ekológia - poznámky",
+    "shortTitle": "20. Ekológia - poznámky",
+    "groupLabel": "20. Ekológia",
+    "relativePath": "biologia/RP/20. Ekológia/20. Ekológia - poznámky.pdf",
+    "driveId": "1rPJdnKRa4EUJ8vohedQvFPJO2OEsY0OM",
+    "pages": 6,
+    "sizeBytes": 1257285,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-21-94331a",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "21. Fyziológia (vodný režim, minerály, rast a vývin, rozmnožovanie) - poznámky",
+    "shortTitle": "21. Fyziológia (vodný režim, minerály, r…",
+    "groupLabel": "21. Rastliny - pletivá, orgány, rozmnožovanie",
+    "relativePath": "biologia/RP/21. Rastliny - pletivá, orgány, rozmnožovanie/21. Fyziológia (vodný režim, minerály, rast a vývin, rozmnožovanie) - poznámky.pdf",
+    "driveId": "1WQMSb_zDWLfBqjwlnJI9Tcu38TaAPKQA",
+    "pages": 7,
+    "sizeBytes": 1803856,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-21-a8f8dc",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "21. Rastliny a rastlinné orgány - poznámky",
+    "shortTitle": "21. Rastliny a rastlinné orgány - poznámky",
+    "groupLabel": "21. Rastliny - pletivá, orgány, rozmnožovanie",
+    "relativePath": "biologia/RP/21. Rastliny - pletivá, orgány, rozmnožovanie/21. Rastliny a rastlinné orgány - poznámky.pdf",
+    "driveId": "1mRGvLBuD8-1Cfr1bMw39HWvF9uq4yAyu",
+    "pages": 8,
+    "sizeBytes": 5023695,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-21-c01a93",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "21. Fyziológia (dýchanie, výživa) - poznámky",
+    "shortTitle": "21. Fyziológia (dýchanie, výživa) - pozn…",
+    "groupLabel": "21. Rastliny - pletivá, orgány, rozmnožovanie",
+    "relativePath": "biologia/RP/21. Rastliny - pletivá, orgány, rozmnožovanie/21. Fyziológia (dýchanie, výživa) - poznámky.pdf",
+    "driveId": "1RG236YbM0kJj06pT-QFVBt8AGG8d4-yH",
+    "pages": 5,
+    "sizeBytes": 473268,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-21-fc98d4",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "21. Fyziológia - kratšie poznámky",
+    "shortTitle": "21. Fyziológia - kratšie poznámky",
+    "groupLabel": "21. Rastliny - pletivá, orgány, rozmnožovanie",
+    "relativePath": "biologia/RP/21. Rastliny - pletivá, orgány, rozmnožovanie/21. Fyziológia - kratšie poznámky.pdf",
+    "driveId": "1NMIL6lqMDdipqgOng2YP5oYcKyZmVHlG",
+    "pages": 7,
+    "sizeBytes": 1881878,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-22-5016b6",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "HUBY a LIŠAJNÍKY sumár",
+    "shortTitle": "HUBY a LIŠAJNÍKY sumár",
+    "groupLabel": "22. Huby",
+    "relativePath": "biologia/RP/22. Huby/HUBY a LIŠAJNÍKY sumár.pdf",
+    "driveId": "1oc1hsUNI5jt42whLqgtZ3tguVeRlygMd",
+    "pages": 6,
+    "sizeBytes": 5270973,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-23-5a2215",
+    "subject": "Biology",
+    "category": "notes",
+    "title": "22. Všeobecná biológia - poznámky",
+    "shortTitle": "22. Všeobecná biológia - poznámky",
+    "groupLabel": "23. Dejiny biológie",
+    "relativePath": "biologia/RP/23. Dejiny biológie/22. Všeobecná biológia - poznámky.pdf",
+    "driveId": "13_HDQgBk4MQYjRB5V7UKxc7XhM-MDrz5",
+    "pages": 3,
+    "sizeBytes": 203229,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-18-765f47",
+    "subject": "Biology",
+    "category": "map",
+    "title": "Systém rastlín - mapa",
+    "shortTitle": "Systém rastlín - mapa",
+    "groupLabel": "18. Systém rastlín",
+    "relativePath": "biologia/RP/18. Systém rastlín/Systém rastlín - mapa.pdf",
+    "driveId": "1clhOxRFRUWQc9Io19UUrk7Uxp75huYDD",
+    "pages": 1,
+    "sizeBytes": 154854,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-19-6c4d0d",
+    "subject": "Biology",
+    "category": "map",
+    "title": "Systém živočíchov - mapa",
+    "shortTitle": "Systém živočíchov - mapa",
+    "groupLabel": "19. Systém živočíchov",
+    "relativePath": "biologia/RP/19. Systém živočíchov/Systém - mapa/Systém živočíchov - mapa.pdf",
+    "driveId": "1lcv_oleofOD1YHQ0FQ_90lVA8cJi_e7Z",
+    "pages": 1,
+    "sizeBytes": 443012,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-01-649b74",
+    "subject": "Biology",
+    "category": "exercises",
+    "title": "1. Bunka - cvičenia",
+    "shortTitle": "1. Bunka - cvičenia",
+    "groupLabel": "1. Bunka",
+    "relativePath": "biologia/RP/1. Bunka/1. Bunka - cvičenia.pdf",
+    "driveId": "1xdRDQYQWo_gXGUlJ77jnMQJHS9o8b4p9",
+    "pages": 5,
+    "sizeBytes": 1278570,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-02-75271f",
+    "subject": "Biology",
+    "category": "exercises",
+    "title": "2. Fyziológia bunky - cvičenia",
+    "shortTitle": "2. Fyziológia bunky - cvičenia",
+    "groupLabel": "2. Fyziológia bunky",
+    "relativePath": "biologia/RP/2. Fyziológia bunky/2. Fyziológia bunky - cvičenia.pdf",
+    "driveId": "1Vu7nNuEqtcT_toBN9md0KkBxKhGSkadk",
+    "pages": 8,
+    "sizeBytes": 702785,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-03-5d0bcb",
+    "subject": "Biology",
+    "category": "exercises",
+    "title": "3. Vírusy a prokaryoty - cvičenia",
+    "shortTitle": "3. Vírusy a prokaryoty - cvičenia",
+    "groupLabel": "3. Vírusy a prokaryoty",
+    "relativePath": "biologia/RP/3. Vírusy a prokaryoty/3. Vírusy a prokaryoty - cvičenia.pdf",
+    "driveId": "1eRGEBhSkEO5W21VWU6RLwKIFuCuyX8TA",
+    "pages": 5,
+    "sizeBytes": 1585485,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-04-ebd83e",
+    "subject": "Biology",
+    "category": "exercises",
+    "title": "4. Genetika - základné pojmy - cvičenia",
+    "shortTitle": "4. Genetika - základné pojmy - cvičenia",
+    "groupLabel": "4. Genetika - základné pojmy",
+    "relativePath": "biologia/RP/4. Genetika - základné pojmy/4. Genetika - základné pojmy - cvičenia.pdf",
+    "driveId": "1Qmwf-UKGAFQZSUKzT-3KHK2jXpI2WbyX",
+    "pages": 4,
+    "sizeBytes": 2510111,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-04-fbc3eb",
+    "subject": "Biology",
+    "category": "exercises",
+    "title": "4. Genetika na úrovni bunky - pl",
+    "shortTitle": "4. Genetika na úrovni bunky - pl",
+    "groupLabel": "4. Genetika - základné pojmy",
+    "relativePath": "biologia/RP/4. Genetika - základné pojmy/4. Genetika na úrovni bunky - pl.pdf",
+    "driveId": "1Abq17Jxyv-60FSVZjCV0-4CJJA5AyQn5",
+    "pages": 1,
+    "sizeBytes": 1277533,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-05-240239",
+    "subject": "Biology",
+    "category": "exercises",
+    "title": "5. Genetika - dedičnosť mnohobunkových organizmov - cvičenia",
+    "shortTitle": "5. Genetika - dedičnosť mnohobunkových o…",
+    "groupLabel": "5. Genetika - dedičnosť mnohobunkových organizmov",
+    "relativePath": "biologia/RP/5. Genetika - dedičnosť mnohobunkových organizmov/5. Genetika - dedičnosť mnohobunkových organizmov - cvičenia.pdf",
+    "driveId": "1sY0NmsxnRFXzhTAFNQ4EsRnH9AQoY-Da",
+    "pages": 4,
+    "sizeBytes": 1969329,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-06-8ff404",
+    "subject": "Biology",
+    "category": "exercises",
+    "title": "6. Genetika - genetická premenlivosť - populačná genetika - cvičenia",
+    "shortTitle": "6. Genetika - genetická premenlivosť - p…",
+    "groupLabel": "6. Genetika - genetická premenlivosť - populačná genetika",
+    "relativePath": "biologia/RP/6. Genetika - genetická premenlivosť - populačná genetika/6. Genetika - genetická premenlivosť - populačná genetika - cvičenia.pdf",
+    "driveId": "1bEc4uD0XBnWFQ0vKSJoGH75eQz3Q5OD7",
+    "pages": 3,
+    "sizeBytes": 1347983,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-06-b1e810",
+    "subject": "Biology",
+    "category": "exercises",
+    "title": "6. Genetika - populačná genetika - cvičenia",
+    "shortTitle": "6. Genetika - populačná genetika - cviče…",
+    "groupLabel": "6. Genetika - genetická premenlivosť - populačná genetika",
+    "relativePath": "biologia/RP/6. Genetika - genetická premenlivosť - populačná genetika/6. Genetika - populačná genetika - cvičenia.pdf",
+    "driveId": "1nPA1Zg59NvuU1nDgkCLE36nvldLwfcVS",
+    "pages": 2,
+    "sizeBytes": 422842,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-06-b45adc",
+    "subject": "Biology",
+    "category": "exercises",
+    "title": "6. Genetika - (gén.prem.) mutácie - cvičenia",
+    "shortTitle": "6. Genetika - (gén.prem.) mutácie - cvič…",
+    "groupLabel": "6. Genetika - genetická premenlivosť - populačná genetika",
+    "relativePath": "biologia/RP/6. Genetika - genetická premenlivosť - populačná genetika/6. Genetika - (gén.prem.) mutácie - cvičenia.pdf",
+    "driveId": "1ZewbXWPHXUV61v2A6gzcYwXGoaEc28rh",
+    "pages": 2,
+    "sizeBytes": 829079,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-18-08a503",
+    "subject": "Biology",
+    "category": "exercises",
+    "title": "1. No obrâzku sú mázorené kola…",
+    "shortTitle": "1. No obrâzku sú mázorené kola…",
+    "groupLabel": "18. Systém rastlín",
+    "relativePath": "biologia/RP/18. Systém rastlín/1. No obrâzku sú mázorené kola….pdf",
+    "driveId": "1q1QrOSwsAfjZNqOPB6rUiDQv-vAcXGqK",
+    "pages": 1,
+    "sizeBytes": 2073008,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-18-f32a04",
+    "subject": "Biology",
+    "category": "exercises",
+    "title": "Systém vyšších rastlín - aktivita",
+    "shortTitle": "Systém vyšších rastlín - aktivita",
+    "groupLabel": "18. Systém rastlín",
+    "relativePath": "biologia/RP/18. Systém rastlín/Systém vyšších rastlín - aktivita.pdf",
+    "driveId": "17BgLKWvcePyQXicoYTIE0Wbu8UFn_zYD",
+    "pages": 6,
+    "sizeBytes": 5238485,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-19-0ab93c",
+    "subject": "Biology",
+    "category": "exercises",
+    "title": "1. Jednobunkovce, Diblastica. Prvoústovce",
+    "shortTitle": "1. Jednobunkovce, Diblastica. Prvoústovce",
+    "groupLabel": "19. Systém živočíchov",
+    "relativePath": "biologia/RP/19. Systém živočíchov/1. Jednobunkovce, Diblastica. Prvoústovce.pdf",
+    "driveId": "13R-_EPo9ZPxQmfQxhbH9EZ0XEApKjXqy",
+    "pages": 3,
+    "sizeBytes": 1623234,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-19-45846c",
+    "subject": "Biology",
+    "category": "exercises",
+    "title": "1. Druhoústovce - úlohy",
+    "shortTitle": "1. Druhoústovce - úlohy",
+    "groupLabel": "19. Systém živočíchov",
+    "relativePath": "biologia/RP/19. Systém živočíchov/1. Druhoústovce - úlohy.pdf",
+    "driveId": "1qsdkKoKOJlJxXmP0bP3pDtJAvrFQvO0o",
+    "pages": 4,
+    "sizeBytes": 3164230,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-19-9dc97c",
+    "subject": "Biology",
+    "category": "exercises",
+    "title": "1. Jednobunkovce - cvičenia",
+    "shortTitle": "1. Jednobunkovce - cvičenia",
+    "groupLabel": "19. Systém živočíchov",
+    "relativePath": "biologia/RP/19. Systém živočíchov/1. Jednobunkovce - cvičenia.pdf",
+    "driveId": "1OCx8PezK_esu2WZLZSWhR6QZ5n_stv3D",
+    "pages": 3,
+    "sizeBytes": 6344532,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-19-a363d6",
+    "subject": "Biology",
+    "category": "exercises",
+    "title": "1. Druhoústovce - cvičenia",
+    "shortTitle": "1. Druhoústovce - cvičenia",
+    "groupLabel": "19. Systém živočíchov",
+    "relativePath": "biologia/RP/19. Systém živočíchov/1. Druhoústovce - cvičenia.pdf",
+    "driveId": "1r4w7GlegDmLwf4WHjQaL_EJz_ya8ZiQy",
+    "pages": 4,
+    "sizeBytes": 1466521,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-19-a5fdb7",
+    "subject": "Biology",
+    "category": "exercises",
+    "title": "1. Triblastika, diblastika - cvičenia",
+    "shortTitle": "1. Triblastika, diblastika - cvičenia",
+    "groupLabel": "19. Systém živočíchov",
+    "relativePath": "biologia/RP/19. Systém živočíchov/1. Triblastika, diblastika - cvičenia.pdf",
+    "driveId": "1-fACf7A5i7ajAccWdX5vDpjs6ldRXSAx",
+    "pages": 4,
+    "sizeBytes": 4870666,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-22-ac89bc",
+    "subject": "Biology",
+    "category": "exercises",
+    "title": "HUBY A LIŠAJNÍKY predloha",
+    "shortTitle": "HUBY A LIŠAJNÍKY predloha",
+    "groupLabel": "22. Huby",
+    "relativePath": "biologia/RP/22. Huby/HUBY A LIŠAJNÍKY predloha.pdf",
+    "driveId": "1dXkX2uc2mdEADo-ye1e4zUmBI4bBQujB",
+    "pages": 2,
+    "sizeBytes": 1178550,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-01-04edac",
+    "subject": "Biology",
+    "category": "questions",
+    "title": "1. Bunka - otázky",
+    "shortTitle": "1. Bunka - otázky",
+    "groupLabel": "1. Bunka",
+    "relativePath": "biologia/RP/1. Bunka/1. Bunka - otázky.pdf",
+    "driveId": "1VMhjIayhdheMmaSLjUM1tRmj9m0_fSCZ",
+    "pages": 1,
+    "sizeBytes": 196623,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-02-12bd59",
+    "subject": "Biology",
+    "category": "questions",
+    "title": "2. Fyziologia bunky - otázky",
+    "shortTitle": "2. Fyziologia bunky - otázky",
+    "groupLabel": "2. Fyziológia bunky",
+    "relativePath": "biologia/RP/2. Fyziológia bunky/2. Fyziologia bunky - otázky.pdf",
+    "driveId": "1Mb3upJIuW7CXSI3K8KmOtnrUfGSfpAsq",
+    "pages": 2,
+    "sizeBytes": 1149546,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-03-4f7052",
+    "subject": "Biology",
+    "category": "questions",
+    "title": "3. Vírusy a prokaryoty - otázky",
+    "shortTitle": "3. Vírusy a prokaryoty - otázky",
+    "groupLabel": "3. Vírusy a prokaryoty",
+    "relativePath": "biologia/RP/3. Vírusy a prokaryoty/3. Vírusy a prokaryoty - otázky.pdf",
+    "driveId": "1M1eLm9PtyjSEpKuTnN6z22AGZs1v_8By",
+    "pages": 1,
+    "sizeBytes": 301355,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-10-5a384d",
+    "subject": "Biology",
+    "category": "questions",
+    "title": "10. Dýchacia sústava - otázky",
+    "shortTitle": "10. Dýchacia sústava - otázky",
+    "groupLabel": "10. Dýchacia sústava",
+    "relativePath": "biologia/RP/10. Dýchacia sústava/10. Dýchacia sústava - otázky.pdf",
+    "driveId": "1B7F9m1SLx2rM9EsDrkwXXQzCvfNnzyUD",
+    "pages": 2,
+    "sizeBytes": 952854,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-11-b9e97c",
+    "subject": "Biology",
+    "category": "questions",
+    "title": "11. Vylúčovacia sústava - otázky",
+    "shortTitle": "11. Vylúčovacia sústava - otázky",
+    "groupLabel": "11. Vylúčovacia sústava",
+    "relativePath": "biologia/RP/11. Vylúčovacia sústava/11. Vylúčovacia sústava - otázky.pdf",
+    "driveId": "1aZlwB-gDz3kXqxF6zT7MyIThGTq9CUMQ",
+    "pages": 1,
+    "sizeBytes": 2100515,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-12-cb1cb8",
+    "subject": "Biology",
+    "category": "questions",
+    "title": "12. Telové tekutiny - otázky",
+    "shortTitle": "12. Telové tekutiny - otázky",
+    "groupLabel": "12. Telové tekutiny",
+    "relativePath": "biologia/RP/12. Telové tekutiny/12. Telové tekutiny - otázky.pdf",
+    "driveId": "1VOtzS1uGIp2PZcEv9NcdmnPsFaUm_rnl",
+    "pages": 2,
+    "sizeBytes": 638801,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-13-7f1e37",
+    "subject": "Biology",
+    "category": "questions",
+    "title": "13. Obehová sústava - otázky",
+    "shortTitle": "13. Obehová sústava - otázky",
+    "groupLabel": "13. Obehová sústava",
+    "relativePath": "biologia/RP/13. Obehová sústava/13. Obehová sústava - otázky.pdf",
+    "driveId": "18516N3XgBhM1rsbjDLJZG1YARf3pV2Cc",
+    "pages": 2,
+    "sizeBytes": 1432617,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-14-0cb5fa",
+    "subject": "Biology",
+    "category": "questions",
+    "title": "14. Hormonálna sústava - otázky",
+    "shortTitle": "14. Hormonálna sústava - otázky",
+    "groupLabel": "14. Hormonálna regulácia",
+    "relativePath": "biologia/RP/14. Hormonálna regulácia/14. Hormonálna sústava - otázky.pdf",
+    "driveId": "1115jZvE_htkOg7WRbuqvtJ_KPMN6svxT",
+    "pages": 2,
+    "sizeBytes": 1050857,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-15-ac821f",
+    "subject": "Biology",
+    "category": "questions",
+    "title": "15. Nervová sústava - otázky",
+    "shortTitle": "15. Nervová sústava - otázky",
+    "groupLabel": "15. Nervová sústava",
+    "relativePath": "biologia/RP/15. Nervová sústava/15. Nervová sústava - otázky.pdf",
+    "driveId": "1Lhik0IlJElvKSxnby7sbKyPN1Z8m04Zj",
+    "pages": 1,
+    "sizeBytes": 966787,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-16-87eb73",
+    "subject": "Biology",
+    "category": "questions",
+    "title": "16. Zmyslové orgány - otázky",
+    "shortTitle": "16. Zmyslové orgány - otázky",
+    "groupLabel": "16. Zmyslové orgány",
+    "relativePath": "biologia/RP/16. Zmyslové orgány/16. Zmyslové orgány - otázky.pdf",
+    "driveId": "1SvP7Zy8Xu8xrE9YcmkWAfCfvTDlxw1Wc",
+    "pages": 2,
+    "sizeBytes": 976898,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-17-84729a",
+    "subject": "Biology",
+    "category": "questions",
+    "title": "17. Rozmnožovacia sústava - otázky",
+    "shortTitle": "17. Rozmnožovacia sústava - otázky",
+    "groupLabel": "17. Rozmnožovacia sústava",
+    "relativePath": "biologia/RP/17. Rozmnožovacia sústava/17. Rozmnožovacia sústava - otázky.pdf",
+    "driveId": "1JFRr0S38TSvAwCFyE8Vix3UIs9WggSiC",
+    "pages": 2,
+    "sizeBytes": 2786134,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-18-1e64cd",
+    "subject": "Biology",
+    "category": "questions",
+    "title": "Systém rastlín - otázky (staré)",
+    "shortTitle": "Systém rastlín - otázky (staré)",
+    "groupLabel": "18. Systém rastlín",
+    "relativePath": "biologia/RP/18. Systém rastlín/Systém rastlín - otázky (staré).pdf",
+    "driveId": "1evnspDQ0nIACl57saCogUE-e3OwQRWor",
+    "pages": 8,
+    "sizeBytes": 3268453,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-18-fce03a",
+    "subject": "Biology",
+    "category": "questions",
+    "title": "Systém rastlín - otázky",
+    "shortTitle": "Systém rastlín - otázky",
+    "groupLabel": "18. Systém rastlín",
+    "relativePath": "biologia/RP/18. Systém rastlín/Systém rastlín - otázky.pdf",
+    "driveId": "11hg8x6hniOl5PxSub3QgQV2geZl3FbbL",
+    "pages": 5,
+    "sizeBytes": 8442809,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-19-0f34d1",
+    "subject": "Biology",
+    "category": "questions",
+    "title": "Otázky na opakovanie Diblastica, triblastica-Protostoma",
+    "shortTitle": "Otázky na opakovanie Diblastica, triblas…",
+    "groupLabel": "19. Systém živočíchov",
+    "relativePath": "biologia/RP/19. Systém živočíchov/Otázky na opakovanie Diblastica, triblastica-Protostoma.pdf",
+    "driveId": "1hynve_-SIMf_bBAv2izld4b5q-Dlfq4U",
+    "pages": 8,
+    "sizeBytes": 1460213,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-19-bd1817",
+    "subject": "Biology",
+    "category": "questions",
+    "title": "Otázky  aj odpovede na opakovanie Diblastica, triblastica-Protostoma",
+    "shortTitle": "Otázky  aj odpovede na opakovanie Diblas…",
+    "groupLabel": "19. Systém živočíchov",
+    "relativePath": "biologia/RP/19. Systém živočíchov/Otázky  aj odpovede na opakovanie Diblastica, triblastica-Protostoma.pdf",
+    "driveId": "1dDG3ztG_TrWyXOjs2Eg9auxsBvMjI3AY",
+    "pages": 10,
+    "sizeBytes": 1712394,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-20-75b48a",
+    "subject": "Biology",
+    "category": "questions",
+    "title": "20. Ekológia (otázky - poznámky)",
+    "shortTitle": "20. Ekológia (otázky - poznámky)",
+    "groupLabel": "20. Ekológia",
+    "relativePath": "biologia/RP/20. Ekológia/20. Ekológia (otázky - poznámky).pdf",
+    "driveId": "1Lcx-dZAa4uljbmnF5yFVY4bl6IxVwnLO",
+    "pages": 9,
+    "sizeBytes": 4504775,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-21-58804d",
+    "subject": "Biology",
+    "category": "questions",
+    "title": "21. Pletivá a rastlinné orgány - otázky",
+    "shortTitle": "21. Pletivá a rastlinné orgány - otázky",
+    "groupLabel": "21. Rastliny - pletivá, orgány, rozmnožovanie",
+    "relativePath": "biologia/RP/21. Rastliny - pletivá, orgány, rozmnožovanie/21. Pletivá a rastlinné orgány - otázky.pdf",
+    "driveId": "1tIYREP_6BxhHjgfUpPnGzd3QulFS83Ek",
+    "pages": 2,
+    "sizeBytes": 1811991,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-21-a4c7cc",
+    "subject": "Biology",
+    "category": "questions",
+    "title": "21. Fyziológia - otázky",
+    "shortTitle": "21. Fyziológia - otázky",
+    "groupLabel": "21. Rastliny - pletivá, orgány, rozmnožovanie",
+    "relativePath": "biologia/RP/21. Rastliny - pletivá, orgány, rozmnožovanie/21. Fyziológia - otázky.pdf",
+    "driveId": "1Bv-5m4b59uJ1bjpN1flT1Q2ctmt19mrV",
+    "pages": 3,
+    "sizeBytes": 1544376,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "bio-rp-23-fd038b",
+    "subject": "Biology",
+    "category": "questions",
+    "title": "22. Všeobecná biológia - otázky",
+    "shortTitle": "22. Všeobecná biológia - otázky",
+    "groupLabel": "23. Dejiny biológie",
+    "relativePath": "biologia/RP/23. Dejiny biológie/22. Všeobecná biológia - otázky.pdf",
+    "driveId": "11nAVMRjKcYG5aOayWKFEWUIguPso1nSN",
+    "pages": 1,
+    "sizeBytes": 226599,
+    "isSpread": false,
+    "pdfPageOffset": 0,
+    "toc": []
+  },
+  {
+    "id": "chem-1",
+    "subject": "Chemistry",
+    "category": "textbook",
+    "title": "Chémia pre 1. ročník gymnázií",
+    "shortTitle": "Chémia 1",
+    "groupLabel": "SPN",
+    "relativePath": "chémia/Chémia pre 1. ročník gymnázií.pdf",
+    "driveId": "1q2wRSg4JLldlZdoZGbpwZtdjosJXd403",
+    "pages": 99,
+    "sizeBytes": 14589963,
+    "isSpread": true,
+    "pdfPageOffset": null,
+    "toc": [
+      {
+        "section": "1.",
+        "title": "Úvod do štúdia chémie",
+        "pdfPageStart": 4,
+        "pdfPageEnd": 8,
+        "printedPageStart": 7,
+        "printedPageEnd": 14
+      },
+      {
+        "section": "2.",
+        "title": "Základy názvoslovia anorganických zlúčenín a výpočty zo vzorcov",
+        "pdfPageStart": 8,
+        "pdfPageEnd": 18,
+        "printedPageStart": 15,
+        "printedPageEnd": 35
+      },
+      {
+        "section": "2.1",
+        "title": "Chemické názvoslovie",
+        "pdfPageStart": 8,
+        "pdfPageEnd": 15,
+        "printedPageStart": 15,
+        "printedPageEnd": 28
+      },
+      {
+        "section": "2.2",
+        "title": "Chemické vzorce a výpočty",
+        "pdfPageStart": 15,
+        "pdfPageEnd": 18,
+        "printedPageStart": 29,
+        "printedPageEnd": 35
+      },
+      {
+        "section": "3.",
+        "title": "Zloženie a štruktúra atómu, periodická sústava prvkov",
+        "pdfPageStart": 19,
+        "pdfPageEnd": 30,
+        "printedPageStart": 36,
+        "printedPageEnd": 58
+      },
+      {
+        "section": "3.2",
+        "title": "Atómové jadro",
+        "pdfPageStart": 20,
+        "pdfPageEnd": 21,
+        "printedPageStart": 39,
+        "printedPageEnd": 41
+      },
+      {
+        "section": "3.3",
+        "title": "Elektrónový obal atómu",
+        "pdfPageStart": 22,
+        "pdfPageEnd": 27,
+        "printedPageStart": 42,
+        "printedPageEnd": 53
+      },
+      {
+        "section": "3.4",
+        "title": "Periodická sústava prvkov",
+        "pdfPageStart": 28,
+        "pdfPageEnd": 30,
+        "printedPageStart": 54,
+        "printedPageEnd": 58
+      },
+      {
+        "section": "4.",
+        "title": "Chemická väzba",
+        "pdfPageStart": 30,
+        "pdfPageEnd": 40,
+        "printedPageStart": 59,
+        "printedPageEnd": 79
+      },
+      {
+        "section": "4.2",
+        "title": "Kovalentná väzba",
+        "pdfPageStart": 31,
+        "pdfPageEnd": 36,
+        "printedPageStart": 60,
+        "printedPageEnd": 71
+      },
+      {
+        "section": "4.3",
+        "title": "Iónové zlúčeniny",
+        "pdfPageStart": 37,
+        "pdfPageEnd": 38,
+        "printedPageStart": 72,
+        "printedPageEnd": 74
+      },
+      {
+        "section": "4.4",
+        "title": "Vlastnosti látok zložených z molekúl",
+        "pdfPageStart": 38,
+        "pdfPageEnd": 40,
+        "printedPageStart": 75,
+        "printedPageEnd": 79
+      },
+      {
+        "section": "5.",
+        "title": "Vodík, kyslík, voda a roztoky",
+        "pdfPageStart": 41,
+        "pdfPageEnd": 52,
+        "printedPageStart": 80,
+        "printedPageEnd": 102
+      },
+      {
+        "section": "5.1",
+        "title": "Vodík",
+        "pdfPageStart": 41,
+        "pdfPageEnd": 42,
+        "printedPageStart": 80,
+        "printedPageEnd": 82
+      },
+      {
+        "section": "5.2",
+        "title": "Kyslík",
+        "pdfPageStart": 42,
+        "pdfPageEnd": 44,
+        "printedPageStart": 83,
+        "printedPageEnd": 86
+      },
+      {
+        "section": "5.3",
+        "title": "Voda a peroxid vodíka",
+        "pdfPageStart": 44,
+        "pdfPageEnd": 45,
+        "printedPageStart": 87,
+        "printedPageEnd": 89
+      },
+      {
+        "section": "5.4",
+        "title": "Roztoky",
+        "pdfPageStart": 46,
+        "pdfPageEnd": 49,
+        "printedPageStart": 90,
+        "printedPageEnd": 96
+      },
+      {
+        "section": "5.5",
+        "title": "Kyseliny a zásady",
+        "pdfPageStart": 49,
+        "pdfPageEnd": 52,
+        "printedPageStart": 97,
+        "printedPageEnd": 102
+      },
+      {
+        "section": "6.",
+        "title": "Chemické reakcie a výpočty z chemických rovníc",
+        "pdfPageStart": 52,
+        "pdfPageEnd": 57,
+        "printedPageStart": 103,
+        "printedPageEnd": 113
+      },
+      {
+        "section": "7.",
+        "title": "Prvky p",
+        "pdfPageStart": 58,
+        "pdfPageEnd": 72,
+        "printedPageStart": 114,
+        "printedPageEnd": 142
+      },
+      {
+        "section": "7.1",
+        "title": "Vzácne plyny (prvky p⁶)",
+        "pdfPageStart": 58,
+        "pdfPageEnd": 58,
+        "printedPageStart": 115,
+        "printedPageEnd": 115
+      },
+      {
+        "section": "7.2",
+        "title": "Halogény (prvky p⁵)",
+        "pdfPageStart": 59,
+        "pdfPageEnd": 61,
+        "printedPageStart": 116,
+        "printedPageEnd": 120
+      },
+      {
+        "section": "7.3",
+        "title": "Chalkogény (prvky p⁴)",
+        "pdfPageStart": 61,
+        "pdfPageEnd": 63,
+        "printedPageStart": 121,
+        "printedPageEnd": 124
+      },
+      {
+        "section": "7.4",
+        "title": "Prvky V. A skupiny (prvky p³)",
+        "pdfPageStart": 63,
+        "pdfPageEnd": 65,
+        "printedPageStart": 125,
+        "printedPageEnd": 129
+      },
+      {
+        "section": "7.5",
+        "title": "Prvky IV. A skupiny (prvky p²)",
+        "pdfPageStart": 66,
+        "pdfPageEnd": 69,
+        "printedPageStart": 130,
+        "printedPageEnd": 136
+      },
+      {
+        "section": "7.6",
+        "title": "Prvky III. A skupiny (prvky p¹)",
+        "pdfPageStart": 69,
+        "pdfPageEnd": 72,
+        "printedPageStart": 137,
+        "printedPageEnd": 142
+      },
+      {
+        "section": "LC",
+        "title": "Laboratórne cvičenia (1–13)",
+        "pdfPageStart": 72,
+        "pdfPageEnd": 98,
+        "printedPageStart": 143,
+        "printedPageEnd": 194
+      }
+    ]
+  },
+  {
+    "id": "chem-2",
+    "subject": "Chemistry",
+    "category": "textbook",
+    "title": "Chémia pre 2. ročník gymnázií",
+    "shortTitle": "Chémia 2",
+    "groupLabel": "SPN",
+    "relativePath": "chémia/Chémia pre 2. ročník gymnázií.pdf",
+    "driveId": "1KSo-1me0enDTPoVHciKG-XJmN8PIeggU",
+    "pages": 106,
+    "sizeBytes": 11505894,
+    "isSpread": true,
+    "pdfPageOffset": null,
+    "toc": [
+      {
+        "section": "1.",
+        "title": "Chemický dej a jeho zákonitosti",
+        "pdfPageStart": 5,
+        "pdfPageEnd": 20,
+        "printedPageStart": 9,
+        "printedPageEnd": 38
+      },
+      {
+        "section": "1.1",
+        "title": "Chemické reakcie a termochémia",
+        "pdfPageStart": 6,
+        "pdfPageEnd": 8,
+        "printedPageStart": 10,
+        "printedPageEnd": 14
+      },
+      {
+        "section": "1.2",
+        "title": "Chemická kinetika",
+        "pdfPageStart": 8,
+        "pdfPageEnd": 10,
+        "printedPageStart": 15,
+        "printedPageEnd": 19
+      },
+      {
+        "section": "1.3",
+        "title": "Chemická rovnováha",
+        "pdfPageStart": 11,
+        "pdfPageEnd": 20,
+        "printedPageStart": 20,
+        "printedPageEnd": 38
+      },
+      {
+        "section": "1.3.2.1",
+        "title": "Rovnováha v protolytických reakciách",
+        "pdfPageStart": 14,
+        "pdfPageEnd": 16,
+        "printedPageStart": 27,
+        "printedPageEnd": 31
+      },
+      {
+        "section": "1.3.2.2",
+        "title": "Rovnováha v redoxných reakciách",
+        "pdfPageStart": 17,
+        "pdfPageEnd": 19,
+        "printedPageStart": 32,
+        "printedPageEnd": 36
+      },
+      {
+        "section": "1.3.2.3",
+        "title": "Rovnováha v zrážacích a komplexotvorných reakciách",
+        "pdfPageStart": 19,
+        "pdfPageEnd": 20,
+        "printedPageStart": 37,
+        "printedPageEnd": 38
+      },
+      {
+        "section": "2.",
+        "title": "Chémia zlúčenín uhlíka",
+        "pdfPageStart": 20,
+        "pdfPageEnd": 83,
+        "printedPageStart": 39,
+        "printedPageEnd": 164
+      },
+      {
+        "section": "2.1",
+        "title": "Atómy uhlíka v molekulách organických zlúčenín",
+        "pdfPageStart": 21,
+        "pdfPageEnd": 29,
+        "printedPageStart": 40,
+        "printedPageEnd": 57
+      },
+      {
+        "section": "2.1.3",
+        "title": "Väzby a izoméria organických zlúčenín",
+        "pdfPageStart": 23,
+        "pdfPageEnd": 25,
+        "printedPageStart": 44,
+        "printedPageEnd": 48
+      },
+      {
+        "section": "2.1.5",
+        "title": "Charakteristika a typy reakcií organických zlúčenín",
+        "pdfPageStart": 27,
+        "pdfPageEnd": 29,
+        "printedPageStart": 53,
+        "printedPageEnd": 57
+      },
+      {
+        "section": "2.2",
+        "title": "Uhľovodíky",
+        "pdfPageStart": 30,
+        "pdfPageEnd": 49,
+        "printedPageStart": 58,
+        "printedPageEnd": 97
+      },
+      {
+        "section": "2.2.3",
+        "title": "Systematické názvoslovie uhľovodíkov",
+        "pdfPageStart": 33,
+        "pdfPageEnd": 35,
+        "printedPageStart": 65,
+        "printedPageEnd": 69
+      },
+      {
+        "section": "2.2.4",
+        "title": "Alkány a cykloalkány",
+        "pdfPageStart": 36,
+        "pdfPageEnd": 39,
+        "printedPageStart": 70,
+        "printedPageEnd": 77
+      },
+      {
+        "section": "2.2.5",
+        "title": "Alkény",
+        "pdfPageStart": 40,
+        "pdfPageEnd": 42,
+        "printedPageStart": 78,
+        "printedPageEnd": 82
+      },
+      {
+        "section": "2.2.6",
+        "title": "Alkadiény",
+        "pdfPageStart": 42,
+        "pdfPageEnd": 42,
+        "printedPageStart": 83,
+        "printedPageEnd": 83
+      },
+      {
+        "section": "2.2.7",
+        "title": "Alkíny",
+        "pdfPageStart": 43,
+        "pdfPageEnd": 44,
+        "printedPageStart": 84,
+        "printedPageEnd": 86
+      },
+      {
+        "section": "2.2.8",
+        "title": "Aromatické uhľovodíky – arény",
+        "pdfPageStart": 44,
+        "pdfPageEnd": 48,
+        "printedPageStart": 87,
+        "printedPageEnd": 94
+      },
+      {
+        "section": "2.2.9",
+        "title": "Surovinové zdroje (ropa, zemný plyn, uhlie)",
+        "pdfPageStart": 48,
+        "pdfPageEnd": 49,
+        "printedPageStart": 95,
+        "printedPageEnd": 97
+      },
+      {
+        "section": "2.3",
+        "title": "Deriváty uhľovodíkov",
+        "pdfPageStart": 50,
+        "pdfPageEnd": 78,
+        "printedPageStart": 98,
+        "printedPageEnd": 154
+      },
+      {
+        "section": "2.3.1",
+        "title": "Halogénderiváty uhľovodíkov a indukčný efekt",
+        "pdfPageStart": 50,
+        "pdfPageEnd": 53,
+        "printedPageStart": 99,
+        "printedPageEnd": 105
+      },
+      {
+        "section": "2.3.2",
+        "title": "Organokovové zlúčeniny",
+        "pdfPageStart": 54,
+        "pdfPageEnd": 54,
+        "printedPageStart": 106,
+        "printedPageEnd": 107
+      },
+      {
+        "section": "2.3.3",
+        "title": "Dusíkaté deriváty (nitrozlúčeniny, amíny)",
+        "pdfPageStart": 55,
+        "pdfPageEnd": 58,
+        "printedPageStart": 108,
+        "printedPageEnd": 114
+      },
+      {
+        "section": "2.3.4.1",
+        "title": "Hydroxyderiváty uhľovodíkov",
+        "pdfPageStart": 59,
+        "pdfPageEnd": 63,
+        "printedPageStart": 116,
+        "printedPageEnd": 125
+      },
+      {
+        "section": "2.3.4.2",
+        "title": "Sírne obdoby hydroxyzlúčenín (tioly, sulfidy)",
+        "pdfPageStart": 64,
+        "pdfPageEnd": 64,
+        "printedPageStart": 126,
+        "printedPageEnd": 126
+      },
+      {
+        "section": "2.3.4.3",
+        "title": "Étery",
+        "pdfPageStart": 64,
+        "pdfPageEnd": 64,
+        "printedPageStart": 127,
+        "printedPageEnd": 127
+      },
+      {
+        "section": "2.3.4.4",
+        "title": "Aldehydy a ketóny",
+        "pdfPageStart": 65,
+        "pdfPageEnd": 68,
+        "printedPageStart": 128,
+        "printedPageEnd": 134
+      },
+      {
+        "section": "2.3.4.5",
+        "title": "Karboxylové kyseliny",
+        "pdfPageStart": 68,
+        "pdfPageEnd": 72,
+        "printedPageStart": 135,
+        "printedPageEnd": 143
+      },
+      {
+        "section": "2.3.4.6",
+        "title": "Funkčné deriváty karboxylových kyselín",
+        "pdfPageStart": 73,
+        "pdfPageEnd": 73,
+        "printedPageStart": 144,
+        "printedPageEnd": 145
+      },
+      {
+        "section": "2.3.4.7",
+        "title": "Substitučné deriváty karboxylových kyselín",
+        "pdfPageStart": 74,
+        "pdfPageEnd": 75,
+        "printedPageStart": 146,
+        "printedPageEnd": 149
+      },
+      {
+        "section": "2.3.4.8",
+        "title": "Optická izoméria",
+        "pdfPageStart": 76,
+        "pdfPageEnd": 77,
+        "printedPageStart": 150,
+        "printedPageEnd": 153
+      },
+      {
+        "section": "2.3.4.9",
+        "title": "Deriváty kyseliny uhličitej",
+        "pdfPageStart": 78,
+        "pdfPageEnd": 78,
+        "printedPageStart": 154,
+        "printedPageEnd": 154
+      },
+      {
+        "section": "2.4",
+        "title": "Štruktúra a reaktivita organických zlúčenín",
+        "pdfPageStart": 78,
+        "pdfPageEnd": 83,
+        "printedPageStart": 155,
+        "printedPageEnd": 164
+      },
+      {
+        "section": "LC",
+        "title": "Laboratórne cvičenia (1–16)",
+        "pdfPageStart": 83,
+        "pdfPageEnd": 105,
+        "printedPageStart": 165,
+        "printedPageEnd": 208
+      }
+    ]
+  },
+  {
+    "id": "chem-3",
+    "subject": "Chemistry",
+    "category": "textbook",
+    "title": "Chémia pre 3. ročník gymnázií",
+    "shortTitle": "Chémia 3",
+    "groupLabel": "SPN",
+    "relativePath": "chémia/Chémia pre 3. ročník gymnázií.pdf",
+    "driveId": "1s2c-76_7qW0we3PL8c-5hk8DtRLf_7tY",
+    "pages": 120,
+    "sizeBytes": 30163416,
+    "isSpread": true,
+    "pdfPageOffset": null,
+    "toc": [
+      {
+        "section": "1.",
+        "title": "Úvod do organickej chémie (opakovanie)",
+        "pdfPageStart": 5,
+        "pdfPageEnd": 10,
+        "printedPageStart": 13,
+        "printedPageEnd": 23
+      },
+      {
+        "section": "2.",
+        "title": "Chémia makromolekulových látok",
+        "pdfPageStart": 11,
+        "pdfPageEnd": 25,
+        "printedPageStart": 24,
+        "printedPageEnd": 52
+      },
+      {
+        "section": "3.",
+        "title": "Chémia prírodných látok",
+        "pdfPageStart": 25,
+        "pdfPageEnd": 52,
+        "printedPageStart": 53,
+        "printedPageEnd": 107
+      },
+      {
+        "section": "3.1",
+        "title": "Lipidy",
+        "pdfPageStart": 25,
+        "pdfPageEnd": 28,
+        "printedPageStart": 53,
+        "printedPageEnd": 59
+      },
+      {
+        "section": "3.2",
+        "title": "Terpény a steroidy",
+        "pdfPageStart": 29,
+        "pdfPageEnd": 30,
+        "printedPageStart": 60,
+        "printedPageEnd": 63
+      },
+      {
+        "section": "3.3",
+        "title": "Heterocyklické zlúčeniny",
+        "pdfPageStart": 31,
+        "pdfPageEnd": 34,
+        "printedPageStart": 64,
+        "printedPageEnd": 71
+      },
+      {
+        "section": "3.4",
+        "title": "Alkaloidy",
+        "pdfPageStart": 35,
+        "pdfPageEnd": 35,
+        "printedPageStart": 72,
+        "printedPageEnd": 73
+      },
+      {
+        "section": "3.3.6",
+        "title": "Kondenzované heterocykly (purín, kyselina močová)",
+        "pdfPageStart": 35,
+        "pdfPageEnd": 35,
+        "printedPageStart": 72,
+        "printedPageEnd": 72
+      },
+      {
+        "section": "3.5",
+        "title": "Sacharidy",
+        "pdfPageStart": 36,
+        "pdfPageEnd": 44,
+        "printedPageStart": 74,
+        "printedPageEnd": 90
+      },
+      {
+        "section": "3.5.1",
+        "title": "Monosacharidy",
+        "pdfPageStart": 37,
+        "pdfPageEnd": 41,
+        "printedPageStart": 76,
+        "printedPageEnd": 84
+      },
+      {
+        "section": "3.5.2",
+        "title": "Zložité sacharidy (disacharidy, polysacharidy)",
+        "pdfPageStart": 41,
+        "pdfPageEnd": 44,
+        "printedPageStart": 85,
+        "printedPageEnd": 90
+      },
+      {
+        "section": "3.6",
+        "title": "Bielkoviny (proteíny) a aminokyseliny",
+        "pdfPageStart": 44,
+        "pdfPageEnd": 49,
+        "printedPageStart": 91,
+        "printedPageEnd": 100
+      },
+      {
+        "section": "3.7",
+        "title": "Nukleové kyseliny",
+        "pdfPageStart": 49,
+        "pdfPageEnd": 52,
+        "printedPageStart": 101,
+        "printedPageEnd": 107
+      },
+      {
+        "section": "4.",
+        "title": "Základy biochémie",
+        "pdfPageStart": 53,
+        "pdfPageEnd": 76,
+        "printedPageStart": 108,
+        "printedPageEnd": 154
+      },
+      {
+        "section": "4.3",
+        "title": "Chemické zloženie živých sústav",
+        "pdfPageStart": 55,
+        "pdfPageEnd": 56,
+        "printedPageStart": 112,
+        "printedPageEnd": 115
+      },
+      {
+        "section": "4.4",
+        "title": "Fyzikálnochemické deje v živých sústavách",
+        "pdfPageStart": 57,
+        "pdfPageEnd": 58,
+        "printedPageStart": 116,
+        "printedPageEnd": 119
+      },
+      {
+        "section": "4.5",
+        "title": "Chemické deje v živých sústavách",
+        "pdfPageStart": 59,
+        "pdfPageEnd": 76,
+        "printedPageStart": 120,
+        "printedPageEnd": 154
+      },
+      {
+        "section": "4.5.1",
+        "title": "Enzýmy",
+        "pdfPageStart": 59,
+        "pdfPageEnd": 62,
+        "printedPageStart": 121,
+        "printedPageEnd": 127
+      },
+      {
+        "section": "4.5.2",
+        "title": "Vitamíny",
+        "pdfPageStart": 63,
+        "pdfPageEnd": 64,
+        "printedPageStart": 128,
+        "printedPageEnd": 131
+      },
+      {
+        "section": "4.5.3",
+        "title": "Oxidačno-redukčné deje v živých sústavách",
+        "pdfPageStart": 65,
+        "pdfPageEnd": 65,
+        "printedPageStart": 132,
+        "printedPageEnd": 133
+      },
+      {
+        "section": "4.5.4",
+        "title": "Energetika biochemických dejov",
+        "pdfPageStart": 66,
+        "pdfPageEnd": 68,
+        "printedPageStart": 134,
+        "printedPageEnd": 138
+      },
+      {
+        "section": "4.5.5",
+        "title": "Biosyntéza a metabolizmus sacharidov",
+        "pdfPageStart": 68,
+        "pdfPageEnd": 69,
+        "printedPageStart": 139,
+        "printedPageEnd": 141
+      },
+      {
+        "section": "4.5.6",
+        "title": "Biosyntéza a metabolizmus lipidov",
+        "pdfPageStart": 70,
+        "pdfPageEnd": 71,
+        "printedPageStart": 142,
+        "printedPageEnd": 144
+      },
+      {
+        "section": "4.5.7",
+        "title": "Biosyntéza a metabolizmus bielkovín",
+        "pdfPageStart": 71,
+        "pdfPageEnd": 73,
+        "printedPageStart": 145,
+        "printedPageEnd": 148
+      },
+      {
+        "section": "4.5.8",
+        "title": "Enzýmová a hormonálna regulácia",
+        "pdfPageStart": 73,
+        "pdfPageEnd": 76,
+        "printedPageStart": 149,
+        "printedPageEnd": 154
+      },
+      {
+        "section": "5.",
+        "title": "Chemická výroba a chemický priemysel",
+        "pdfPageStart": 76,
+        "pdfPageEnd": 85,
+        "printedPageStart": 155,
+        "printedPageEnd": 172
+      },
+      {
+        "section": "5.5",
+        "title": "Chemická výroba a ochrana životného prostredia",
+        "pdfPageStart": 81,
+        "pdfPageEnd": 85,
+        "printedPageStart": 165,
+        "printedPageEnd": 172
+      },
+      {
+        "section": "6.",
+        "title": "Chémia v systéme všeobecných názorov na prírodu",
+        "pdfPageStart": 85,
+        "pdfPageEnd": 93,
+        "printedPageStart": 173,
+        "printedPageEnd": 188
+      },
+      {
+        "section": "LC",
+        "title": "Laboratórne cvičenia (1–15)",
+        "pdfPageStart": 93,
+        "pdfPageEnd": 115,
+        "printedPageStart": 189,
+        "printedPageEnd": 233
+      }
+    ]
+  },
+  {
+    "id": "chem-zmaturuj",
+    "subject": "Chemistry",
+    "category": "textbook",
+    "title": "Zmaturuj! z chémie",
+    "shortTitle": "Zmaturuj! z chémie",
+    "groupLabel": "Didaktis",
+    "relativePath": "chémia/Zmaturuj z chémie.pdf",
+    "driveId": "1qdd4V8Z9MWRw3CSZ1DRDoUS8dXdSVn7S",
+    "pages": 212,
+    "sizeBytes": 176252512,
+    "isSpread": false,
+    "pdfPageOffset": 2,
+    "toc": [
+      {
+        "section": "1.",
+        "title": "Chémia, látky a sústavy látok",
+        "pdfPageStart": 7,
+        "pdfPageEnd": 10,
+        "printedPageStart": 5,
+        "printedPageEnd": 8
+      },
+      {
+        "section": "2.",
+        "title": "Atóm a jeho stavba, periodická sústava prvkov",
+        "pdfPageStart": 11,
+        "pdfPageEnd": 17,
+        "printedPageStart": 9,
+        "printedPageEnd": 15
+      },
+      {
+        "section": "3.",
+        "title": "Štruktúra a vlastnosti prvkov a zlúčenín",
+        "pdfPageStart": 18,
+        "pdfPageEnd": 22,
+        "printedPageStart": 16,
+        "printedPageEnd": 20
+      },
+      {
+        "section": "4.",
+        "title": "Chemické reakcie a chemické rovnice",
+        "pdfPageStart": 23,
+        "pdfPageEnd": 25,
+        "printedPageStart": 21,
+        "printedPageEnd": 23
+      },
+      {
+        "section": "5.",
+        "title": "Reakčná kinetika",
+        "pdfPageStart": 26,
+        "pdfPageEnd": 28,
+        "printedPageStart": 24,
+        "printedPageEnd": 26
+      },
+      {
+        "section": "6.",
+        "title": "Termochémia",
+        "pdfPageStart": 29,
+        "pdfPageEnd": 31,
+        "printedPageStart": 27,
+        "printedPageEnd": 29
+      },
+      {
+        "section": "7.",
+        "title": "Chemická rovnováha",
+        "pdfPageStart": 32,
+        "pdfPageEnd": 38,
+        "printedPageStart": 30,
+        "printedPageEnd": 36
+      },
+      {
+        "section": "8.",
+        "title": "Dôležité veličiny v chémii, chemické výpočty",
+        "pdfPageStart": 39,
+        "pdfPageEnd": 52,
+        "printedPageStart": 37,
+        "printedPageEnd": 50
+      },
+      {
+        "section": "9.",
+        "title": "Anorganické látky a ich názvoslovie",
+        "pdfPageStart": 53,
+        "pdfPageEnd": 58,
+        "printedPageStart": 51,
+        "printedPageEnd": 56
+      },
+      {
+        "section": "10.",
+        "title": "Vodík, kyslík, vzácne plyny",
+        "pdfPageStart": 59,
+        "pdfPageEnd": 64,
+        "printedPageStart": 57,
+        "printedPageEnd": 62
+      },
+      {
+        "section": "11.",
+        "title": "Halogény",
+        "pdfPageStart": 65,
+        "pdfPageEnd": 67,
+        "printedPageStart": 63,
+        "printedPageEnd": 65
+      },
+      {
+        "section": "12.",
+        "title": "Chalkogény",
+        "pdfPageStart": 68,
+        "pdfPageEnd": 71,
+        "printedPageStart": 66,
+        "printedPageEnd": 69
+      },
+      {
+        "section": "13.",
+        "title": "Prvky p³ (dusík, fosfor)",
+        "pdfPageStart": 72,
+        "pdfPageEnd": 77,
+        "printedPageStart": 70,
+        "printedPageEnd": 75
+      },
+      {
+        "section": "14.",
+        "title": "Prvky p² (uhlík, kremík, cín, olovo)",
+        "pdfPageStart": 78,
+        "pdfPageEnd": 83,
+        "printedPageStart": 76,
+        "printedPageEnd": 81
+      },
+      {
+        "section": "15.",
+        "title": "Prvky p¹ (bór, hliník)",
+        "pdfPageStart": 84,
+        "pdfPageEnd": 87,
+        "printedPageStart": 82,
+        "printedPageEnd": 85
+      },
+      {
+        "section": "16.",
+        "title": "Prvky s",
+        "pdfPageStart": 88,
+        "pdfPageEnd": 93,
+        "printedPageStart": 86,
+        "printedPageEnd": 91
+      },
+      {
+        "section": "17.",
+        "title": "Prechodné prvky",
+        "pdfPageStart": 94,
+        "pdfPageEnd": 101,
+        "printedPageStart": 92,
+        "printedPageEnd": 99
+      },
+      {
+        "section": "18.",
+        "title": "Vnútorne prechodné prvky",
+        "pdfPageStart": 102,
+        "pdfPageEnd": 103,
+        "printedPageStart": 100,
+        "printedPageEnd": 101
+      },
+      {
+        "section": "19.",
+        "title": "Organické zlúčeniny a ich názvoslovie",
+        "pdfPageStart": 104,
+        "pdfPageEnd": 113,
+        "printedPageStart": 102,
+        "printedPageEnd": 111
+      },
+      {
+        "section": "20.",
+        "title": "Uhľovodíky",
+        "pdfPageStart": 114,
+        "pdfPageEnd": 123,
+        "printedPageStart": 112,
+        "printedPageEnd": 121
+      },
+      {
+        "section": "21.",
+        "title": "Halogénderiváty uhľovodíkov",
+        "pdfPageStart": 124,
+        "pdfPageEnd": 126,
+        "printedPageStart": 122,
+        "printedPageEnd": 124
+      },
+      {
+        "section": "22.",
+        "title": "Dusíkaté deriváty uhľovodíkov",
+        "pdfPageStart": 127,
+        "pdfPageEnd": 129,
+        "printedPageStart": 125,
+        "printedPageEnd": 127
+      },
+      {
+        "section": "23.",
+        "title": "Organokovové zlúčeniny",
+        "pdfPageStart": 130,
+        "pdfPageEnd": 131,
+        "printedPageStart": 128,
+        "printedPageEnd": 129
+      },
+      {
+        "section": "24.",
+        "title": "Hydroxyzlúčeniny a étery",
+        "pdfPageStart": 132,
+        "pdfPageEnd": 136,
+        "printedPageStart": 130,
+        "printedPageEnd": 134
+      },
+      {
+        "section": "25.",
+        "title": "Karbonylové zlúčeniny",
+        "pdfPageStart": 137,
+        "pdfPageEnd": 139,
+        "printedPageStart": 135,
+        "printedPageEnd": 137
+      },
+      {
+        "section": "26.",
+        "title": "Karboxylové kyseliny a ich deriváty",
+        "pdfPageStart": 140,
+        "pdfPageEnd": 147,
+        "printedPageStart": 138,
+        "printedPageEnd": 145
+      },
+      {
+        "section": "27.",
+        "title": "Heterocyklické zlúčeniny",
+        "pdfPageStart": 148,
+        "pdfPageEnd": 152,
+        "printedPageStart": 146,
+        "printedPageEnd": 150
+      },
+      {
+        "section": "28.",
+        "title": "Syntetické makromolekulové látky",
+        "pdfPageStart": 153,
+        "pdfPageEnd": 157,
+        "printedPageStart": 151,
+        "printedPageEnd": 155
+      },
+      {
+        "section": "29.",
+        "title": "Úvod do biochémie",
+        "pdfPageStart": 158,
+        "pdfPageEnd": 158,
+        "printedPageStart": 156,
+        "printedPageEnd": 156
+      },
+      {
+        "section": "30.",
+        "title": "Aminokyseliny, peptidy a bielkoviny",
+        "pdfPageStart": 159,
+        "pdfPageEnd": 165,
+        "printedPageStart": 157,
+        "printedPageEnd": 163
+      },
+      {
+        "section": "31.",
+        "title": "Sacharidy",
+        "pdfPageStart": 166,
+        "pdfPageEnd": 174,
+        "printedPageStart": 164,
+        "printedPageEnd": 172
+      },
+      {
+        "section": "32.",
+        "title": "Lipidy",
+        "pdfPageStart": 175,
+        "pdfPageEnd": 178,
+        "printedPageStart": 173,
+        "printedPageEnd": 176
+      },
+      {
+        "section": "33.",
+        "title": "Izoprenoidy",
+        "pdfPageStart": 179,
+        "pdfPageEnd": 182,
+        "printedPageStart": 177,
+        "printedPageEnd": 180
+      },
+      {
+        "section": "34.",
+        "title": "Alkaloidy",
+        "pdfPageStart": 183,
+        "pdfPageEnd": 184,
+        "printedPageStart": 181,
+        "printedPageEnd": 182
+      },
+      {
+        "section": "35.",
+        "title": "Nukleové kyseliny",
+        "pdfPageStart": 185,
+        "pdfPageEnd": 187,
+        "printedPageStart": 183,
+        "printedPageEnd": 185
+      },
+      {
+        "section": "36.",
+        "title": "Vitamíny",
+        "pdfPageStart": 188,
+        "pdfPageEnd": 190,
+        "printedPageStart": 186,
+        "printedPageEnd": 188
+      },
+      {
+        "section": "37.",
+        "title": "Enzýmy",
+        "pdfPageStart": 191,
+        "pdfPageEnd": 193,
+        "printedPageStart": 189,
+        "printedPageEnd": 191
+      },
+      {
+        "section": "38.",
+        "title": "Metabolizmus",
+        "pdfPageStart": 194,
+        "pdfPageEnd": 202,
+        "printedPageStart": 192,
+        "printedPageEnd": 200
+      }
+    ]
+  },
+  {
+    "id": "chem-doplnok",
+    "subject": "Chemistry",
+    "category": "supplement",
+    "title": "Doplnok – Základy chemického deja a jeho zákonitosti",
+    "shortTitle": "Doplnok – Chemický dej",
+    "groupLabel": "Doplnok",
+    "relativePath": "chémia/Doplnok anorganika.pdf",
+    "driveId": "1TyigoNOTNQ1i1h0G-2-Cbb935IFnVv9h",
+    "pages": 39,
+    "sizeBytes": 39192168,
+    "isSpread": true,
+    "pdfPageOffset": null,
+    "toc": [
+      {
+        "section": "1.",
+        "title": "Chemické reakcie a tepelná energia",
+        "pdfPageStart": 4,
+        "pdfPageEnd": 4,
+        "printedPageStart": 8,
+        "printedPageEnd": 9
+      },
+      {
+        "section": "2.",
+        "title": "Termochémia a termochemické zákony",
+        "pdfPageStart": 5,
+        "pdfPageEnd": 9,
+        "printedPageStart": 10,
+        "printedPageEnd": 18
+      },
+      {
+        "section": "2.1",
+        "title": "Exotermické a endotermické reakcie",
+        "pdfPageStart": 5,
+        "pdfPageEnd": 5,
+        "printedPageStart": 10,
+        "printedPageEnd": 11
+      },
+      {
+        "section": "2.2",
+        "title": "Reakčné teplo",
+        "pdfPageStart": 6,
+        "pdfPageEnd": 6,
+        "printedPageStart": 12,
+        "printedPageEnd": 13
+      },
+      {
+        "section": "2.3",
+        "title": "Termochemické rovnice",
+        "pdfPageStart": 7,
+        "pdfPageEnd": 7,
+        "printedPageStart": 14,
+        "printedPageEnd": 14
+      },
+      {
+        "section": "2.4",
+        "title": "Termochemické zákony (Hessov zákon)",
+        "pdfPageStart": 7,
+        "pdfPageEnd": 8,
+        "printedPageStart": 15,
+        "printedPageEnd": 16
+      },
+      {
+        "section": "2.5",
+        "title": "Tepelné javy pri rozpúšťaní tuhých látok",
+        "pdfPageStart": 8,
+        "pdfPageEnd": 9,
+        "printedPageStart": 17,
+        "printedPageEnd": 18
+      },
+      {
+        "section": "3.",
+        "title": "Základy chemickej kinetiky",
+        "pdfPageStart": 9,
+        "pdfPageEnd": 14,
+        "printedPageStart": 19,
+        "printedPageEnd": 28
+      },
+      {
+        "section": "3.2",
+        "title": "Rýchlosť chemických reakcií",
+        "pdfPageStart": 11,
+        "pdfPageEnd": 11,
+        "printedPageStart": 22,
+        "printedPageEnd": 23
+      },
+      {
+        "section": "3.3",
+        "title": "Faktory ovplyvňujúce rýchlosť reakcií",
+        "pdfPageStart": 12,
+        "pdfPageEnd": 14,
+        "printedPageStart": 24,
+        "printedPageEnd": 28
+      },
+      {
+        "section": "4.",
+        "title": "Chemická rovnováha",
+        "pdfPageStart": 14,
+        "pdfPageEnd": 18,
+        "printedPageStart": 29,
+        "printedPageEnd": 37
+      },
+      {
+        "section": "4.1",
+        "title": "Rovnovážna konštanta",
+        "pdfPageStart": 15,
+        "pdfPageEnd": 16,
+        "printedPageStart": 31,
+        "printedPageEnd": 32
+      },
+      {
+        "section": "4.2",
+        "title": "Faktory ovplyvňujúce chemickú rovnováhu",
+        "pdfPageStart": 16,
+        "pdfPageEnd": 18,
+        "printedPageStart": 33,
+        "printedPageEnd": 37
+      },
+      {
+        "section": "5.",
+        "title": "Redoxné reakcie",
+        "pdfPageStart": 19,
+        "pdfPageEnd": 23,
+        "printedPageStart": 38,
+        "printedPageEnd": 47
+      },
+      {
+        "section": "5.3",
+        "title": "Redoxné vlastnosti prvkov a rad napätia kovov",
+        "pdfPageStart": 20,
+        "pdfPageEnd": 20,
+        "printedPageStart": 40,
+        "printedPageEnd": 41
+      },
+      {
+        "section": "5.6",
+        "title": "Elektrolýza a zdroje elektrickej energie",
+        "pdfPageStart": 22,
+        "pdfPageEnd": 23,
+        "printedPageStart": 44,
+        "printedPageEnd": 47
+      },
+      {
+        "section": "6.",
+        "title": "Protolytické reakcie a pH",
+        "pdfPageStart": 24,
+        "pdfPageEnd": 26,
+        "printedPageStart": 48,
+        "printedPageEnd": 53
+      },
+      {
+        "section": "7.",
+        "title": "Zrážacie reakcie a súčin rozpustnosti",
+        "pdfPageStart": 27,
+        "pdfPageEnd": 28,
+        "printedPageStart": 54,
+        "printedPageEnd": 57
+      },
+      {
+        "section": "8.",
+        "title": "Riešenia otázok a úloh",
+        "pdfPageStart": 29,
+        "pdfPageEnd": 33,
+        "printedPageStart": 58,
+        "printedPageEnd": 67
+      },
+      {
+        "section": "9.",
+        "title": "Laboratórne práce",
+        "pdfPageStart": 34,
+        "pdfPageEnd": 38,
+        "printedPageStart": 68,
+        "printedPageEnd": 77
+      }
+    ]
+  }
+]

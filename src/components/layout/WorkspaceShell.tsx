@@ -247,7 +247,13 @@ export const WorkspaceShell = memo(function WorkspaceShell({
         }
         clearMotion(testCardEl.querySelector<HTMLElement>('.question-card-actions'));
       }
-      return;
+      return () => {
+        clearPendingDrawerTransition();
+        if (drawerInnerEl) {
+          drawerInnerEl.style.transition = '';
+          drawerInnerEl.style.height = '';
+        }
+      };
     }
 
     // Intra-test transitions (test-setup <-> test-active <-> test-review)
@@ -277,6 +283,14 @@ export const WorkspaceShell = memo(function WorkspaceShell({
       const actionsEl = testCardEl.querySelector<HTMLElement>('.question-card-actions');
       applyMotion(actionsEl, `actions-fade-${suffix}`);
     }
+
+    return () => {
+      clearPendingDrawerTransition();
+      if (drawerInnerEl) {
+        drawerInnerEl.style.transition = '';
+        drawerInnerEl.style.height = '';
+      }
+    };
   }, [hasHeaderControls, isStatsCollapsed, isTestSection, sectionKey]);
 
   useEffect(() => {

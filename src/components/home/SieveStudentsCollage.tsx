@@ -1,17 +1,17 @@
 import { memo, useCallback, useEffect, useRef, useState, type AnimationEvent } from 'react';
-import diplomaCutoutUrl from '../../assets/collage/diploma-cutout.png';
-import doctorWb1Url from '../../assets/collage/doctor-wb-1.png';
-import doctorWb2Url from '../../assets/collage/doctor-wb-2.png';
-import doctorWb3Url from '../../assets/collage/doctor-wb-3.png';
-import handGripSideUrl from '../../assets/collage/hand-grip-side.png';
-import strainerSideBackUrl from '../../assets/collage/strainer-side-back.png';
-import strainerSideFrontUrl from '../../assets/collage/strainer-side-front.png';
-import studentWb1Url from '../../assets/collage/student-wb-1.png';
-import studentWb2Url from '../../assets/collage/student-wb-2.png';
-import studentWb3Url from '../../assets/collage/student-wb-3.png';
-import studentWb4Url from '../../assets/collage/student-wb-4.png';
-import studentWb5Url from '../../assets/collage/student-wb-5.png';
-import studentWb6Url from '../../assets/collage/student-wb-6.png';
+import diplomaCutoutUrl from '../../assets/collage/diploma-cutout.webp';
+import doctorWb1Url from '../../assets/collage/doctor-wb-1.webp';
+import doctorWb2Url from '../../assets/collage/doctor-wb-2.webp';
+import doctorWb3Url from '../../assets/collage/doctor-wb-3.webp';
+import handGripSideUrl from '../../assets/collage/hand-grip-side.webp';
+import strainerSideBackUrl from '../../assets/collage/strainer-side-back.webp';
+import strainerSideFrontUrl from '../../assets/collage/strainer-side-front.webp';
+import studentWb1Url from '../../assets/collage/student-wb-1.webp';
+import studentWb2Url from '../../assets/collage/student-wb-2.webp';
+import studentWb3Url from '../../assets/collage/student-wb-3.webp';
+import studentWb4Url from '../../assets/collage/student-wb-4.webp';
+import studentWb5Url from '../../assets/collage/student-wb-5.webp';
+import studentWb6Url from '../../assets/collage/student-wb-6.webp';
 import { CollagePhoto } from './CollagePhoto.tsx';
 
 interface DropSlot {
@@ -91,7 +91,9 @@ function createRandomCycleLayout(): CycleLayout {
 
 export const SieveStudentsCollage = memo(function SieveStudentsCollage() {
   const stageRef = useRef<HTMLDivElement | null>(null);
-  const [isPaused, setIsPaused] = useState(false);
+  const [isPaused, setIsPaused] = useState(
+    () => typeof IntersectionObserver !== 'undefined',
+  );
   const [cycleLayout, setCycleLayout] = useState<CycleLayout>(createRandomCycleLayout);
 
   useEffect(() => {

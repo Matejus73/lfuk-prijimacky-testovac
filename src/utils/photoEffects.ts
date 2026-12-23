@@ -28,6 +28,39 @@ const SIN_15 = Math.sin((15 * Math.PI) / 180);
 const COS_75 = Math.cos((75 * Math.PI) / 180);
 const SIN_75 = Math.sin((75 * Math.PI) / 180);
 
+const PRINT_POW_LUT = new Float32Array(256);
+for (let i = 0; i < 256; i += 1) {
+  PRINT_POW_LUT[i] = Math.pow(i / 255, 0.6);
+}
+
+function plateHighlight(v: number, nonWhiteWeight: number): number {
+  return clamp01((v - 0.04) / 0.96) * (0.25 + 0.75 * nonWhiteWeight);
+}
+
+function screenCoverage(
+  x: number,
+  y: number,
+  printPitch: number,
+  aaPrint: number,
+  angleCos: number,
+  angleSin: number,
+  val: number,
+  ox: number,
+  oy: number,
+): number {
+  if (val <= 0.015) return 0;
+  const u = (x * angleCos + y * angleSin) / printPitch + ox;
+  const v = (-x * angleSin + y * angleCos) / printPitch + oy;
+  const fx = u - Math.floor(u) - 0.5;
+  const fy = v - Math.floor(v) - 0.5;
+  const dist = Math.sqrt(fx * fx + fy * fy);
+  const lutIdx = Math.min(255, Math.max(0, Math.round(val * 255)));
+  const rad = 0.64 * PRINT_POW_LUT[lutIdx];
+  const cov = 1 - smoothstep(rad - aaPrint, rad + aaPrint, dist);
+  const dotGain = smoothstep(0.015, 0.14, val);
+  return cov * dotGain;
+}
+
 function clamp01(value: number): number {
   return value <= 0 ? 0 : value >= 1 ? 1 : value;
 }
@@ -911,7 +944,7 @@ export function applyPhotoPixelEffects(
           const v = (-x * SIN_45 + y * COS_45) / comicPitch;
           const fx = u - Math.floor(u) - 0.5;
           const fy = v - Math.floor(v) - 0.5;
-          const dist = Math.hypot(fx, fy);
+          const dist = Math.sqrt(fx * fx + fy * fy);
           const dotRadius = 0.62 * Math.sqrt(darkness) * (0.35 + 0.65 * comic);
           const dotMask = 1 - smoothstep(dotRadius - aaComic, dotRadius + aaComic, dist);
           const inkOpacity = dotMask * comic * 0.92;
@@ -935,35 +968,14 @@ export function applyPhotoPixelEffects(
           const mRaw = invK > 0.005 ? clamp01((1 - g - kPlate * 0.65) / (1 - kPlate * 0.65)) : 0.7;
           const yRaw = invK > 0.005 ? clamp01((1 - b - kPlate * 0.65) / (1 - kPlate * 0.65)) : 0.7;
 
-          const plateHighlight = (v: number) =>
-            clamp01((v - 0.04) / 0.96) * (0.25 + 0.75 * nonWhiteWeight);
-          const cPlate = plateHighlight(cRaw);
-          const mPlate = plateHighlight(mRaw);
-          const yPlate = plateHighlight(yRaw);
+          const cPlate = plateHighlight(cRaw, nonWhiteWeight);
+          const mPlate = plateHighlight(mRaw, nonWhiteWeight);
+          const yPlate = plateHighlight(yRaw, nonWhiteWeight);
 
-          const screenCoverage = (
-            angleCos: number,
-            angleSin: number,
-            val: number,
-            ox: number,
-            oy: number,
-          ) => {
-            if (val <= 0.015) return 0;
-            const u = (x * angleCos + y * angleSin) / printPitch + ox;
-            const v = (-x * angleSin + y * angleCos) / printPitch + oy;
-            const fx = u - Math.floor(u) - 0.5;
-            const fy = v - Math.floor(v) - 0.5;
-            const dist = Math.hypot(fx, fy);
-            const rad = 0.64 * Math.pow(val, 0.6);
-            const cov = 1 - smoothstep(rad - aaPrint, rad + aaPrint, dist);
-            const dotGain = smoothstep(0.015, 0.14, val);
-            return cov * dotGain;
-          };
-
-          const covC = screenCoverage(COS_15, SIN_15, cPlate, 0.13, 0.07);
-          const covM = screenCoverage(COS_75, SIN_75, mPlate, 0.41, 0.29);
-          const covY = screenCoverage(1, 0, yPlate, 0.23, 0.53);
-          const covK = screenCoverage(COS_45, SIN_45, kPlate, 0.05, 0.37);
+          const covC = screenCoverage(x, y, printPitch, aaPrint, COS_15, SIN_15, cPlate, 0.13, 0.07);
+          const covM = screenCoverage(x, y, printPitch, aaPrint, COS_75, SIN_75, mPlate, 0.41, 0.29);
+          const covY = screenCoverage(x, y, printPitch, aaPrint, 1, 0, yPlate, 0.23, 0.53);
+          const covK = screenCoverage(x, y, printPitch, aaPrint, COS_45, SIN_45, kPlate, 0.05, 0.37);
 
           const paperR = 1 - 0.01 * nonWhiteWeight;
           const paperG = 1 - 0.015 * nonWhiteWeight;
@@ -1013,11 +1025,50 @@ interface CachedSourceData {
 }
 
 const sourceCache = new Map<string, Promise<CachedSourceData>>();
-const processedUrlCache = new Map<string, string>();
+const processedUrlCache = new Map<string, { url: string; isObjectUrl: boolean }>();
 const inFlightPixelCache = new Map<string, Promise<string>>();
 const outlinePathCache = new Map<string, string>();
 const MAX_PROCESSED_CACHE = 48;
 const MAX_OUTLINE_CACHE = 96;
+let pixelJobQueue: Promise<void> = Promise.resolve();
+
+function yieldToMainFrame(): Promise<void> {
+  if (typeof window === 'undefined') return Promise.resolve();
+  const sched = (window as Window & { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  if (typeof sched?.yield === 'function') {
+    return sched.yield();
+  }
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, 0);
+  });
+}
+
+function enqueuePixelJob<T>(job: () => Promise<T>): Promise<T> {
+  const next = pixelJobQueue.then(async () => {
+    await yieldToMainFrame();
+    return job();
+  });
+  pixelJobQueue = next.then(
+    () => undefined,
+    () => undefined,
+  );
+  return next;
+}
+
+function canvasToImageHref(canvas: HTMLCanvasElement): Promise<{ url: string; isObjectUrl: boolean }> {
+  if (typeof canvas.toBlob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => {
+        if (blob) {
+          resolve({ url: URL.createObjectURL(blob), isObjectUrl: true });
+        } else {
+          resolve({ url: canvas.toDataURL('image/png'), isObjectUrl: false });
+        }
+      }, 'image/png');
+    });
+  }
+  return Promise.resolve({ url: canvas.toDataURL('image/png'), isObjectUrl: false });
+}
 
 async function decodeImageSource(src: string): Promise<CachedSourceData> {
   const img = new Image();
@@ -1044,6 +1095,8 @@ async function decodeImageSource(src: string): Promise<CachedSourceData> {
   }
   natCtx.drawImage(img, 0, 0, naturalWidth, naturalHeight);
   const natPixels = natCtx.getImageData(0, 0, naturalWidth, naturalHeight).data;
+  natCanvas.width = 0;
+  natCanvas.height = 0;
   const alphaOnly = new Uint8Array(naturalWidth * naturalHeight);
   for (let i = 0, p = 3; i < alphaOnly.length; i += 1, p += 4) {
     alphaOnly[i] = natPixels[p];
@@ -1070,6 +1123,8 @@ async function decodeImageSource(src: string): Promise<CachedSourceData> {
       workCtx.drawImage(img, 0, 0, workWidth, workHeight);
       workSrcRgba = workCtx.getImageData(0, 0, workWidth, workHeight).data;
     }
+    workCanvas.width = 0;
+    workCanvas.height = 0;
   }
 
   return {
@@ -1085,7 +1140,10 @@ async function decodeImageSource(src: string): Promise<CachedSourceData> {
 export function getCachedSourceData(src: string): Promise<CachedSourceData> {
   let entry = sourceCache.get(src);
   if (!entry) {
-    entry = decodeImageSource(src);
+    entry = decodeImageSource(src).catch((error) => {
+      sourceCache.delete(src);
+      throw error;
+    });
     sourceCache.set(src, entry);
   }
   return entry;
@@ -1158,24 +1216,26 @@ export async function renderCutoutEffects(
   const dotScale = Math.round(Math.max(0.75, Math.min(7, rawDotScale)) * 4) / 4;
 
   const cacheKey = `${src}|g${effects.grayscale.toFixed(2)}|c${effects.celShade.toFixed(2)}|k${effects.comic.toFixed(2)}|p${effects.print.toFixed(2)}|ps${effects.printSize.toFixed(2)}|d${dotScale.toFixed(2)}`;
-  const cachedHref = processedUrlCache.get(cacheKey);
-  if (cachedHref) {
+  const cachedEntry = processedUrlCache.get(cacheKey);
+  if (cachedEntry) {
     return {
       naturalWidth: data.naturalWidth,
       naturalHeight: data.naturalHeight,
       outlinePath,
-      imageHref: cachedHref,
+      imageHref: cachedEntry.url,
     };
   }
 
   let pendingHref = inFlightPixelCache.get(cacheKey);
   if (!pendingHref) {
-    pendingHref = Promise.resolve().then(() => {
+    pendingHref = enqueuePixelJob(async () => {
       const canvas = document.createElement('canvas');
       canvas.width = data.workWidth;
       canvas.height = data.workHeight;
       const ctx = canvas.getContext('2d');
       if (!ctx) {
+        canvas.width = 0;
+        canvas.height = 0;
         return src;
       }
 
@@ -1190,15 +1250,22 @@ export async function renderCutoutEffects(
       });
       ctx.putImageData(outImg, 0, 0);
 
-      const href = canvas.toDataURL('image/png');
+      const generated = await canvasToImageHref(canvas);
+      canvas.width = 0;
+      canvas.height = 0;
+
       if (processedUrlCache.size >= MAX_PROCESSED_CACHE) {
         const oldestKey = processedUrlCache.keys().next().value;
         if (oldestKey !== undefined) {
+          const evicted = processedUrlCache.get(oldestKey);
           processedUrlCache.delete(oldestKey);
+          if (evicted?.isObjectUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+            URL.revokeObjectURL(evicted.url);
+          }
         }
       }
-      processedUrlCache.set(cacheKey, href);
-      return href;
+      processedUrlCache.set(cacheKey, generated);
+      return generated.url;
     }).finally(() => {
       inFlightPixelCache.delete(cacheKey);
     });

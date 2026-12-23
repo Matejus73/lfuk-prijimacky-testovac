@@ -22,6 +22,7 @@ import {
   GraduationCap,
   Home,
   Image,
+  Library,
   ListChecks,
   Moon,
   PanelLeft,
@@ -84,6 +85,17 @@ export function SchoolIcon({ className = 'h-4 w-4', strokeWidth = 2 }: IconProps
 export function LearnIcon({ className = 'h-4 w-4', strokeWidth = 2 }: IconProps) {
   return (
     <BookOpen
+      aria-hidden="true"
+      className={className}
+      strokeWidth={strokeWidth}
+      style={iconStyle(strokeWidth)}
+    />
+  );
+}
+
+export function LibraryIcon({ className = 'h-4 w-4', strokeWidth = 2 }: IconProps) {
+  return (
+    <Library
       aria-hidden="true"
       className={className}
       strokeWidth={strokeWidth}

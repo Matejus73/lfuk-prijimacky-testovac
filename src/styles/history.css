@@ -158,10 +158,10 @@
     background: linear-gradient(
       180deg,
       color-mix(in srgb, var(--background) var(--history-scroll-shade-opacity), transparent) 0%,
-      color-mix(in srgb, var(--background) calc(var(--history-scroll-shade-opacity) * 0.72), transparent) 18%,
-      color-mix(in srgb, var(--background) calc(var(--history-scroll-shade-opacity) * 0.42), transparent) 40%,
-      color-mix(in srgb, var(--background) calc(var(--history-scroll-shade-opacity) * 0.19), transparent) 62%,
-      color-mix(in srgb, var(--background) calc(var(--history-scroll-shade-opacity) * 0.06), transparent) 82%,
+      color-mix(in srgb, var(--background) calc(var(--history-scroll-shade-opacity) * var(--history-scroll-shade-alpha-1, 0.76)), transparent) 18%,
+      color-mix(in srgb, var(--background) calc(var(--history-scroll-shade-opacity) * var(--history-scroll-shade-alpha-2, 0.53)), transparent) 40%,
+      color-mix(in srgb, var(--background) calc(var(--history-scroll-shade-opacity) * var(--history-scroll-shade-alpha-3, 0.32)), transparent) 62%,
+      color-mix(in srgb, var(--background) calc(var(--history-scroll-shade-opacity) * var(--history-scroll-shade-alpha-4, 0.14)), transparent) 82%,
       transparent 100%
     );
   }
@@ -171,10 +171,10 @@
     background: linear-gradient(
       0deg,
       color-mix(in srgb, var(--background) var(--history-scroll-shade-opacity), transparent) 0%,
-      color-mix(in srgb, var(--background) calc(var(--history-scroll-shade-opacity) * 0.72), transparent) 18%,
-      color-mix(in srgb, var(--background) calc(var(--history-scroll-shade-opacity) * 0.42), transparent) 40%,
-      color-mix(in srgb, var(--background) calc(var(--history-scroll-shade-opacity) * 0.19), transparent) 62%,
-      color-mix(in srgb, var(--background) calc(var(--history-scroll-shade-opacity) * 0.06), transparent) 82%,
+      color-mix(in srgb, var(--background) calc(var(--history-scroll-shade-opacity) * var(--history-scroll-shade-alpha-1, 0.76)), transparent) 18%,
+      color-mix(in srgb, var(--background) calc(var(--history-scroll-shade-opacity) * var(--history-scroll-shade-alpha-2, 0.53)), transparent) 40%,
+      color-mix(in srgb, var(--background) calc(var(--history-scroll-shade-opacity) * var(--history-scroll-shade-alpha-3, 0.32)), transparent) 62%,
+      color-mix(in srgb, var(--background) calc(var(--history-scroll-shade-opacity) * var(--history-scroll-shade-alpha-4, 0.14)), transparent) 82%,
       transparent 100%
     );
   }

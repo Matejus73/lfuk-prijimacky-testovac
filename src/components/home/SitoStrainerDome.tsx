@@ -1,11 +1,9 @@
-import { memo, useEffect, useRef } from 'react';
-import sitoStrainerDomeUrl from '../../assets/collage/sito-strainer-dome.png';
+import { memo, useEffect, useRef, useSyncExternalStore } from 'react';
+import sitoStrainerDomeUrl from '../../assets/collage/sito-strainer-dome.webp';
 import {
-  DEBUG_SETTINGS_APPLIED_EVENT,
   getAppliedPhotoEffects,
-  type DebugSettingsAppliedDetail,
-  type PhotoEffectSettings,
-} from '../../utils/debugSettings.ts';
+  subscribeDebugSettingsApplied,
+} from '../../utils/debugSettingsCore.ts';
 import { applyPhotoPixelEffects } from '../../utils/photoEffects.ts';
 
 const SIEVE_BOWL_HEIGHT = 0.85;
@@ -41,7 +39,12 @@ interface SitoStrainerDomeProps {
 
 export const SitoStrainerDome = memo(function SitoStrainerDome({ className }: SitoStrainerDomeProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const photoEffectsRef = useRef<PhotoEffectSettings>(getAppliedPhotoEffects());
+  const photoEffects = useSyncExternalStore(
+    subscribeDebugSettingsApplied,
+    getAppliedPhotoEffects,
+    getAppliedPhotoEffects,
+  );
+  const imgRef = useRef<HTMLImageElement | null>(null);
 
   useEffect(() => {
     const outCanvas = canvasRef.current;
@@ -49,20 +52,19 @@ export const SitoStrainerDome = memo(function SitoStrainerDome({ className }: Si
     const outCtx = outCanvas.getContext('2d');
     if (!outCtx) return;
 
-    const uvCanvas = document.createElement('canvas');
-    uvCanvas.width = DOME_W;
-    uvCanvas.height = UV_H;
-    const uvCtx = uvCanvas.getContext('2d');
-    if (!uvCtx) return;
-
-    const domeImg = new Image();
-    domeImg.decoding = 'async';
     let disposed = false;
-    let rafId = 0;
+    let hasDrawnOnce = false;
 
     const draw = () => {
-      rafId = 0;
-      if (disposed || !domeImg.complete || domeImg.naturalWidth === 0) return;
+      const domeImg = imgRef.current;
+      if (disposed || !domeImg || !domeImg.complete || domeImg.naturalWidth === 0) return;
+      hasDrawnOnce = true;
+
+      const uvCanvas = document.createElement('canvas');
+      uvCanvas.width = DOME_W;
+      uvCanvas.height = UV_H;
+      const uvCtx = uvCanvas.getContext('2d');
+      if (!uvCtx) return;
 
       const bowlHeight = SIEVE_BOWL_HEIGHT;
       uvCtx.clearRect(0, 0, DOME_W, UV_H);
@@ -82,21 +84,23 @@ export const SitoStrainerDome = memo(function SitoStrainerDome({ className }: Si
         uvCtx.drawImage(domeImg, iu, 0, 1, DOME_H, iu, yTop, 1, dstH);
       }
 
-      const fx = photoEffectsRef.current;
       if (
-        fx.targets.logoSifter &&
-        (fx.grayscale > 0.005 || fx.celShade > 0.005 || fx.comic > 0.005 || fx.print > 0.005)
+        photoEffects.targets.logoSifter &&
+        (photoEffects.grayscale > 0.005 ||
+          photoEffects.celShade > 0.005 ||
+          photoEffects.comic > 0.005 ||
+          photoEffects.print > 0.005)
       ) {
         const srcImgData = uvCtx.getImageData(0, 0, DOME_W, UV_H);
         const dstImgData = uvCtx.createImageData(DOME_W, UV_H);
         const rect = outCanvas.getBoundingClientRect();
         const dotScale = rect.width > 16 ? OUT_W / rect.width : 3;
         applyPhotoPixelEffects(srcImgData.data, dstImgData.data, DOME_W, UV_H, {
-          grayscale: fx.grayscale,
-          celShade: fx.celShade,
-          comic: fx.comic,
-          print: fx.print,
-          printSize: fx.printSize,
+          grayscale: photoEffects.grayscale,
+          celShade: photoEffects.celShade,
+          comic: photoEffects.comic,
+          print: photoEffects.print,
+          printSize: photoEffects.printSize,
           dotScale,
         });
         uvCtx.putImageData(dstImgData, 0, 0);
@@ -119,36 +123,38 @@ export const SitoStrainerDome = memo(function SitoStrainerDome({ className }: Si
       outCtx.imageSmoothingQuality = 'high';
       outCtx.drawImage(uvCanvas, 0, 0);
       outCtx.restore();
+
+      uvCanvas.width = 0;
+      uvCanvas.height = 0;
     };
 
-    const scheduleDraw = () => {
-      if (rafId !== 0 || disposed) return;
-      rafId = window.requestAnimationFrame(draw);
-    };
-
-    domeImg.onload = draw;
-    domeImg.src = sitoStrainerDomeUrl;
-    if (domeImg.complete) {
+    let domeImg = imgRef.current;
+    if (!domeImg) {
+      domeImg = new Image();
+      domeImg.decoding = 'async';
+      imgRef.current = domeImg;
+      domeImg.onload = () => {
+        if (!hasDrawnOnce) draw();
+      };
+      domeImg.src = sitoStrainerDomeUrl;
+      if (domeImg.complete && domeImg.naturalWidth > 0) {
+        draw();
+      }
+    } else if (domeImg.complete && domeImg.naturalWidth > 0) {
       draw();
+    } else {
+      domeImg.onload = () => {
+        if (!hasDrawnOnce) draw();
+      };
     }
 
-    const handleSettingsApplied = (event: Event) => {
-      const detail = (event as CustomEvent<DebugSettingsAppliedDetail>).detail;
-      if (detail?.photoEffects) {
-        photoEffectsRef.current = detail.photoEffects;
-        scheduleDraw();
-      }
-    };
-
-    window.addEventListener(DEBUG_SETTINGS_APPLIED_EVENT, handleSettingsApplied);
     return () => {
       disposed = true;
-      if (rafId !== 0) {
-        window.cancelAnimationFrame(rafId);
+      if (imgRef.current) {
+        imgRef.current.onload = null;
       }
-      window.removeEventListener(DEBUG_SETTINGS_APPLIED_EVENT, handleSettingsApplied);
     };
-  }, []);
+  }, [photoEffects]);
 
   return (
     <canvas

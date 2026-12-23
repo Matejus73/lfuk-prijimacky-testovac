@@ -1,6 +1,6 @@
-import { memo, useState } from 'react';
-import stampFreeImg from '../../assets/stamp-free.png';
-import stampSitoImg from '../../assets/stamp-sito.png';
+import { memo, useEffect, useRef, useState } from 'react';
+import stampFreeImg from '../../assets/stamp-free.webp';
+import stampSitoImg from '../../assets/stamp-sito.webp';
 
 function FadeStampImage({
   className,
@@ -9,15 +9,20 @@ function FadeStampImage({
   className: string;
   src: string;
 }) {
-  const [isLoaded, setIsLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const isLoaded = loadedSrc === src;
+
+  useEffect(() => {
+    const node = imgRef.current;
+    if (node && node.complete && node.naturalWidth > 0) {
+      setLoadedSrc(src);
+    }
+  }, [src]);
 
   return (
     <img
-      ref={(node) => {
-        if (node && node.complete && node.naturalWidth > 0 && !isLoaded) {
-          setIsLoaded(true);
-        }
-      }}
+      ref={imgRef}
       className={`${className} media-fade-img ${isLoaded ? 'media-fade-img-loaded' : ''}`.trim()}
       src={src}
       alt=""
@@ -25,15 +30,19 @@ function FadeStampImage({
       draggable={false}
       loading="lazy"
       decoding="async"
-      onLoad={() => setIsLoaded(true)}
+      onLoad={() => setLoadedSrc(src)}
     />
   );
 }
 
 export const FreeTrialStamp = memo(function FreeTrialStamp() {
-  return <FadeStampImage className="home-pricing-stamp home-pricing-stamp-free" src={stampFreeImg} />;
+  return (
+    <FadeStampImage className="home-pricing-stamp home-pricing-stamp-free" src={stampFreeImg} />
+  );
 });
 
 export const FullSitoStamp = memo(function FullSitoStamp() {
-  return <FadeStampImage className="home-pricing-stamp home-pricing-stamp-sito" src={stampSitoImg} />;
+  return (
+    <FadeStampImage className="home-pricing-stamp home-pricing-stamp-sito" src={stampSitoImg} />
+  );
 });

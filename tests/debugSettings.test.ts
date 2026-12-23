@@ -9,6 +9,7 @@ import {
   buildFakeStats,
   buildFakeTestHistory,
   clampHistoryEdgeSoftness,
+  clampHistoryEdgeSmoothness,
   clampLineWidth,
   clampPhotoCelShade,
   clampPhotoComic,
@@ -29,6 +30,7 @@ import {
   DEFAULT_ACCENT_COLOR,
   DEFAULT_HERO_PHOTO_OUTLINE_COLOR,
   DEFAULT_HISTORY_EDGE_SOFTNESS,
+  DEFAULT_HISTORY_EDGE_SMOOTHNESS,
   DEFAULT_LIGHT_HERO_PHOTO_OUTLINE_COLOR,
   DEFAULT_LIGHT_TICKET_COLOR,
   DEFAULT_LIGHT_TICKET_TITLE_COLOR,
@@ -80,12 +82,13 @@ describe('debugSettings', () => {
       lightTicketTitleColor: DEFAULT_LIGHT_TICKET_TITLE_COLOR,
       rimlight: false,
       fakeStats: true,
-      releaseVersion: true,
+      releaseVersion: false,
       shellPadding: DEFAULT_SHELL_PADDING,
       lineThick: DEFAULT_LINE_THICK,
       lineMedium: DEFAULT_LINE_MEDIUM,
       lineLight: DEFAULT_LINE_LIGHT,
       historyEdgeSoftness: DEFAULT_HISTORY_EDGE_SOFTNESS,
+      historyEdgeSmoothness: DEFAULT_HISTORY_EDGE_SMOOTHNESS,
       photoOutline: DEFAULT_PHOTO_OUTLINE,
       photoOutlineSmoothness: DEFAULT_PHOTO_OUTLINE_SMOOTHNESS,
       photoOutlineColor: DEFAULT_PHOTO_OUTLINE_COLOR,
@@ -117,6 +120,10 @@ describe('debugSettings', () => {
     assert.equal(clampHistoryEdgeSoftness(-10), 0);
     assert.equal(clampHistoryEdgeSoftness(120), 80);
     assert.equal(clampHistoryEdgeSoftness(42.4), 42);
+    assert.equal(DEFAULT_HISTORY_EDGE_SMOOTHNESS, 70);
+    assert.equal(clampHistoryEdgeSmoothness(-5), 0);
+    assert.equal(clampHistoryEdgeSmoothness(150), 100);
+    assert.equal(clampHistoryEdgeSmoothness(64.6), 65);
 
     // Thumb angle clamps and defaults
     assert.equal(DEFAULT_THUMB_TOP_MAX_ANGLE, 32);
@@ -228,6 +235,7 @@ describe('debugSettings', () => {
         lineMedium: 2,
         lineLight: 1.5,
         historyEdgeSoftness: 28,
+        historyEdgeSmoothness: 70,
         photoOutline: 8.5,
         photoOutlineSmoothness: 0.12,
         photoOutlineColor: '#f4f3ef',
@@ -263,6 +271,7 @@ describe('debugSettings', () => {
         lineMedium: 2,
         lineLight: 1.5,
         historyEdgeSoftness: 28,
+        historyEdgeSmoothness: 70,
         photoOutline: 8.5,
         photoOutlineSmoothness: 0.12,
         photoOutlineColor: '#f4f3ef',

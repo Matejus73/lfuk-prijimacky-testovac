@@ -1,5 +1,7 @@
 import {
+  lazy,
   memo,
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -18,13 +20,10 @@ import type {
   QuestionFlag,
   QuestionFlagColor,
   QuestionStats,
+  StudyMaterialLink,
   Subject,
 } from '../../types.ts';
 import { getKnowledgeLabel, getRealKnowledgeState } from '../../utils/scoringUtils.ts';
-import {
-  getQuestionSourceImages,
-  preloadSourceImage,
-} from '../../utils/sourceImageUtils.ts';
 import {
   useMotionClass,
   useMotionRef,
@@ -44,9 +43,14 @@ import {
   ReviseIcon,
 } from '../common/Icons.tsx';
 import { FieldResizeHandle } from './FieldResizeHandle.tsx';
+import type { PdfReaderRequest } from '../study/PdfViewerDialog.tsx';
+import { StudyLinksDrawer } from '../study/StudyLinksDrawer.tsx';
 import { QuestionNavigation } from './QuestionNavigation.tsx';
 import { QuestionOptionList } from './QuestionOptionList.tsx';
-import { SourceImageSlot } from './SourceImageSlot.tsx';
+
+const SourceImageSlot = lazy(() =>
+  import('./SourceImageSlot.tsx').then((mod) => ({ default: mod.SourceImageSlot })),
+);
 
 export interface QuestionCardEmptyState {
   title: string;
@@ -95,6 +99,8 @@ interface QuestionCardProps {
   isRevisionMode?: boolean;
   contentOnly?: boolean;
   isReleaseVersion?: boolean;
+  studyLinks?: readonly StudyMaterialLink[];
+  onOpenStudyReader?: (request: PdfReaderRequest) => void;
 }
 
 const SUBJECT_ORDER: Record<Subject, number> = {
@@ -149,6 +155,8 @@ export const QuestionCard = memo(function QuestionCard({
   isRevisionMode = false,
   contentOnly = false,
   isReleaseVersion = false,
+  studyLinks,
+  onOpenStudyReader,
 }: QuestionCardProps) {
   const [areSourceImagesHidden, setAreSourceImagesHidden] = useState(false);
   const [isEditScrolled, setIsEditScrolled] = useState(false);
@@ -162,20 +170,27 @@ export const QuestionCard = memo(function QuestionCard({
     optionHeight: number;
     bottomGap: number;
   } | null>(null);
+  const currentQuestionKey = `${currentSubject}:${currentQuestion.id}`;
   const [fieldCustomHeights, setFieldCustomHeights] = useState<{
-    questionId: string;
+    questionKey: string;
     questionHeight: number | null;
     optionHeights: Record<string, number>;
   }>({
-    questionId: currentQuestion.id,
+    questionKey: currentQuestionKey,
     questionHeight: null,
     optionHeights: {},
   });
+  const [resolvedSourceImages, setResolvedSourceImages] = useState<{
+    key: string;
+    questionImage?: string;
+    answerKeyImage?: string;
+  } | null>(null);
 
   const editShellRef = useRef<HTMLDivElement>(null);
   const editScrollBodyRef = useRef<HTMLDivElement>(null);
   const editContentRef = useRef<HTMLDivElement>(null);
   const editScrollRafRef = useRef<number | null>(null);
+  const editSizeRafRef = useRef<number | null>(null);
   const sourceImagesRef = useRef<HTMLDivElement>(null);
   const imagesToggleRef = useRef<HTMLDivElement>(null);
   const sectionOverrideRef = useRef<HTMLDivElement>(null);
@@ -195,7 +210,15 @@ export const QuestionCard = memo(function QuestionCard({
   const setEditContentNode = useCallback(
     (node: HTMLDivElement | null) => {
       editContentRef.current = node;
-      return contentMotionRef(node);
+      const cleanup = contentMotionRef(node);
+      return () => {
+        if (editContentRef.current === node) {
+          editContentRef.current = null;
+        }
+        if (typeof cleanup === 'function') {
+          cleanup();
+        }
+      };
     },
     [contentMotionRef],
   );
@@ -218,10 +241,13 @@ export const QuestionCard = memo(function QuestionCard({
 
   const activeSubject = editingQuestion?.subject ?? currentQuestion.subject;
   const activeQuestionId = editingQuestion?.id ?? currentQuestion.id;
-  const { questionImage, answerKeyImage } = getQuestionSourceImages(
-    activeSubject,
-    activeQuestionId,
-  );
+  const sourceImagesKey = `${activeSubject}:${activeQuestionId}`;
+  const currentSourceImages =
+    isEditing && !isReleaseVersion && resolvedSourceImages?.key === sourceImagesKey
+      ? resolvedSourceImages
+      : null;
+  const questionImage = currentSourceImages?.questionImage;
+  const answerKeyImage = currentSourceImages?.answerKeyImage;
   const hasSourceImages = Boolean(questionImage || answerKeyImage);
   const showSourceImages = isEditing && !areSourceImagesHidden && hasSourceImages;
   const showImagesToggle = isEditing && hasSourceImages;
@@ -231,25 +257,31 @@ export const QuestionCard = memo(function QuestionCard({
   );
 
   useEffect(() => {
-    if (!questionImage && !answerKeyImage) return;
-    const preload = () => {
-      if (questionImage) {
-        void preloadSourceImage(questionImage);
-      }
-      if (answerKeyImage) {
-        void preloadSourceImage(answerKeyImage);
-      }
-    };
-    if (isEditing) {
-      preload();
-      return;
-    }
-    // Defer speculative image preloading off active question-switch frames
-    const timerId = window.setTimeout(preload, 450);
+    if (!isEditing || isReleaseVersion) return;
+    let cancelled = false;
+
+    void import('../../utils/sourceImageUtils.ts').then(
+      ({ getQuestionSourceImages, preloadSourceImage }) => {
+        if (cancelled) return;
+        const images = getQuestionSourceImages(activeSubject, activeQuestionId);
+        setResolvedSourceImages({
+          key: sourceImagesKey,
+          questionImage: images.questionImage,
+          answerKeyImage: images.answerKeyImage,
+        });
+        if (images.questionImage) {
+          void preloadSourceImage(images.questionImage);
+        }
+        if (images.answerKeyImage) {
+          void preloadSourceImage(images.answerKeyImage);
+        }
+      },
+    );
+
     return () => {
-      window.clearTimeout(timerId);
+      cancelled = true;
     };
-  }, [answerKeyImage, isEditing, questionImage]);
+  }, [activeQuestionId, activeSubject, isEditing, isReleaseVersion, sourceImagesKey]);
 
   useEffect(() => {
     if (!isFlagMenuOpen) return;
@@ -375,16 +407,31 @@ export const QuestionCard = memo(function QuestionCard({
     const shell = editShellRef.current;
     if (!shell || typeof ResizeObserver === 'undefined') return;
 
-    const observer = new ResizeObserver(computeEditFieldSizes);
+    const scheduleMeasure = () => {
+      if (editSizeRafRef.current !== null) return;
+      editSizeRafRef.current = window.requestAnimationFrame(() => {
+        editSizeRafRef.current = null;
+        computeEditFieldSizes();
+      });
+    };
+
+    const observer = new ResizeObserver(scheduleMeasure);
     observer.observe(shell);
     if (sourceImagesRef.current) {
       observer.observe(sourceImagesRef.current);
+    }
+    if (imagesToggleRef.current) {
+      observer.observe(imagesToggleRef.current);
     }
     if (sectionOverrideRef.current) {
       observer.observe(sectionOverrideRef.current);
     }
 
     return () => {
+      if (editSizeRafRef.current !== null) {
+        window.cancelAnimationFrame(editSizeRafRef.current);
+        editSizeRafRef.current = null;
+      }
       observer.disconnect();
     };
   }, [computeEditFieldSizes, isEditing, questionImage, answerKeyImage]);
@@ -461,29 +508,29 @@ export const QuestionCard = memo(function QuestionCard({
     isEditing && editingQuestion ? editingQuestion.question : currentQuestion.question;
 
   const activeCustomQuestionHeight =
-    isEditing && fieldCustomHeights.questionId === currentQuestion.id
+    isEditing && fieldCustomHeights.questionKey === currentQuestionKey
       ? fieldCustomHeights.questionHeight
       : null;
   const activeCustomOptionHeights =
-    isEditing && fieldCustomHeights.questionId === currentQuestion.id
+    isEditing && fieldCustomHeights.questionKey === currentQuestionKey
       ? fieldCustomHeights.optionHeights
       : undefined;
 
   const handleResizeQuestionField = useCallback(
     (nextHeight: number | null) => {
       setFieldCustomHeights((prev) => ({
-        questionId: currentQuestion.id,
+        questionKey: currentQuestionKey,
         questionHeight: nextHeight,
-        optionHeights: prev.questionId === currentQuestion.id ? prev.optionHeights : {},
+        optionHeights: prev.questionKey === currentQuestionKey ? prev.optionHeights : {},
       }));
     },
-    [currentQuestion.id],
+    [currentQuestionKey],
   );
 
   const handleResizeOptionField = useCallback(
     (label: string, nextHeight: number | null) => {
       setFieldCustomHeights((prev) => {
-        const baseOptions = prev.questionId === currentQuestion.id ? prev.optionHeights : {};
+        const baseOptions = prev.questionKey === currentQuestionKey ? prev.optionHeights : {};
         const nextOptions = { ...baseOptions };
         if (nextHeight === null) {
           delete nextOptions[label];
@@ -491,13 +538,13 @@ export const QuestionCard = memo(function QuestionCard({
           nextOptions[label] = nextHeight;
         }
         return {
-          questionId: currentQuestion.id,
-          questionHeight: prev.questionId === currentQuestion.id ? prev.questionHeight : null,
+          questionKey: currentQuestionKey,
+          questionHeight: prev.questionKey === currentQuestionKey ? prev.questionHeight : null,
           optionHeights: nextOptions,
         };
       });
     },
-    [currentQuestion.id],
+    [currentQuestionKey],
   );
 
   const shellStyle = {
@@ -610,8 +657,9 @@ export const QuestionCard = memo(function QuestionCard({
           {isReleaseVersion ? (
             <IconButton
               onClick={() => {}}
-              title="Write note"
-              ariaLabel="Write note"
+              disabled
+              title="Notes coming soon"
+              ariaLabel="Notes coming soon"
             >
               <NotesIcon />
             </IconButton>
@@ -702,28 +750,30 @@ export const QuestionCard = memo(function QuestionCard({
                     {hasSourceImages && (
                       <div ref={sourceImagesRef} className="edit-source-images">
                         <div className="edit-source-grid">
-                          {questionImage && (
-                            <div className="edit-source-col-question">
-                              <SourceImageSlot
-                                key={questionImage}
-                                src={questionImage}
-                                alt="Original question source"
-                                variant="question"
-                                placeholderLabel="Loading question image..."
-                              />
-                            </div>
-                          )}
-                          {answerKeyImage && (
-                            <div className="edit-source-col-key">
-                              <SourceImageSlot
-                                key={answerKeyImage}
-                                src={answerKeyImage}
-                                alt="Original answer key source"
-                                variant="key"
-                                placeholderLabel="Loading answer key..."
-                              />
-                            </div>
-                          )}
+                          <Suspense fallback={null}>
+                            {questionImage && (
+                              <div className="edit-source-col-question">
+                                <SourceImageSlot
+                                  key={questionImage}
+                                  src={questionImage}
+                                  alt="Original question source"
+                                  variant="question"
+                                  placeholderLabel="Loading question image..."
+                                />
+                              </div>
+                            )}
+                            {answerKeyImage && (
+                              <div className="edit-source-col-key">
+                                <SourceImageSlot
+                                  key={answerKeyImage}
+                                  src={answerKeyImage}
+                                  alt="Original answer key source"
+                                  variant="key"
+                                  placeholderLabel="Loading answer key..."
+                                />
+                              </div>
+                            )}
+                          </Suspense>
                         </div>
                       </div>
                     )}
@@ -1010,6 +1060,16 @@ export const QuestionCard = memo(function QuestionCard({
           aria-hidden="true"
         />
       </div>
+
+        {!emptyState && !isEditing && studyLinks && studyLinks.length > 0 && onOpenStudyReader && (
+          <div className="shrink-0 pb-2.5">
+            <StudyLinksDrawer
+              questionId={currentQuestion.id}
+              links={studyLinks}
+              onOpenReader={onOpenStudyReader}
+            />
+          </div>
+        )}
 
         {!emptyState && (
           <QuestionNavigation

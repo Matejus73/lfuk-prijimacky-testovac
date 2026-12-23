@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import '../../styles/pages.css';
+import '../../styles/schools.css';
 import type { AppMode, SchoolDefinition, SchoolId } from '../../types.ts';
 import { CheckIcon, PlayIcon, SchoolIcon, TestIcon } from '../common/Icons.tsx';
 
@@ -38,11 +38,11 @@ export const SchoolsView = memo(function SchoolsView({
             </p>
           </div>
           <div className="schools-summary-pills">
-            <span className="home-badge home-badge-highlight">
+            <span className="school-badge school-badge-highlight">
               {availableCount} Available
             </span>
             {comingSoonCount > 0 && (
-              <span className="home-badge">
+              <span className="school-badge">
                 {comingSoonCount} Coming soon
               </span>
             )}
@@ -58,24 +58,23 @@ export const SchoolsView = memo(function SchoolsView({
               <article
                 key={school.id}
                 role="listitem"
-                aria-disabled={!isAvailable}
                 className={`school-card ${
                   isSelected ? 'school-card-selected' : ''
                 } ${!isAvailable ? 'school-card-disabled' : ''}`.trim()}
               >
                 <div className="school-card-top">
-                  <span className="home-badge">
+                  <span className="school-badge">
                     {school.country} · {school.city}
                   </span>
                   {isSelected ? (
-                    <span className="home-badge home-badge-highlight">
+                    <span className="school-badge school-badge-highlight">
                       <CheckIcon className="h-3 w-3 shrink-0" />
                       <span>Training</span>
                     </span>
                   ) : isAvailable ? (
-                    <span className="home-badge">Available</span>
+                    <span className="school-badge">Available</span>
                   ) : (
-                    <span className="home-badge school-badge-soon">Coming soon</span>
+                    <span className="school-badge school-badge-soon">Coming soon</span>
                   )}
                 </div>
 
@@ -112,7 +111,7 @@ export const SchoolsView = memo(function SchoolsView({
                         <button
                           type="button"
                           onClick={() => onLaunchMode('practice')}
-                          className="home-btn home-btn-primary school-card-btn cursor-pointer"
+                          className="school-btn school-btn-primary school-card-btn cursor-pointer"
                         >
                           <PlayIcon className="h-3.5 w-3.5 shrink-0" />
                           <span>Practice</span>
@@ -120,7 +119,7 @@ export const SchoolsView = memo(function SchoolsView({
                         <button
                           type="button"
                           onClick={() => onLaunchMode('test')}
-                          className="home-btn home-btn-secondary school-card-btn cursor-pointer"
+                          className="school-btn school-btn-secondary school-card-btn cursor-pointer"
                         >
                           <TestIcon className="h-3.5 w-3.5 shrink-0" />
                           <span>Open Test</span>
@@ -130,7 +129,7 @@ export const SchoolsView = memo(function SchoolsView({
                       <button
                         type="button"
                         onClick={() => onSelectSchool(school.id)}
-                        className="home-btn home-btn-primary school-card-btn cursor-pointer"
+                        className="school-btn school-btn-primary school-card-btn cursor-pointer"
                       >
                         <span>Train for {school.shortName}</span>
                       </button>
@@ -139,7 +138,7 @@ export const SchoolsView = memo(function SchoolsView({
                     <button
                       type="button"
                       disabled
-                      className="home-btn home-btn-disabled school-card-btn"
+                      className="school-btn school-btn-disabled school-card-btn"
                     >
                       <span>Question bank in preparation</span>
                     </button>

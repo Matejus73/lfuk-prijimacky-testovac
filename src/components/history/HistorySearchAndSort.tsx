@@ -142,6 +142,9 @@ export const HistorySearchAndSort = memo(function HistorySearchAndSort({
 
   const totalFlaggedCount = usedFlags.reduce((sum, item) => sum + item.count, 0);
   const isRangeOpen = isRevisionMode ? !adaptiveRevision : randomNext;
+  if (!isRangeOpen && focusedBound !== null) {
+    setFocusedBound(null);
+  }
   const allPracticeFlagsSelected =
     !isRevisionMode &&
     usedFlags.length > 0 &&

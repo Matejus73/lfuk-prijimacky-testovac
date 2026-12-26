@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type RefObject,
 } from 'react';
 import { ALL_FLAG_COLOR_OPTIONS, FLAG_COLOR_OPTIONS } from '../../constants/flags.ts';
 import type {
@@ -20,7 +21,6 @@ import type {
   QuestionFlag,
   QuestionFlagColor,
   QuestionStats,
-  StudyMaterialLink,
   Subject,
 } from '../../types.ts';
 import { getKnowledgeLabel, getRealKnowledgeState } from '../../utils/scoringUtils.ts';
@@ -32,6 +32,7 @@ import {
 import { IconButton } from '../common/IconButton.tsx';
 import {
   AlmostIcon,
+  AskIcon,
   BookmarkIcon,
   CheckIcon,
   ChevronDownIcon,
@@ -39,12 +40,9 @@ import {
   CopyIcon,
   EditIcon,
   ModifiedIcon,
-  NotesIcon,
   ReviseIcon,
 } from '../common/Icons.tsx';
 import { FieldResizeHandle } from './FieldResizeHandle.tsx';
-import type { PdfReaderRequest } from '../study/PdfViewerDialog.tsx';
-import { StudyLinksDrawer } from '../study/StudyLinksDrawer.tsx';
 import { QuestionNavigation } from './QuestionNavigation.tsx';
 import { QuestionOptionList } from './QuestionOptionList.tsx';
 
@@ -99,8 +97,9 @@ interface QuestionCardProps {
   isRevisionMode?: boolean;
   contentOnly?: boolean;
   isReleaseVersion?: boolean;
-  studyLinks?: readonly StudyMaterialLink[];
-  onOpenStudyReader?: (request: PdfReaderRequest) => void;
+  isAskModeActive?: boolean;
+  onToggleAskMode?: () => void;
+  askButtonRef?: RefObject<HTMLButtonElement | null>;
 }
 
 const SUBJECT_ORDER: Record<Subject, number> = {
@@ -155,8 +154,9 @@ export const QuestionCard = memo(function QuestionCard({
   isRevisionMode = false,
   contentOnly = false,
   isReleaseVersion = false,
-  studyLinks,
-  onOpenStudyReader,
+  isAskModeActive = false,
+  onToggleAskMode,
+  askButtonRef,
 }: QuestionCardProps) {
   const [areSourceImagesHidden, setAreSourceImagesHidden] = useState(false);
   const [isEditScrolled, setIsEditScrolled] = useState(false);
@@ -569,7 +569,7 @@ export const QuestionCard = memo(function QuestionCard({
       )}
 
       {!emptyState && (
-        <div className="question-card-actions">
+        <div className="question-card-actions" data-ask-ignore="true">
           <div ref={flagControlRef} className="flag-action-wrap">
             <div
               className={`flag-color-tray ${isFlagMenuOpen ? 'flag-color-tray-open' : ''}`}
@@ -645,6 +645,26 @@ export const QuestionCard = memo(function QuestionCard({
             </button>
           </div>
 
+          {onToggleAskMode && !isEditing && (
+            <button
+              ref={askButtonRef}
+              type="button"
+              onClick={onToggleAskMode}
+              data-tooltip={
+                isAskModeActive
+                  ? 'Exit Ask mode (Esc)'
+                  : 'Ask: click option, word, or Shift+click multiple'
+              }
+              aria-label={isAskModeActive ? 'Exit Ask mode' : 'Ask about this question'}
+              aria-pressed={isAskModeActive}
+              className={`icon-btn ask-trigger-btn flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center shadow-2xs ${
+                isAskModeActive ? 'ask-trigger-btn-active' : ''
+              }`.trim()}
+            >
+              <AskIcon />
+            </button>
+          )}
+
           <IconButton
             onClick={onCopy}
             title={copyTitle}
@@ -654,16 +674,7 @@ export const QuestionCard = memo(function QuestionCard({
           >
             <CopyIcon />
           </IconButton>
-          {isReleaseVersion ? (
-            <IconButton
-              onClick={() => {}}
-              disabled
-              title="Notes coming soon"
-              ariaLabel="Notes coming soon"
-            >
-              <NotesIcon />
-            </IconButton>
-          ) : (
+          {!isReleaseVersion && (
             <IconButton
               onClick={onToggleEdit}
               title={editTitle}
@@ -987,7 +998,7 @@ export const QuestionCard = memo(function QuestionCard({
                         />
                       </>
                     ) : (
-                      <h2 lang="sk" className="question-title-heading">{questionValue}</h2>
+                      <h2 lang="sk" data-ask-target="question" className="question-title-heading">{questionValue}</h2>
                     )}
                   </div>
                 </div>
@@ -1061,17 +1072,8 @@ export const QuestionCard = memo(function QuestionCard({
         />
       </div>
 
-        {!emptyState && !isEditing && studyLinks && studyLinks.length > 0 && onOpenStudyReader && (
-          <div className="shrink-0 pb-2.5">
-            <StudyLinksDrawer
-              questionId={currentQuestion.id}
-              links={studyLinks}
-              onOpenReader={onOpenStudyReader}
-            />
-          </div>
-        )}
-
         {!emptyState && (
+          <div data-ask-ignore="true" className="contents">
           <QuestionNavigation
             isEditing={isEditing}
             onResetCorrection={onResetCorrection}
@@ -1085,6 +1087,7 @@ export const QuestionCard = memo(function QuestionCard({
             onCheckAnswer={onCheckAnswer}
             onTryAgain={onTryAgain}
           />
+          </div>
         )}
       </div>
     </>

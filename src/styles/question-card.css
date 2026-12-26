@@ -536,6 +536,10 @@
     padding-bottom: var(--space-card-line-gap);
   }
 
+  .question-card-practice .question-card-body {
+    padding-top: 2.25rem;
+  }
+
   .question-card-actions {
     position: absolute;
     top: var(--card-btn-inset);

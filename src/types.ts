@@ -39,7 +39,6 @@ export type QuestionFlagColor =
   | 'green'
   | 'cyan'
   | 'purple'
-  | 'yellow'
   | 'lime'
   | 'teal'
   | 'blue'
@@ -84,6 +83,7 @@ export type CopyStatus = 'idle' | 'copied' | 'failed';
 export interface StoredPracticePosition {
   subject: Subject;
   questionId: string;
+  bySubject?: Partial<Record<Subject, string>>;
 }
 
 export interface OptionEditDiff {
@@ -253,3 +253,133 @@ export interface StudyMaterialLink {
 }
 
 export type QuestionStudyLinksMap = Record<string, StudyMaterialLink[]>;
+
+export interface StudyCropBox {
+  page: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface StudyLinkCropEntry {
+  linkIndex: number;
+  materialId: string;
+  boxes: StudyCropBox[];
+  matchQuality: 'exact' | 'fuzzy' | 'page-fallback';
+}
+
+export type QuestionStudyLinkCropsMap = Record<string, StudyLinkCropEntry[]>;
+
+export interface StudyOptionLink {
+  materialId: string;
+  pdfPageStart: number;
+  pdfPageEnd: number;
+  printedPageStart?: number;
+  spreadSide?: 'left' | 'right' | 'both';
+  section?: string;
+  startAnchor?: string;
+  endAnchor?: string;
+  boxes: StudyCropBox[];
+  matchType: 'exact' | 'related' | 'question-fallback';
+}
+
+export interface StudyOptionEntry {
+  isCorrect: boolean;
+  explanation: string;
+  links: StudyOptionLink[];
+}
+
+export type QuestionStudyOptionLinksMap = Record<string, Record<string, StudyOptionEntry>>;
+
+export interface StudyGlossaryEntry {
+  term: string;
+  subject: 'Biology' | 'Chemistry' | 'Both';
+  aliases: string[];
+  definition: string;
+  materialId?: string;
+  pdfPage?: number;
+  printedPage?: number;
+  spreadSide?: 'left' | 'right' | 'both';
+  section?: string;
+  box?: StudyCropBox;
+  wordBox?: StudyCropBox;
+}
+
+export interface StudyGlossaryPayload {
+  version: number;
+  count: number;
+  entries: Record<string, StudyGlossaryEntry>;
+  aliasIndex: Record<string, string>;
+}
+
+export interface StudyBboxWord {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  t: string;
+}
+
+export interface StudyBboxBlock {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  text: string;
+  words: StudyBboxWord[];
+}
+
+export interface StudyBboxPage {
+  page: number;
+  width: number;
+  height: number;
+  source: string;
+  blocks: StudyBboxBlock[];
+}
+
+export interface StudyBboxDocument {
+  materialId: string;
+  relativePath: string;
+  source: string;
+  isSpread: boolean;
+  pageCount: number;
+  pages: StudyBboxPage[];
+}
+
+export interface StudySearchIndexPayload {
+  version: number;
+  materials: string[];
+  tokenCount: number;
+  tokens: Record<string, number[][]>;
+}
+
+export type RightPanelTab = 'history' | 'books';
+
+export type AskHoverPreviewDetail =
+  | { kind: 'option'; subject: Subject; questionId: string; label: string }
+  | { kind: 'word'; subject: Subject; questionId: string; query: string }
+  | null;
+
+export type AskSelection =
+  | {
+      kind: 'options';
+      subject: Subject;
+      questionId: string;
+      optionLabels: string[];
+      optionTexts: Record<string, string>;
+    }
+  | {
+      kind: 'word';
+      subject: Subject;
+      questionId: string;
+      query: string;
+    }
+  | {
+      kind: 'multi';
+      subject: Subject;
+      questionId: string;
+      optionLabels: string[];
+      optionTexts: Record<string, string>;
+      words: string[];
+    };

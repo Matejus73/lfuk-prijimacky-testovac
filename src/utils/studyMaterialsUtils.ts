@@ -4,6 +4,7 @@ import type {
   StudyMaterialLink,
   Subject,
 } from '../types.ts';
+import { foldDiacritics } from './studyAskUtils.ts';
 
 export const STUDY_CATEGORY_LABELS: Record<StudyMaterialCategory, string> = {
   textbook: 'Textbooks',
@@ -55,6 +56,19 @@ export const getStudyManifestUrl = (baseUrl = getDefaultBaseUrl()): string => {
   return `${normalizedBase}study-materials/_availability.json`;
 };
 
+export const getStudySearchIndexUrl = (baseUrl = getDefaultBaseUrl()): string => {
+  const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+  return `${normalizedBase}study-materials/.bbox-cache/_search_index.json`;
+};
+
+export const getStudyBboxDocUrl = (
+  materialId: string,
+  baseUrl = getDefaultBaseUrl(),
+): string => {
+  const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+  return `${normalizedBase}study-materials/.bbox-cache/${encodeURIComponent(materialId)}.json`;
+};
+
 export const getDriveStudyUrl = (driveId: string): string =>
   `https://drive.google.com/file/d/${encodeURIComponent(driveId)}/view`;
 
@@ -90,18 +104,12 @@ export const formatStudyPageRange = (
   };
 };
 
-const normalizeSearchText = (value: string): string =>
-  value
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLocaleLowerCase();
-
 const haystackCache = new WeakMap<StudyMaterial, string>();
 
 const getMaterialHaystack = (item: StudyMaterial): string => {
   const cached = haystackCache.get(item);
   if (cached !== undefined) return cached;
-  const normalized = normalizeSearchText(
+  const normalized = foldDiacritics(
     [
       item.title,
       item.shortTitle,
@@ -123,7 +131,7 @@ export const filterStudyMaterials = (
     query: string;
   },
 ): StudyMaterial[] => {
-  const q = normalizeSearchText(options.query.trim());
+  const q = foldDiacritics(options.query.trim());
   return materials.filter((item) => {
     if (options.subject !== 'all' && item.subject !== options.subject) return false;
     if (options.category !== 'all' && item.category !== options.category) return false;

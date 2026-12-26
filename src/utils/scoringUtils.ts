@@ -409,7 +409,10 @@ export const normalizeQuestionStats = (raw: unknown): QuestionStats | undefined 
     : [];
   const lastResult = isValidAnswerResult(record.lastResult) ? record.lastResult : undefined;
   const forcedState = isValidForcedState(record.forcedState) ? record.forcedState : undefined;
-  const rawFlag = (record.flag as unknown) === 'orange' ? 'amber' : record.flag;
+  const rawFlag =
+    (record.flag as unknown) === 'orange' || (record.flag as unknown) === 'yellow'
+      ? 'amber'
+      : record.flag;
   const flag = isValidQuestionFlag(rawFlag) ? rawFlag : undefined;
   const lapses =
     typeof record.lapses === 'number' && Number.isFinite(record.lapses) && record.lapses > 0

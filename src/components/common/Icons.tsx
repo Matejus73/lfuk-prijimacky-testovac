@@ -24,6 +24,9 @@ import {
   Image,
   Library,
   ListChecks,
+  Maximize2,
+  Minimize2,
+  Minus,
   Moon,
   PanelLeft,
   PanelRight,
@@ -101,6 +104,25 @@ export function LibraryIcon({ className = 'h-4 w-4', strokeWidth = 2 }: IconProp
       strokeWidth={strokeWidth}
       style={iconStyle(strokeWidth)}
     />
+  );
+}
+
+export function AskIcon({ className = 'h-4 w-4', strokeWidth = 2 }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={`lucide ${className}`}
+      style={iconStyle(strokeWidth)}
+    >
+      <path d="M8.5 8.7a3.5 3.5 0 0 1 7 0c0 2.3-3.5 2.95-3.5 5.3" />
+      <path d="M12 18.8h.01" />
+    </svg>
   );
 }
 
@@ -307,6 +329,17 @@ export function CloseIcon({ className = 'h-3 w-3', strokeWidth = 3.25 }: IconPro
 export function PlusIcon({ className = 'h-4 w-4', strokeWidth = 2.25 }: IconProps) {
   return (
     <Plus
+      aria-hidden="true"
+      className={className}
+      strokeWidth={strokeWidth}
+      style={iconStyle(strokeWidth)}
+    />
+  );
+}
+
+export function MinusIcon({ className = 'h-4 w-4', strokeWidth = 2.25 }: IconProps) {
+  return (
+    <Minus
       aria-hidden="true"
       className={className}
       strokeWidth={strokeWidth}
@@ -651,6 +684,28 @@ export function ShoppingBagIcon({ className = 'h-4 w-4', strokeWidth = 2 }: Icon
 export function StethoscopeIcon({ className = 'h-4 w-4', strokeWidth = 2 }: IconProps) {
   return (
     <Stethoscope
+      aria-hidden="true"
+      className={className}
+      strokeWidth={strokeWidth}
+      style={iconStyle(strokeWidth)}
+    />
+  );
+}
+
+export function ExpandIcon({ className = 'h-4 w-4', strokeWidth = 2 }: IconProps) {
+  return (
+    <Maximize2
+      aria-hidden="true"
+      className={className}
+      strokeWidth={strokeWidth}
+      style={iconStyle(strokeWidth)}
+    />
+  );
+}
+
+export function CollapseIcon({ className = 'h-4 w-4', strokeWidth = 2 }: IconProps) {
+  return (
+    <Minimize2
       aria-hidden="true"
       className={className}
       strokeWidth={strokeWidth}

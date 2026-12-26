@@ -4,11 +4,13 @@ import {
   FLAG_PALETTE_STORAGE_KEY,
   HISTORY_SCROLL_ANCHORS_STORAGE_KEY,
   HISTORY_VIEW_STATE_STORAGE_KEY,
+  LAST_BOOK_STATE_STORAGE_KEY,
   PRACTICE_POSITION_STORAGE_KEY,
   PRACTICE_ALL_SUBJECTS_STORAGE_KEY,
   QUESTIONS_STORAGE_KEY,
   REVISION_ADAPTIVE_STORAGE_KEY,
   REVISION_ALL_SUBJECTS_STORAGE_KEY,
+  RIGHT_PANEL_TAB_STORAGE_KEY,
   STATS_COLLAPSED_STORAGE_KEY,
   STATS_STORAGE_KEY,
   TEST_CONFIG_STORAGE_KEY,
@@ -20,6 +22,7 @@ import type {
   HistorySort,
   Question,
   QuestionFlagColor,
+  RightPanelTab,
   StatsByQuestion,
   StoredPracticePosition,
   Subject,
@@ -302,10 +305,14 @@ export const hasStoredPracticePosition = (): boolean => {
   }
 };
 
-export const loadStoredPracticePosition = (
+export const loadStoredPracticePositions = (
   questions: Record<Subject, Question[]>,
-): { subject: Subject; index: number } => {
-  const fallback = { subject: 'Biology' as Subject, index: 0 };
+): { subject: Subject; index: number; indices: Record<Subject, number> } => {
+  const fallback = {
+    subject: 'Biology' as Subject,
+    index: 0,
+    indices: { Biology: 0, Chemistry: 0 } as Record<Subject, number>,
+  };
   let saved: string | null = null;
 
   try {
@@ -318,27 +325,55 @@ export const loadStoredPracticePosition = (
 
   try {
     const parsed = JSON.parse(saved) as Partial<StoredPracticePosition>;
+    if (!parsed || typeof parsed !== 'object') return fallback;
+
+    const resolveIndex = (subject: Subject, questionId: unknown): number => {
+      const subjectQuestions = questions[subject];
+      if (!Array.isArray(subjectQuestions) || subjectQuestions.length === 0) {
+        return 0;
+      }
+      if (typeof questionId !== 'string') return 0;
+      const idx = subjectQuestions.findIndex((question) => question.id === questionId);
+      return idx >= 0 ? idx : 0;
+    };
+
+    const bySubject =
+      parsed.bySubject && typeof parsed.bySubject === 'object' && !Array.isArray(parsed.bySubject)
+        ? parsed.bySubject
+        : undefined;
+
+    const indices: Record<Subject, number> = {
+      Biology: resolveIndex('Biology', bySubject?.Biology),
+      Chemistry: resolveIndex('Chemistry', bySubject?.Chemistry),
+    };
+
     const subject: Subject =
       parsed.subject === 'Biology' || parsed.subject === 'Chemistry' ? parsed.subject : 'Biology';
-    const subjectQuestions = questions[subject];
-    if (!Array.isArray(subjectQuestions) || subjectQuestions.length === 0) {
-      return { subject, index: 0 };
-    }
-    if (typeof parsed.questionId === 'string') {
-      const idx = subjectQuestions.findIndex((question) => question.id === parsed.questionId);
-      if (idx >= 0) {
-        return { subject, index: idx };
-      }
-    }
-    return { subject, index: 0 };
+    const activeIndex = resolveIndex(subject, parsed.questionId);
+    indices[subject] = activeIndex;
+
+    return { subject, index: activeIndex, indices };
   } catch {
     return fallback;
   }
 };
 
-export const saveStoredPracticePosition = (subject: Subject, questionId: string): void => {
+export const loadStoredPracticePosition = (
+  questions: Record<Subject, Question[]>,
+): { subject: Subject; index: number } => {
+  const { subject, index } = loadStoredPracticePositions(questions);
+  return { subject, index };
+};
+
+export const saveStoredPracticePosition = (
+  subject: Subject,
+  questionId: string,
+  bySubject?: Partial<Record<Subject, string>>,
+): void => {
   try {
-    const payload: StoredPracticePosition = { subject, questionId };
+    const payload: StoredPracticePosition = bySubject
+      ? { subject, questionId, bySubject: { ...bySubject, [subject]: questionId } }
+      : { subject, questionId };
     localStorage.setItem(PRACTICE_POSITION_STORAGE_KEY, JSON.stringify(payload));
   } catch {
     // Storage can be unavailable in restricted contexts.
@@ -603,6 +638,65 @@ export const loadStoredHistoryScrollAnchors = (): Record<string, number> => {
 export const saveStoredHistoryScrollAnchors = (anchors: Record<string, number>): void => {
   try {
     localStorage.setItem(HISTORY_SCROLL_ANCHORS_STORAGE_KEY, JSON.stringify(anchors));
+  } catch {
+    // Storage can be unavailable in restricted contexts.
+  }
+};
+
+export const loadStoredRightPanelTab = (): RightPanelTab => {
+  try {
+    const raw = localStorage.getItem(RIGHT_PANEL_TAB_STORAGE_KEY);
+    return raw === 'books' ? 'books' : 'history';
+  } catch {
+    return 'history';
+  }
+};
+
+export const saveStoredRightPanelTab = (tab: RightPanelTab): void => {
+  try {
+    localStorage.setItem(RIGHT_PANEL_TAB_STORAGE_KEY, tab);
+  } catch {
+    // Storage can be unavailable in restricted contexts.
+  }
+};
+
+export interface StoredLastBookState {
+  materialId: string;
+  page: number;
+  spreadSide?: 'left' | 'right' | 'both';
+}
+
+export const loadStoredLastBookState = (): StoredLastBookState | null => {
+  try {
+    const raw = localStorage.getItem(LAST_BOOK_STATE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<StoredLastBookState> | null;
+    if (
+      !parsed ||
+      typeof parsed !== 'object' ||
+      typeof parsed.materialId !== 'string' ||
+      parsed.materialId.length === 0 ||
+      typeof parsed.page !== 'number' ||
+      !Number.isInteger(parsed.page) ||
+      parsed.page < 1
+    ) {
+      return null;
+    }
+    const spreadSide =
+      parsed.spreadSide === 'left' || parsed.spreadSide === 'right' || parsed.spreadSide === 'both'
+        ? parsed.spreadSide
+        : undefined;
+    return spreadSide
+      ? { materialId: parsed.materialId, page: parsed.page, spreadSide }
+      : { materialId: parsed.materialId, page: parsed.page };
+  } catch {
+    return null;
+  }
+};
+
+export const saveStoredLastBookState = (state: StoredLastBookState): void => {
+  try {
+    localStorage.setItem(LAST_BOOK_STATE_STORAGE_KEY, JSON.stringify(state));
   } catch {
     // Storage can be unavailable in restricted contexts.
   }

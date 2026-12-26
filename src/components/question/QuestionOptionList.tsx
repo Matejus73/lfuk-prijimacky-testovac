@@ -207,6 +207,7 @@ export const QuestionOptionList = memo(function QuestionOptionList({
           >
             <div className="question-option-drawer-inner">
               <div
+                data-ask-target={!isEditing && !isGhost ? `option:${option.label}` : undefined}
                 onClick={
                   isGhost
                     ? undefined

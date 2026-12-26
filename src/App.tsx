@@ -17,14 +17,20 @@ import {
   PageRevealCurtain,
   PageSuspendSignal,
 } from './components/common/PageTransitionLoader.tsx';
+import { AskCursorLayer } from './components/common/AskCursorLayer.tsx';
 import {
   HomeIcon,
   LearnIcon,
   LibraryIcon,
+  MasteryIcon,
   SchoolIcon,
   SettingsIcon,
 } from './components/common/Icons.tsx';
 import type { PdfReaderRequest } from './components/study/PdfViewerDialog.tsx';
+
+const BooksPanel = lazy(() =>
+  import('./components/study/BooksPanel.tsx').then((mod) => ({ default: mod.BooksPanel })),
+);
 
 const HomeView = lazy(() =>
   Promise.all([
@@ -64,13 +70,17 @@ import { TestSetupView } from './components/test/TestSetupView.tsx';
 import bioData from './data/OtazkyBio.json';
 import chemData from './data/OtazkyChem.json';
 import { SCHOOLS, getSchoolById } from './data/schools.ts';
-import { loadStudyLinksForSubject } from './data/studyMaterials.ts';
+import {
+  loadStudyLinksForSubject,
+  loadStudyOptionLinksForSubject,
+} from './data/studyMaterials.ts';
 import { fetchLocalStudyAvailability } from './utils/studyMaterialsUtils.ts';
 import { FLAG_SORT_ORDER } from './constants/flags.ts';
 import type {
   AllStats,
   AppMode,
   AppPage,
+  AskSelection,
   CopyStatus,
   EditableQuestion,
   ForcedKnowledgeState,
@@ -81,6 +91,7 @@ import type {
   QuestionFlag,
   QuestionFlagColor,
   QuestionStudyLinksMap,
+  RightPanelTab,
   SchoolId,
   Subject,
   TestConfig,
@@ -142,10 +153,11 @@ import {
   loadStoredActiveTest,
   loadStoredHistoryViewState,
   loadStoredPracticeAllSubjects,
-  loadStoredPracticePosition,
+  loadStoredPracticePositions,
   loadStoredQuestions,
   loadStoredRevisionAdaptive,
   loadStoredRevisionAllSubjects,
+  loadStoredRightPanelTab,
   loadStoredSelectedSchoolId,
   loadStoredStats,
   loadStoredStatsCollapsed,
@@ -158,6 +170,7 @@ import {
   saveStoredQuestions,
   saveStoredRevisionAdaptive,
   saveStoredRevisionAllSubjects,
+  saveStoredRightPanelTab,
   saveStoredSelectedSchoolId,
   saveStoredStats,
   saveStoredStatsCollapsed,
@@ -277,7 +290,7 @@ export default function App() {
   const [questions, setQuestions] = useState<Record<Subject, Question[]>>(() =>
     loadStoredQuestions(datasets),
   );
-  const [initialPracticePosition] = useState(() => loadStoredPracticePosition(questions));
+  const [initialPracticePosition] = useState(() => loadStoredPracticePositions(questions));
   const [initialDebugSettings] = useState(() => loadStoredDebugSettings());
   const [initialProgressState] = useState(() => {
     const storedStats = stripUnassignedFlags(loadStoredStats());
@@ -415,10 +428,22 @@ export default function App() {
   const [studyLinksBySubject, setStudyLinksBySubject] = useState<
     Partial<Record<Subject, QuestionStudyLinksMap>>
   >({});
-  const loadedStudySubjectsRef = useRef<Set<Subject>>(new Set());
-  const inFlightStudySubjectsRef = useRef<Set<Subject>>(new Set());
   const [localStudyIds, setLocalStudyIds] = useState<Set<string> | null>(null);
   const [pdfReaderRequest, setPdfReaderRequest] = useState<PdfReaderRequest | null>(null);
+  const [rightPanelTab, setRightPanelTab] = useState<RightPanelTab>(() =>
+    loadStoredRightPanelTab(),
+  );
+  const [hasOpenedBooksTab, setHasOpenedBooksTab] = useState(
+    () => loadStoredRightPanelTab() === 'books',
+  );
+  const [isBookExpanded, setIsBookExpanded] = useState(false);
+  const [hasExpandedBook, setHasExpandedBook] = useState(false);
+  const [isAskModeActive, setIsAskModeActive] = useState(false);
+  const [askSelection, setAskSelection] = useState<AskSelection | null>(null);
+  const askButtonRef = useRef<HTMLButtonElement>(null);
+  const askCardRef = useRef<HTMLElement | null>(null);
+  const lastArrowNavAtRef = useRef(0);
+  const rapidNavClearTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -436,6 +461,68 @@ export default function App() {
 
   const handleCloseStudyReader = useCallback(() => {
     setPdfReaderRequest(null);
+  }, []);
+
+  const handleSelectRightPanelTab = useCallback((tab: RightPanelTab) => {
+    setRightPanelTab(tab);
+    schedulePersist('right-panel-tab', () => saveStoredRightPanelTab(tab));
+    if (tab === 'books') {
+      setHasOpenedBooksTab(true);
+    } else {
+      setIsBookExpanded(false);
+      setHasExpandedBook(false);
+    }
+  }, []);
+
+  const handleSetBookExpanded = useCallback((expanded: boolean) => {
+    setIsBookExpanded(expanded);
+    if (expanded) {
+      setHasExpandedBook(true);
+    }
+  }, []);
+
+  const handleRightPanelTabKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLButtonElement>, current: RightPanelTab) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'Home' && event.key !== 'End') {
+        return;
+      }
+      event.preventDefault();
+      const next: RightPanelTab =
+        event.key === 'Home'
+          ? 'history'
+          : event.key === 'End'
+            ? 'books'
+            : current === 'history'
+              ? 'books'
+              : 'history';
+      handleSelectRightPanelTab(next);
+      const nextBtn = event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(
+        `#right-panel-tab-${next}`,
+      );
+      nextBtn?.focus();
+    },
+    [handleSelectRightPanelTab],
+  );
+
+  const handleToggleAskMode = useCallback(() => {
+    setIsAskModeActive((prev) => !prev);
+  }, []);
+
+  const handleCancelAskMode = useCallback(() => {
+    setIsAskModeActive(false);
+  }, []);
+
+  const handleAskSelect = useCallback((selection: AskSelection) => {
+    setIsAskModeActive(false);
+    setAskSelection(selection);
+    setHasOpenedBooksTab(true);
+    setRightPanelTab('books');
+    schedulePersist('right-panel-tab', () => saveStoredRightPanelTab('books'));
+    window.getSelection()?.removeAllRanges();
+  }, []);
+
+  const handleClearAskSelection = useCallback(() => {
+    setAskSelection(null);
   }, []);
   const [pageCurtain, setPageCurtain] = useState<{ active: boolean; label: string }>({
     active: false,
@@ -670,9 +757,14 @@ export default function App() {
     [adaptiveRevision, isRevisionSelected, randomRangeEnd, randomRangeStart, revisionPool],
   );
 
-  const [practiceIndex, setPracticeIndex] = useState<number>(initialPracticePosition.index);
+  const [practiceIndices, setPracticeIndices] = useState<Record<Subject, number>>(
+    initialPracticePosition.indices,
+  );
+  const setPracticeIndexForSubject = useCallback((subject: Subject, index: number) => {
+    setPracticeIndices((prev) => (prev[subject] === index ? prev : { ...prev, [subject]: index }));
+  }, []);
   const safePracticeIndex = Math.min(
-    practiceIndex,
+    practiceIndices[currentSubject],
     Math.max(activeQuestions.length - 1, 0),
   );
   const practiceQuestion = activeQuestions[safePracticeIndex] ?? activeQuestions[0];
@@ -702,29 +794,16 @@ export default function App() {
 
     let active = true;
     for (const subj of subjectsToLoad) {
-      if (loadedStudySubjectsRef.current.has(subj) || inFlightStudySubjectsRef.current.has(subj)) {
-        continue;
-      }
-      inFlightStudySubjectsRef.current.add(subj);
-      void loadStudyLinksForSubject(subj)
-        .then((data) => {
-          inFlightStudySubjectsRef.current.delete(subj);
-          if (Object.keys(data).length > 0) {
-            loadedStudySubjectsRef.current.add(subj);
-          }
-          if (!active) return;
-          if (Object.keys(data).length > 0) {
-            setStudyLinksBySubject((prev) => (prev[subj] ? prev : { ...prev, [subj]: data }));
-          }
-        })
-        .catch(() => {
-          inFlightStudySubjectsRef.current.delete(subj);
-        });
+      if (studyLinksBySubject[subj]) continue;
+      void loadStudyLinksForSubject(subj).then((data) => {
+        if (!active || Object.keys(data).length === 0) return;
+        setStudyLinksBySubject((prev) => (prev[subj] ? prev : { ...prev, [subj]: data }));
+      });
     }
     return () => {
       active = false;
     };
-  }, [activeCardSubject, activePage, isAllSubjectsActive, isReviewingTest, isTestMode]);
+  }, [activeCardSubject, activePage, isAllSubjectsActive, isReviewingTest, isTestMode, studyLinksBySubject]);
 
   const [selectedLabels, setSelectedLabels] = useState<string[]>([]);
   const [isEvaluated, setIsEvaluated] = useState<boolean>(false);
@@ -787,6 +866,28 @@ export default function App() {
   );
 
   const currentQuestionKey = makeRevisionKey(activeCardSubject, currentQuestion.id);
+  const effectiveBookExpanded =
+    isBookExpanded && activePage === 'workspace' && !isTestMode && rightPanelTab === 'books';
+  const askCardEligible =
+    activePage === 'workspace' && !isTestMode && !isEditing && !isRevisionEmpty;
+  const effectiveAskModeActive = isAskModeActive && askCardEligible && !effectiveBookExpanded;
+
+  // Keep the Ask target card ref synced while the Practice/Revision card is mounted
+  // so hover previews and persistent highlights work even after exiting Ask mode.
+  useEffect(() => {
+    if (!askCardEligible) {
+      askCardRef.current = null;
+      return;
+    }
+    askCardRef.current =
+      questionStageRef.current?.querySelector<HTMLElement>('[data-ask-card="true"]') ?? null;
+  }, [askCardEligible, currentQuestionKey]);
+
+  // Pre-fetch option explanations/links as soon as Ask mode is activated
+  useEffect(() => {
+    if (!effectiveAskModeActive) return;
+    void loadStudyOptionLinksForSubject(activeCardSubject);
+  }, [activeCardSubject, effectiveAskModeActive]);
 
   const practiceBaseEntries = useMemo(
     () =>
@@ -911,6 +1012,13 @@ export default function App() {
   }, [allOptionOrders, currentQuestion.options, currentQuestionKey]);
 
   const displayedOptions = orderedAllOptions;
+  const askOptionTexts = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const opt of displayedOptions) {
+      map[opt.label] = opt.text;
+    }
+    return map;
+  }, [displayedOptions]);
   const normalModeOptions = orderedAllOptions;
 
   // Keep desktop progress bar vertically aligned with the active settings toggles (or active tabs row when no controls)
@@ -1148,6 +1256,13 @@ export default function App() {
     schedulePersist('revision-adaptive', () => saveStoredRevisionAdaptive(adaptiveRevision));
   }, [adaptiveRevision]);
 
+  const lastRevisionKeyBySubjectRef = useRef<Partial<Record<Subject, string>>>({});
+  useEffect(() => {
+    if (isRevisionSelected && activeRevisionEntry) {
+      lastRevisionKeyBySubjectRef.current[activeRevisionEntry.subject] = activeRevisionEntry.key;
+    }
+  }, [activeRevisionEntry, isRevisionSelected]);
+
   const prevPracticePositionRef = useRef<string>(
     `${initialPracticePosition.subject}:${questions[initialPracticePosition.subject][initialPracticePosition.index]?.id ?? ''}`,
   );
@@ -1158,10 +1273,29 @@ export default function App() {
     const positionKey = `${activeCardSubject}:${currentQuestion.id}`;
     if (prevPracticePositionRef.current === positionKey) return;
     prevPracticePositionRef.current = positionKey;
+    const bySubject: Partial<Record<Subject, string>> = {};
+    const bioId =
+      questions.Biology[Math.min(practiceIndices.Biology, Math.max(questions.Biology.length - 1, 0))]?.id;
+    const chemId =
+      questions.Chemistry[
+        Math.min(practiceIndices.Chemistry, Math.max(questions.Chemistry.length - 1, 0))
+      ]?.id;
+    if (bioId) bySubject.Biology = bioId;
+    if (chemId) bySubject.Chemistry = chemId;
     schedulePersist('practice-position', () =>
-      saveStoredPracticePosition(activeCardSubject, currentQuestion.id),
+      saveStoredPracticePosition(activeCardSubject, currentQuestion.id, bySubject),
     );
-  }, [activeCardSubject, activePage, currentQuestion?.id, isRevisionSelected, isTestMode]);
+  }, [
+    activeCardSubject,
+    activePage,
+    currentQuestion?.id,
+    isRevisionSelected,
+    isTestMode,
+    practiceIndices.Biology,
+    practiceIndices.Chemistry,
+    questions.Biology,
+    questions.Chemistry,
+  ]);
 
   const prevTestConfigRef = useRef(testConfig);
   useEffect(() => {
@@ -1489,10 +1623,14 @@ export default function App() {
         if (isRevisionAllSubjects) {
           setRevisionAllSubjects(false);
         }
+        if (activeRevisionEntry) {
+          lastRevisionKeyBySubjectRef.current[activeRevisionEntry.subject] =
+            activeRevisionEntry.key;
+        }
         const preferredKey =
           activeRevisionEntry && activeRevisionEntry.subject === subject
             ? activeRevisionEntry.key
-            : null;
+            : (lastRevisionKeyBySubjectRef.current[subject] ?? null);
         initializeRevisionSession(
           subject,
           false,
@@ -1506,8 +1644,11 @@ export default function App() {
         }
         setPracticeRandomBackStack([]);
         if (subject !== currentSubject) {
-          prepareQuestionOptions(subject, targetActiveQuestions[0]);
-          setPracticeIndex(0);
+          const savedIndex = Math.min(
+            practiceIndices[subject],
+            Math.max(targetActiveQuestions.length - 1, 0),
+          );
+          prepareQuestionOptions(subject, targetActiveQuestions[savedIndex]);
         }
       }
 
@@ -1536,6 +1677,7 @@ export default function App() {
       isAllSubjectsActive,
       isRevisionAllSubjects,
       practiceAllSubjects,
+      practiceIndices,
       prepareQuestionOptions,
       questions,
       revisionFlagColors,
@@ -1547,6 +1689,8 @@ export default function App() {
   const handleModeChange = useCallback(
     (nextMode: AppMode) => {
       if (nextMode === appMode) return;
+      setIsBookExpanded(false);
+      setHasExpandedBook(false);
       setQuestionNavDirection('fade');
       restoreQuestion();
       setPracticeRandomBackStack([]);
@@ -1577,12 +1721,34 @@ export default function App() {
           nextIncludeUnknown,
           nextFlagColors,
         );
-        initializeRevisionSession(
+        const activeTrailKey = revisionTrail[revisionCursor] ?? null;
+        const targetPool = buildRevisionPool(
+          questions,
+          stats,
           currentSubject,
           revisionAllSubjects,
           nextFilter,
-          adaptiveRevision,
+          null,
         );
+        const parsedPinned = revisionPinnedKey ? parseRevisionKey(revisionPinnedKey) : null;
+        const canResumePinned =
+          Boolean(activeTrailKey) &&
+          revisionPinnedKey === activeTrailKey &&
+          parsedPinned !== null &&
+          (revisionAllSubjects || parsedPinned.subject === currentSubject);
+        const canResumeCurrentTrail =
+          Boolean(activeTrailKey) &&
+          (targetPool.some((entry) => entry.key === activeTrailKey) || canResumePinned);
+
+        if (!canResumeCurrentTrail) {
+          initializeRevisionSession(
+            currentSubject,
+            revisionAllSubjects,
+            nextFilter,
+            adaptiveRevision,
+            lastRevisionKeyBySubjectRef.current[currentSubject] ?? null,
+          );
+        }
         setLastNonTestMode('revision');
         setAppMode('revision');
         return;
@@ -1614,8 +1780,11 @@ export default function App() {
       restoreQuestion,
       reviewingResult,
       revisionAllSubjects,
+      revisionCursor,
       revisionFlagColors,
       revisionIncludeUnknown,
+      revisionPinnedKey,
+      revisionTrail,
       stats,
     ],
   );
@@ -1862,7 +2031,7 @@ export default function App() {
       ]);
       prepareQuestionOptions(picked.subject, picked.question);
       setCurrentSubject(picked.subject);
-      setPracticeIndex(picked.index);
+      setPracticeIndexForSubject(picked.subject, picked.index);
       clearTransientQuestionState();
       return;
     }
@@ -1870,7 +2039,7 @@ export default function App() {
     if (!practiceNextEntry) return;
     prepareQuestionOptions(practiceNextEntry.subject, practiceNextEntry.question);
     setCurrentSubject(practiceNextEntry.subject);
-    setPracticeIndex(practiceNextEntry.index);
+    setPracticeIndexForSubject(practiceNextEntry.subject, practiceNextEntry.index);
     clearTransientQuestionState();
   }, [
     activeRevisionEntry?.key,
@@ -1892,6 +2061,7 @@ export default function App() {
     revisionStep,
     revisionTrail,
     safePracticeIndex,
+    setPracticeIndexForSubject,
     stats,
   ]);
 
@@ -1921,7 +2091,7 @@ export default function App() {
         setPracticeRandomBackStack((prev) => prev.slice(0, -1));
         prepareQuestionOptions(prevPos.subject, targetQuestion);
         setCurrentSubject(prevPos.subject);
-        setPracticeIndex(prevPos.index);
+        setPracticeIndexForSubject(prevPos.subject, prevPos.index);
         clearTransientQuestionState();
         return;
       }
@@ -1930,7 +2100,7 @@ export default function App() {
     if (!practicePrevEntry) return;
     prepareQuestionOptions(practicePrevEntry.subject, practicePrevEntry.question);
     setCurrentSubject(practicePrevEntry.subject);
-    setPracticeIndex(practicePrevEntry.index);
+    setPracticeIndexForSubject(practicePrevEntry.subject, practicePrevEntry.index);
     clearTransientQuestionState();
   }, [
     clearTransientQuestionState,
@@ -1944,6 +2114,7 @@ export default function App() {
     randomNext,
     revisionCursor,
     revisionTrail,
+    setPracticeIndexForSubject,
     stats,
   ]);
 
@@ -2390,12 +2561,12 @@ export default function App() {
           setLastNonTestMode('practice');
           setAppMode('practice');
           setCurrentSubject(subject);
-          setPracticeIndex(index);
+          setPracticeIndexForSubject(subject, index);
         }
       } else {
         setPracticeRandomBackStack([]);
         setCurrentSubject(subject);
-        setPracticeIndex(index);
+        setPracticeIndexForSubject(subject, index);
       }
 
       clearTransientQuestionState();
@@ -2413,6 +2584,7 @@ export default function App() {
       revisionPool,
       revisionStep,
       revisionTrail,
+      setPracticeIndexForSubject,
     ],
   );
 
@@ -2497,16 +2669,87 @@ export default function App() {
   ]);
 
   useEffect(() => {
+    if (!effectiveBookExpanded || isSettingsOpen || Boolean(pdfReaderRequest)) {
+      return;
+    }
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
+        target.blur();
+      }
+      setIsBookExpanded(false);
+    };
+
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [effectiveBookExpanded, isSettingsOpen, pdfReaderRequest]);
+
+  useEffect(() => {
+    return () => {
+      if (rapidNavClearTimerRef.current !== null) {
+        window.clearTimeout(rapidNavClearTimerRef.current);
+        rapidNavClearTimerRef.current = null;
+      }
+      delete document.documentElement.dataset.rapidNav;
+    };
+  }, []);
+
+  useEffect(() => {
     if (
       activePage !== 'workspace' ||
       isTestMode ||
       isEditing ||
       isSettingsOpen ||
       Boolean(pdfReaderRequest) ||
+      effectiveBookExpanded ||
       Boolean(revisionEmptyState)
     ) {
       return;
     }
+
+    const ARROW_REPEAT_INTERVAL_MS = 165;
+
+    const clearRapidNav = () => {
+      if (rapidNavClearTimerRef.current !== null) {
+        window.clearTimeout(rapidNavClearTimerRef.current);
+        rapidNavClearTimerRef.current = null;
+      }
+      delete document.documentElement.dataset.rapidNav;
+    };
+
+    const scheduleRapidNavClear = () => {
+      if (rapidNavClearTimerRef.current !== null) {
+        window.clearTimeout(rapidNavClearTimerRef.current);
+      }
+      rapidNavClearTimerRef.current = window.setTimeout(() => {
+        rapidNavClearTimerRef.current = null;
+        delete document.documentElement.dataset.rapidNav;
+      }, 280);
+    };
+
+    const handleArrowNav = (
+      event: KeyboardEvent,
+      target: HTMLElement | null,
+      direction: 'prev' | 'next',
+    ) => {
+      if (direction === 'prev' ? isPrevDisabled : isNextDisabled) return;
+      event.preventDefault();
+      const now = performance.now();
+      if (event.repeat) {
+        if (now - lastArrowNavAtRef.current < ARROW_REPEAT_INTERVAL_MS) return;
+        document.documentElement.dataset.rapidNav = 'true';
+        scheduleRapidNavClear();
+      } else {
+        clearRapidNav();
+      }
+      lastArrowNavAtRef.current = now;
+      blurControlOnArrowNav(target);
+      if (direction === 'prev') handlePrev();
+      else handleNext();
+    };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -2517,18 +2760,12 @@ export default function App() {
       }
 
       if (event.key === 'ArrowLeft') {
-        if (isPrevDisabled) return;
-        event.preventDefault();
-        blurControlOnArrowNav(target);
-        handlePrev();
+        handleArrowNav(event, target, 'prev');
         return;
       }
 
       if (event.key === 'ArrowRight') {
-        if (isNextDisabled) return;
-        event.preventDefault();
-        blurControlOnArrowNav(target);
-        handleNext();
+        handleArrowNav(event, target, 'next');
         return;
       }
 
@@ -2548,10 +2785,29 @@ export default function App() {
       }
     };
 
+    const handleKeyUp = (event: KeyboardEvent) => {
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        lastArrowNavAtRef.current = 0;
+        scheduleRapidNavClear();
+      }
+    };
+
+    const handleWindowBlur = () => {
+      lastArrowNavAtRef.current = 0;
+      clearRapidNav();
+    };
+
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('blur', handleWindowBlur);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+      window.removeEventListener('blur', handleWindowBlur);
+    };
   }, [
     activePage,
+    effectiveBookExpanded,
     handleCheckAnswer,
     handleNext,
     handlePrev,
@@ -2749,6 +3005,10 @@ export default function App() {
   }, []);
 
   const handleOpenPage = useCallback((page: AppPage) => {
+    if (page !== 'workspace') {
+      setIsBookExpanded(false);
+      setHasExpandedBook(false);
+    }
     setActivePage(page);
   }, []);
 
@@ -2962,7 +3222,14 @@ export default function App() {
             >
             <div
               ref={appLayoutRef}
-              className={`app-layout grid w-full items-start lg:h-full lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.55fr)_minmax(18.5rem,0.78fr)] ${copyEnvClass}`.trim()}
+              data-right-expanded={
+                effectiveBookExpanded
+                  ? 'true'
+                  : hasExpandedBook && rightPanelTab === 'books' && !isTestMode
+                    ? 'false'
+                    : undefined
+              }
+              className={`app-layout grid w-full items-start lg:h-full lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.55fr)_minmax(18.5rem,0.78fr)] lg:grid-rows-[minmax(0,1fr)] ${copyEnvClass}`.trim()}
             >
               <WorkspaceShell
                 sectionKey={workspaceSection}
@@ -2971,6 +3238,7 @@ export default function App() {
                 cardClassName={practiceCardClassName}
                 isStatsCollapsed={isStatsCollapsed}
                 onToggleStatsCollapsed={handleToggleStatsCollapsed}
+                isRightExpanded={effectiveBookExpanded}
                 headerTabs={
                   <SubjectSelector
                     currentSubject={activeCardSubject}
@@ -3021,9 +3289,70 @@ export default function App() {
                 navigationDirection={questionNavDirection}
                 isRevisionMode={isRevisionSelected}
                 isReleaseVersion={releaseVersionEnabled}
-                studyLinks={studyLinksBySubject[activeCardSubject]?.[currentQuestion.id]}
-                onOpenStudyReader={handleOpenStudyReader}
+                isAskModeActive={effectiveAskModeActive}
+                onToggleAskMode={handleToggleAskMode}
+                askButtonRef={askButtonRef}
               />
+            }
+            rightPanelTab={rightPanelTab}
+            rightPanelTabs={
+              <div className="right-panel-tablist" role="tablist" aria-label="Right panel views">
+                <button
+                  id="right-panel-tab-history"
+                  type="button"
+                  role="tab"
+                  aria-selected={rightPanelTab === 'history'}
+                  aria-controls="right-panel-tabpanel-history"
+                  tabIndex={rightPanelTab === 'history' ? 0 : -1}
+                  aria-label="History & Stats"
+                  data-tooltip="History & Stats"
+                  data-tooltip-placement="bottom"
+                  onClick={() => handleSelectRightPanelTab('history')}
+                  onKeyDown={(e) => handleRightPanelTabKeyDown(e, 'history')}
+                  className={`right-panel-tab ${
+                    rightPanelTab === 'history' ? 'right-panel-tab-active' : ''
+                  }`.trim()}
+                >
+                  <MasteryIcon className="h-[1.0625rem] w-[1.0625rem] shrink-0" />
+                </button>
+                <button
+                  id="right-panel-tab-books"
+                  type="button"
+                  role="tab"
+                  aria-selected={rightPanelTab === 'books'}
+                  aria-controls="right-panel-tabpanel-books"
+                  tabIndex={rightPanelTab === 'books' ? 0 : -1}
+                  aria-label="Books"
+                  data-tooltip="Books"
+                  data-tooltip-placement="bottom"
+                  onClick={() => handleSelectRightPanelTab('books')}
+                  onKeyDown={(e) => handleRightPanelTabKeyDown(e, 'books')}
+                  className={`right-panel-tab ${
+                    rightPanelTab === 'books' ? 'right-panel-tab-active' : ''
+                  }`.trim()}
+                >
+                  <LearnIcon className="h-[1.0625rem] w-[1.0625rem] shrink-0" />
+                </button>
+              </div>
+            }
+            rightPanelBooks={
+              hasOpenedBooksTab ? (
+                <Suspense
+                  fallback={<div className="books-status-note">Loading books…</div>}
+                >
+                  <BooksPanel
+                    currentSubject={activeCardSubject}
+                    currentQuestionId={currentQuestion.id}
+                    currentQuestionLinks={studyLinksBySubject[activeCardSubject]?.[currentQuestion.id]}
+                    availableIds={localStudyIds}
+                    askSelection={askSelection}
+                    onClearAskSelection={handleClearAskSelection}
+                    isExpanded={effectiveBookExpanded}
+                    onSetExpanded={handleSetBookExpanded}
+                    isActive={rightPanelTab === 'books'}
+                  />
+                </Suspense>
+              ) : null
             }
             statsTop={
               <AccuracyProgressBar
@@ -3140,6 +3469,20 @@ export default function App() {
             onSelectRequest={handleOpenStudyReader}
           />
         </Suspense>
+      )}
+      {activePage === 'workspace' && !isTestMode && !isEditing && !isRevisionEmpty && (
+        <AskCursorLayer
+          isActive={effectiveAskModeActive}
+          activeSelection={askSelection}
+          isSelectionVisible={rightPanelTab === 'books' && !effectiveBookExpanded}
+          cardRef={askCardRef}
+          buttonRef={askButtonRef}
+          subject={activeCardSubject}
+          questionId={currentQuestion.id}
+          optionTexts={askOptionTexts}
+          onSelect={handleAskSelect}
+          onCancel={handleCancelAskMode}
+        />
       )}
     </div>
   );

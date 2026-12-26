@@ -46,14 +46,19 @@ import {
   emptyStats,
   hasStoredPracticePosition,
   loadStoredFlagPalette,
+  loadStoredLastBookState,
   loadStoredPracticePosition,
+  loadStoredPracticePositions,
   loadStoredQuestions,
+  loadStoredRightPanelTab,
   loadStoredSelectedSchoolId,
   loadStoredStatsCollapsed,
   loadStoredStats,
   saveStoredFlagPalette,
+  saveStoredLastBookState,
   saveStoredPracticePosition,
   saveStoredQuestions,
+  saveStoredRightPanelTab,
   saveStoredSelectedSchoolId,
   saveStoredStatsCollapsed,
   saveStoredStats,
@@ -915,6 +920,55 @@ describe('storageUtils', () => {
 
     memoryStorage.setItem(PRACTICE_POSITION_STORAGE_KEY, '{bad-json');
     assert.deepEqual(loadStoredPracticePosition(datasets), { subject: 'Biology', index: 0 });
+    assert.deepEqual(loadStoredPracticePositions(datasets), {
+      subject: 'Biology',
+      index: 0,
+      indices: { Biology: 0, Chemistry: 0 },
+    });
+
+    // Legacy entry without bySubject defaults the other subject to index 0
+    saveStoredPracticePosition('Chemistry', 'CHEM_2');
+    assert.deepEqual(loadStoredPracticePositions(datasets), {
+      subject: 'Chemistry',
+      index: 1,
+      indices: { Biology: 0, Chemistry: 1 },
+    });
+
+    // Saves and restores independent positions for both Biology and Chemistry
+    saveStoredPracticePosition('Chemistry', 'CHEM_2', {
+      Biology: 'BIO_2',
+      Chemistry: 'CHEM_1',
+    });
+    assert.deepEqual(loadStoredPracticePositions(datasets), {
+      subject: 'Chemistry',
+      index: 1,
+      indices: { Biology: 1, Chemistry: 1 },
+    });
+
+    // Invalid or missing bySubject IDs safely fall back to 0 per subject
+    memoryStorage.setItem(
+      PRACTICE_POSITION_STORAGE_KEY,
+      JSON.stringify({
+        subject: 'Biology',
+        questionId: 'BIO_2',
+        bySubject: { Biology: 'BIO_1', Chemistry: 'MISSING' },
+      }),
+    );
+    assert.deepEqual(loadStoredPracticePositions(datasets), {
+      subject: 'Biology',
+      index: 1,
+      indices: { Biology: 1, Chemistry: 0 },
+    });
+
+    memoryStorage.setItem(
+      PRACTICE_POSITION_STORAGE_KEY,
+      JSON.stringify({ subject: 'Chemistry', questionId: 'CHEM_2', bySubject: 'invalid' }),
+    );
+    assert.deepEqual(loadStoredPracticePositions(datasets), {
+      subject: 'Chemistry',
+      index: 1,
+      indices: { Biology: 0, Chemistry: 1 },
+    });
   });
 
   it('resolves and persists selected school with fallback for coming-soon or unknown IDs', () => {
@@ -936,5 +990,24 @@ describe('storageUtils', () => {
 
     memoryStorage.setItem(SELECTED_SCHOOL_STORAGE_KEY, 'invalid-id');
     assert.equal(loadStoredSelectedSchoolId(), DEFAULT_SCHOOL_ID);
+  });
+
+  it('persists right panel tab and last opened book state with validation', () => {
+    assert.equal(loadStoredRightPanelTab(), 'history');
+    saveStoredRightPanelTab('books');
+    assert.equal(loadStoredRightPanelTab(), 'books');
+    saveStoredRightPanelTab('history');
+    assert.equal(loadStoredRightPanelTab(), 'history');
+
+    assert.equal(loadStoredLastBookState(), null);
+    saveStoredLastBookState({ materialId: 'bio-1', page: 42, spreadSide: 'right' });
+    assert.deepEqual(loadStoredLastBookState(), {
+      materialId: 'bio-1',
+      page: 42,
+      spreadSide: 'right',
+    });
+
+    memoryStorage.setItem('testovac-last-book-state', JSON.stringify({ materialId: '', page: 0 }));
+    assert.equal(loadStoredLastBookState(), null);
   });
 });

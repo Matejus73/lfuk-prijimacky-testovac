@@ -176,6 +176,7 @@ const HistoryList = memo(
     const latestOffsetsRef = useRef<Float64Array>(new Float64Array(1));
     const prevScopeResetKeyRef = useRef(scopeResetKey);
     const prevAutoScrollKeyRef = useRef<string | null>(null);
+    const prevAutoScrollScopeRef = useRef<string | null>(null);
     const scrollAnchorsRef = useRef<Record<string, number> | null>(null);
     const [viewportHeight, setViewportHeight] = useState(640);
     const [scrollTop, setScrollTop] = useState(
@@ -389,6 +390,9 @@ const HistoryList = memo(
     useEffect(() => {
       const nextKey = `${currentSubject}:${currentQuestionId}:${scopeResetKey}`;
       const isInitialScroll = prevAutoScrollKeyRef.current === null;
+      const isScopeChange =
+        prevAutoScrollScopeRef.current !== null &&
+        prevAutoScrollScopeRef.current !== scopeResetKey;
       if (prevAutoScrollKeyRef.current === nextKey) return;
 
       const container = containerRef.current;
@@ -404,6 +408,7 @@ const HistoryList = memo(
       if (targetIndex >= curOffsets.length - 1) return;
 
       prevAutoScrollKeyRef.current = nextKey;
+      prevAutoScrollScopeRef.current = scopeResetKey;
 
       const itemTop = curOffsets[targetIndex];
       const itemBottom = curOffsets[targetIndex + 1];
@@ -433,7 +438,7 @@ const HistoryList = memo(
         container,
         contentEl: swooshContentRef.current,
         viewHeight,
-        instant: isInitialScroll || prefersReducedMotion,
+        instant: isInitialScroll || isScopeChange || prefersReducedMotion,
         getTargetScrollTop: () => {
           const liveOffsets = latestOffsetsRef.current;
           if (targetIndex >= liveOffsets.length - 1) return initialTargetTop;

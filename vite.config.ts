@@ -7,6 +7,7 @@ import tailwindcss from '@tailwindcss/vite'
 
 function studyMaterialsServerPlugin(): Plugin {
   const studyDir = resolve(import.meta.dirname, 'study-materials')
+  const bboxDir = resolve(studyDir, '.bbox-cache')
   const catalogPath = resolve(import.meta.dirname, 'src/data/studyCatalog.json')
 
   let cachedCatalogMtime = -1
@@ -38,6 +39,80 @@ function studyMaterialsServerPlugin(): Plugin {
 
   const serveMiddleware = (req: IncomingMessage, res: ServerResponse, next: () => void) => {
     const rawUrl = (req.url ?? '').split('?')[0]
+
+    // Serve whitelisted bbox cache JSON files (search index & per-material word boxes)
+    const bboxMatch = rawUrl.match(/\/study-materials\/\.bbox-cache\/([^/]+)$/)
+    if (bboxMatch) {
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        res.statusCode = 405
+        res.setHeader('Allow', 'GET, HEAD')
+        res.end('Method Not Allowed')
+        return
+      }
+      let bboxToken: string
+      try {
+        bboxToken = decodeURIComponent(bboxMatch[1])
+      } catch {
+        res.statusCode = 400
+        res.end('Bad Request')
+        return
+      }
+      if (!bboxToken.endsWith('.json')) {
+        res.statusCode = 404
+        res.end('Not found')
+        return
+      }
+      const catalogMap = getCatalogMap()
+      const baseName = bboxToken.slice(0, -5)
+      if (baseName !== '_search_index' && !catalogMap.has(baseName)) {
+        res.statusCode = 404
+        res.end('Unknown bbox resource')
+        return
+      }
+      const bboxPath = resolve(bboxDir, `${baseName}.json`)
+      if (!bboxPath.startsWith(`${bboxDir}${sep}`) || !existsSync(bboxPath)) {
+        res.statusCode = 404
+        res.end('Bbox cache file not found')
+        return
+      }
+      let bboxSize: number
+      try {
+        const stat = statSync(bboxPath)
+        if (!stat.isFile()) {
+          res.statusCode = 404
+          res.end('Bbox cache file not found')
+          return
+        }
+        bboxSize = stat.size
+      } catch {
+        res.statusCode = 404
+        res.end('Bbox cache file not found')
+        return
+      }
+      res.statusCode = 200
+      res.setHeader('Content-Type', 'application/json; charset=utf-8')
+      res.setHeader('Cache-Control', 'public, max-age=3600')
+      res.setHeader('Content-Length', bboxSize)
+      if (req.method === 'HEAD') {
+        res.end()
+        return
+      }
+      const stream = createReadStream(bboxPath)
+      res.on('close', () => {
+        if (!stream.destroyed) stream.destroy()
+      })
+      stream.on('error', () => {
+        if (!res.headersSent) {
+          res.statusCode = 500
+          res.end('Error reading bbox cache')
+        } else {
+          res.destroy()
+        }
+      })
+      stream.pipe(res)
+      return
+    }
+
     const match = rawUrl.match(/\/study-materials\/([^/]+)$/)
     if (!match) return next()
 
@@ -216,6 +291,9 @@ function studyMaterialsServerPlugin(): Plugin {
 
 export default defineConfig({
   base: '/lfuk-prijimacky-testovac/',
+  json: {
+    stringify: true,
+  },
   plugins: [
     react(),
     tailwindcss(),
@@ -234,6 +312,9 @@ export default defineConfig({
           if (id.includes('OtazkyChem.json')) return 'data-chem';
           if (id.includes('studyLinksBio.json')) return 'study-links-bio';
           if (id.includes('studyLinksChem.json')) return 'study-links-chem';
+          if (id.includes('studyOptionLinksBio.json')) return 'study-option-links-bio';
+          if (id.includes('studyOptionLinksChem.json')) return 'study-option-links-chem';
+          if (id.includes('studyGlossary.json')) return 'study-glossary';
           if (id.includes('sourceImageUtils')) return 'source-images';
           if (id.includes('node_modules')) return 'vendor';
         },

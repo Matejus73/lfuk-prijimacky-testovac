@@ -16,3 +16,5 @@ export const REVISION_ADAPTIVE_STORAGE_KEY = 'testovac-revision-adaptive';
 export const SELECTED_SCHOOL_STORAGE_KEY = 'testovac-selected-school';
 export const HISTORY_VIEW_STATE_STORAGE_KEY = 'testovac-history-view-state';
 export const HISTORY_SCROLL_ANCHORS_STORAGE_KEY = 'testovac-history-scroll-anchors';
+export const RIGHT_PANEL_TAB_STORAGE_KEY = 'testovac-right-panel-tab';
+export const LAST_BOOK_STATE_STORAGE_KEY = 'testovac-last-book-state';

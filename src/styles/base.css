@@ -328,8 +328,8 @@
     --correct-soft: color-mix(in srgb, var(--correct) 13%, var(--surface));
     --correct-subtle: color-mix(in srgb, var(--correct) 8%, var(--surface));
     --correct-text: #156a2b;
-    --almost: #c86a00;
-    --almost-text: #9a4f00;
+    --almost: #e58d0a;
+    --almost-text: #d97706;
     --incorrect: #c92a1d;
     --incorrect-soft: color-mix(in srgb, var(--incorrect) 12%, var(--surface));
     --incorrect-text: #ad2116;
@@ -355,18 +355,17 @@
     --random: #7e22ce;
     --random-hover: color-mix(in srgb, var(--random) 84%, var(--black));
     --flag-gray: var(--text-muted);
-    --flag-red: #b91c1c;
-    --flag-amber: #9a4f00;
-    --flag-green: #0a6e31;
-    --flag-cyan: var(--highlight);
+    --flag-red: #e04b3c;
+    --flag-amber: #e58d0a;
+    --flag-green: #14b85a;
+    --flag-cyan: #0891b2;
     --flag-purple: var(--random);
-    --flag-yellow: #946200;
-    --flag-lime: #3f6a08;
-    --flag-teal: #0b635c;
-    --flag-blue: #1d4ed8;
-    --flag-indigo: #4338ca;
-    --flag-magenta: #a21caf;
-    --flag-pink: #be185d;
+    --flag-lime: #65a30d;
+    --flag-teal: #0d9488;
+    --flag-blue: #2563eb;
+    --flag-indigo: #4f46e5;
+    --flag-magenta: #c026d3;
+    --flag-pink: #db2777;
 
     /* History item colors */
     --history-item-hover: var(--highlight-subtle);
@@ -603,8 +602,8 @@
     --flag-red: #f26b5c;
     --flag-amber: var(--almost);
     --flag-green: #14b85a;
+    --flag-cyan: #22d3ee;
     --flag-purple: #c084fc;
-    --flag-yellow: #e7c836;
     --flag-lime: #7ec838;
     --flag-teal: #14b8a6;
     --flag-blue: #60a5fa;
@@ -682,7 +681,6 @@
   .tab-flag-green, .history-flag-green { color: var(--flag-green); }
   .tab-flag-cyan, .history-flag-cyan { color: var(--flag-cyan); }
   .tab-flag-purple, .history-flag-purple { color: var(--flag-purple); }
-  .tab-flag-yellow, .history-flag-yellow { color: var(--flag-yellow); }
   .tab-flag-lime, .history-flag-lime { color: var(--flag-lime); }
   .tab-flag-teal, .history-flag-teal { color: var(--flag-teal); }
   .tab-flag-blue, .history-flag-blue { color: var(--flag-blue); }
@@ -695,7 +693,6 @@
   .flag-color-circle-green { --flag-circle-color: var(--flag-green); }
   .flag-color-circle-cyan { --flag-circle-color: var(--flag-cyan); }
   .flag-color-circle-purple { --flag-circle-color: var(--flag-purple); }
-  .flag-color-circle-yellow { --flag-circle-color: var(--flag-yellow); }
   .flag-color-circle-lime { --flag-circle-color: var(--flag-lime); }
   .flag-color-circle-teal { --flag-circle-color: var(--flag-teal); }
   .flag-color-circle-blue { --flag-circle-color: var(--flag-blue); }
@@ -996,6 +993,26 @@
     animation: motion-slide-prev-b var(--duration-slide) var(--ease-fluid) backwards;
   }
 
+  :root[data-rapid-nav='true'] .motion-slide-next-a,
+  :root[data-rapid-nav='true'] [data-motion='slide-next-a'] {
+    animation: motion-rapid-slide-next-a 165ms var(--ease-fluid) backwards;
+  }
+
+  :root[data-rapid-nav='true'] .motion-slide-next-b,
+  :root[data-rapid-nav='true'] [data-motion='slide-next-b'] {
+    animation: motion-rapid-slide-next-b 165ms var(--ease-fluid) backwards;
+  }
+
+  :root[data-rapid-nav='true'] .motion-slide-prev-a,
+  :root[data-rapid-nav='true'] [data-motion='slide-prev-a'] {
+    animation: motion-rapid-slide-prev-a 165ms var(--ease-fluid) backwards;
+  }
+
+  :root[data-rapid-nav='true'] .motion-slide-prev-b,
+  :root[data-rapid-nav='true'] [data-motion='slide-prev-b'] {
+    animation: motion-rapid-slide-prev-b 165ms var(--ease-fluid) backwards;
+  }
+
   .motion-fade-a,
   [data-motion='fade-a'] {
     animation: motion-fade-a var(--duration-slide) var(--ease-fluid) backwards;
@@ -1161,6 +1178,54 @@
     from {
       opacity: 0;
       transform: translate3d(-18px, 0, 0);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes motion-rapid-slide-next-a {
+    from {
+      opacity: 0.48;
+      transform: translate3d(12px, 0, 0);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes motion-rapid-slide-next-b {
+    from {
+      opacity: 0.48;
+      transform: translate3d(12px, 0, 0);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes motion-rapid-slide-prev-a {
+    from {
+      opacity: 0.48;
+      transform: translate3d(-12px, 0, 0);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes motion-rapid-slide-prev-b {
+    from {
+      opacity: 0.48;
+      transform: translate3d(-12px, 0, 0);
     }
 
     to {

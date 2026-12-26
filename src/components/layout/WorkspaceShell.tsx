@@ -60,6 +60,10 @@ interface WorkspaceShellProps {
   statsTop?: ReactNode;
   statsDetails?: ReactNode;
   sideBody?: ReactNode;
+  rightPanelTabs?: ReactNode;
+  rightPanelTab?: 'history' | 'books';
+  rightPanelBooks?: ReactNode;
+  isRightExpanded?: boolean;
   renderPortals?: (hosts: WorkspaceShellHosts) => ReactNode;
 }
 
@@ -76,6 +80,10 @@ export const WorkspaceShell = memo(function WorkspaceShell({
   statsTop = null,
   statsDetails = null,
   sideBody = null,
+  rightPanelTabs = null,
+  rightPanelTab = 'history',
+  rightPanelBooks = null,
+  isRightExpanded = false,
   renderPortals,
 }: WorkspaceShellProps) {
   const testHeaderTabsRef = useRef<HTMLDivElement>(null);
@@ -316,6 +324,8 @@ export const WorkspaceShell = memo(function WorkspaceShell({
       {/* Persistent Left Stage */}
       <div
         ref={stageRef}
+        inert={isRightExpanded}
+        aria-hidden={isRightExpanded}
         className="question-stage min-w-0 lg:flex lg:h-full lg:min-h-0 lg:flex-col"
       >
         <div
@@ -383,6 +393,7 @@ export const WorkspaceShell = memo(function WorkspaceShell({
           />
           <div
             ref={cardFrameRef}
+            data-ask-card="true"
             className={`question-card workspace-card-layered-host relative flex min-h-0 min-w-0 flex-1 flex-col rounded-xl ${cardClassName}`.trim()}
           >
             <div
@@ -411,7 +422,24 @@ export const WorkspaceShell = memo(function WorkspaceShell({
       </div>
 
       {/* Persistent Right Panel */}
-      <div className="history-card min-h-0 min-w-0 lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:overflow-hidden">
+      <div className="history-card relative min-h-0 min-w-0 lg:flex lg:h-full lg:min-h-0 lg:flex-col">
+        {isPracticeActive && rightPanelTabs ? (
+          <div className="right-panel-tabs-wrap">{rightPanelTabs}</div>
+        ) : null}
+
+        <div className="right-panel-content-host">
+          <div
+            id="right-panel-tabpanel-history"
+            role={isPracticeActive ? 'tabpanel' : undefined}
+            aria-labelledby={isPracticeActive ? 'right-panel-tab-history' : undefined}
+            className={`right-panel-layer right-panel-layer-history ${
+              isTestSection || rightPanelTab === 'history'
+                ? 'right-panel-layer-active'
+                : 'right-panel-layer-inactive'
+            }`.trim()}
+            inert={!isTestSection && rightPanelTab === 'books'}
+            aria-hidden={!isTestSection && rightPanelTab === 'books'}
+          >
         <div className="stats-header flex shrink-0 flex-col">
           <div className="stats-top-row">
             <div className="workspace-stats-top-slot">
@@ -520,6 +548,25 @@ export const WorkspaceShell = memo(function WorkspaceShell({
             inert={!isTestSection}
             aria-hidden={!isTestSection}
           />
+        </div>
+          </div>
+
+          {isPracticeActive && rightPanelBooks ? (
+            <div
+              id="right-panel-tabpanel-books"
+              role="tabpanel"
+              aria-labelledby="right-panel-tab-books"
+              className={`right-panel-layer right-panel-layer-books ${
+                rightPanelTab === 'books'
+                  ? 'right-panel-layer-active'
+                  : 'right-panel-layer-inactive'
+              }`.trim()}
+              inert={rightPanelTab !== 'books'}
+              aria-hidden={rightPanelTab !== 'books'}
+            >
+              {rightPanelBooks}
+            </div>
+          ) : null}
         </div>
       </div>
 

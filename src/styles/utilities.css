@@ -53,8 +53,33 @@
     .home-sieve-students-back,
     .home-sieve-students-front,
     .home-sieve-dropin,
-    .home-sieve-doctor {
+    .home-sieve-doctor,
+    .right-panel-tab,
+    .right-panel-layer,
+    .app-layout > .question-stage,
+    .app-layout > .history-card,
+    .book-cover-object,
+    .book-cover-sheen,
+    .books-note-row,
+    .books-note-chevron,
+    .books-cutout-card,
+    .books-cutout-canvas,
+    .books-cutout-meta-arrow,
+    .books-cutout-skeleton-line,
+    .books-reader-canvas,
+    .books-reader-page-slot,
+    .books-reader-page-placeholder,
+    .books-spread-pair,
+    .books-spread-arrow,
+    .books-zoom-btn,
+    .books-zoom-readout,
+    .books-chapter-segment,
+    .books-chapter-thumb,
+    .books-zoom-pill,
+    .ask-hover-ring,
+    .ask-cursor-badge {
       animation: none !important;
+      transition: none !important;
     }
 
     .home-sieve-dropin-1 {
